@@ -3,7 +3,7 @@
 Jogo de carreira de atleta de MMA que roda inteiro no navegador, publicado no GitHub Pages:
 https://trevizanrafael.github.io/MMA/
 
-**Estado:** fase 1 (v0.1), fundação visual e técnica. A tela de carreira é uma prévia com dados fictícios.
+**Estado:** fase 1 (v0.1), fundação visual e técnica, concluída e aprovada. A tela de carreira é uma prévia com dados fictícios.
 O plano completo está em [ROADMAP.md](ROADMAP.md) e as regras do projeto em [AGENTS.md](AGENTS.md).
 
 ## Desenvolvimento

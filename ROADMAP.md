@@ -13,6 +13,8 @@ Criar uma carreira esportiva individual rejogável, com escolhas, resultados, ca
 - Data real de obtenção de catálogo é distinta da data simulada da carreira.
 
 ## Fase 1 — Fundação visual e técnica (v0.1)
+**Status:** concluída; visual aprovado pelo proprietário em 29/12/2026. Pendente: teste com controle físico.
+
 Objetivo: aprovar a sensação e identidade do jogo antes de implementar carreira.
 
 ### F1.1 Infraestrutura
@@ -134,7 +136,7 @@ Sem sincronização automática de dispositivos. Exportação/importação é o 
 ## CI/CD
 - PR: npm ci → lint → typecheck → check:lines → test → build (e E2E aplicável).
 - push main: mesmos checks → gerar dist → upload-pages-artifact → deploy-pages.
-- Pages: Settings → Pages → GitHub Actions. URL esperada, se repo público mma: https://trevizanrafael.github.io/mma/ (a confirmar).
+- Pages: Settings → Pages → GitHub Actions. URL confirmada: https://trevizanrafael.github.io/MMA/ (em minúsculas dá 404).
 - Workflow opcional data-refresh por cron/manual separado, com Secrets e permissões mínimas.
 - Armazenar último snapshot válido e publicar só dados permitidos; manter rastreabilidade de data, versão e origem.
 - Nada de serviço runtime obrigatório ou banco de dados remoto.
