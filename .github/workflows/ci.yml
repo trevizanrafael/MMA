@@ -24,8 +24,10 @@ jobs:
       - run: npm run check:lines
       - run: npm test
       - run: npm run build
-      - run: npx playwright install --with-deps --only-shell chromium
+      # O Chrome já vem no runner; instalar outro só deixaria o CI mais lento.
       - run: npm run test:e2e
+        env:
+          PW_CHROMIUM: /usr/bin/google-chrome
       - if: github.event_name == 'push'
         uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
