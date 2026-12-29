@@ -3,7 +3,7 @@
 Jogo de carreira de atleta de MMA que roda inteiro no navegador, publicado no GitHub Pages:
 https://trevizanrafael.github.io/MMA/
 
-**Estado:** fase 2 (v0.2), primeira carreira jogável com lutadores reais do UFC, PFL e ONE. Aguarda aprovação.
+**Estado:** fase 2 (v0.2), primeira carreira jogável com lutadores reais do UFC, PFL e ONE. Aprovada em 29/12/2026.
 O plano completo está em [ROADMAP.md](ROADMAP.md) e as regras do projeto em [AGENTS.md](AGENTS.md).
 
 ## Desenvolvimento
