@@ -13,7 +13,7 @@
 | --- | --- | --- |
 | Logotipo, favicon, arena e silhueta | Criados para o projeto | Do projeto |
 | Barlow e Barlow Condensed | Jeremy Tribby, via Fontsource | SIL OFL 1.1 |
-| Atletas, organizações e rankings | Inventados para a prévia | Do projeto |
+| Dados dos atletas (`public/data/catalog.json`) | Wikipédia em inglês, adaptados | CC BY-SA 4.0 |
 
 ## Técnica
 - **Rotas em hash:** recarregar qualquer tela funciona no Pages, que não tem servidor para redirecionar.

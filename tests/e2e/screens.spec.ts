@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { startCareer } from './helpers';
 
 const VIEWPORTS = {
   desktop: { width: 1440, height: 900 },
@@ -8,10 +9,12 @@ const VIEWPORTS = {
 const SCREENS = [
   '',
   '#/carreira',
-  '#/carreira/agenda',
-  '#/carreira/ranking',
-  '#/carreira/organizacoes',
-  '#/carreira/atleta',
+  '#/carreira/2/nova',
+  '#/carreira/3',
+  '#/carreira/1',
+  '#/carreira/1/lutas',
+  '#/carreira/1/ranking',
+  '#/carreira/1/atleta',
   '#/configuracoes',
   '#/creditos',
   '#/guia',
@@ -30,6 +33,10 @@ for (const [name, viewport] of Object.entries(VIEWPORTS)) {
         (size) => localStorage.setItem('mma:preferences', JSON.stringify({ textSize: size })),
         textSize,
       );
+      await startCareer(page, 'Usman Nurmagomedov');
+      await page.getByRole('button', { name: 'Ir para a luta' }).click();
+      await page.getByRole('button', { name: 'Simular luta' }).click();
+      await expect(page.getByRole('dialog')).toBeVisible();
       for (const path of SCREENS) {
         await page.goto(path);
         await page.reload();
@@ -44,9 +51,3 @@ for (const [name, viewport] of Object.entries(VIEWPORTS)) {
     });
   }
 }
-
-test('a carreira se apresenta como demonstração', async ({ page }) => {
-  await page.goto('#/carreira');
-  await expect(page.getByText('Demonstração', { exact: true })).toBeVisible();
-  await expect(page.getByRole('button', { name: /Simular luta/ })).toBeDisabled();
-});

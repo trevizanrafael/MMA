@@ -25,7 +25,9 @@
 .footer {
   grid-area: footer;
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
+  gap: var(--space-3);
   padding: var(--space-3);
   background: var(--arena-800);
 }
@@ -64,6 +66,10 @@
   position: relative;
   padding: var(--space-4);
   font: 700 1.25rem/1 var(--font-display);
+}
+
+.name {
+  overflow-wrap: anywhere;
 }
 
 .name span,

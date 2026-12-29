@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { Action, InputDevice } from './actions';
-import { confirmFocused, isTextEntry, moveFocus, openDialog } from './focus';
+import { confirmFocused, isTextEntry, leavesTextEntry, moveFocus, openDialog } from './focus';
 import { InputContext, type ActionHandlers, type RegisterHandler } from './inputContext';
 import { actionFromKey } from './keyboard';
 import { useGamepad } from './useGamepad';
@@ -54,7 +54,7 @@ export function InputProvider({ children }: { children: ReactNode }) {
       if (event.defaultPrevented || event.isComposing) return;
       setDevice('keyboard');
       const action = actionFromKey(event);
-      if (!action || (isTextEntry(event.target) && action.type !== 'back')) return;
+      if (!action || (isTextEntry(event.target) && !leavesTextEntry(event))) return;
       if (event.repeat && action.type !== 'navigate') return;
       if (perform(action)) event.preventDefault();
     };

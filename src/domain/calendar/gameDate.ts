@@ -11,4 +11,10 @@ export function formatGameDate(date: GameDate): string {
   return `${day} ${MONTHS[(month ?? 1) - 1]} ${year}`;
 }
 
+export const addDays = (date: GameDate, days: number) =>
+  new Date(toUtc(date) + days * MS_PER_DAY).toISOString().slice(0, 10) as GameDate;
+
+/** 0 = domingo, 6 = sábado. */
+export const weekday = (date: GameDate) => new Date(toUtc(date)).getUTCDay();
+
 export const daysBetween = (from: GameDate, to: GameDate) => Math.round((toUtc(to) - toUtc(from)) / MS_PER_DAY);

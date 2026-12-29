@@ -1,11 +1,16 @@
 import { formatGameDate } from '../../domain/calendar/gameDate';
+import { getFighter, totalRecord, type Career } from '../../domain/career/career';
+import { formatRecord } from '../../domain/fighter/record';
 import { t } from '../../i18n/ptBR';
 import { Panel } from '../../ui/Panel';
 import styles from './Career.module.css';
-import { ATHLETE, PAST_FIGHTS } from './demoData';
+import { FightHistory } from './FightHistory';
 
-export function RecordPanel() {
-  const { wins, losses, draws } = ATHLETE.record;
+const RECENT = 3;
+
+export function RecordPanel({ career }: { career: Career }) {
+  const athlete = getFighter(career, career.athleteId);
+  const { wins, losses, draws } = totalRecord(athlete);
   const parts = [
     [t.career.recordParts.wins, wins],
     [t.career.recordParts.losses, losses],
@@ -21,22 +26,12 @@ export function RecordPanel() {
           </div>
         ))}
       </dl>
-      <h3 className={styles.subheading}>{t.career.recentFights}</h3>
-      <ol>
-        {PAST_FIGHTS.map((fight) => (
-          <li key={fight.id} className={styles.item}>
-            <time dateTime={fight.date} className={styles.date}>
-              {formatGameDate(fight.date)}
-            </time>
-            <div>
-              <p className={styles.itemTitle}>
-                {fight.result} contra {fight.opponent}
-              </p>
-              <p className={styles.soft}>{fight.method}</p>
-            </div>
-          </li>
-        ))}
-      </ol>
+      <p className={styles.soft}>
+        Real até {formatGameDate(career.dataDate)}: {formatRecord(athlete.realRecord)}. No jogo:{' '}
+        {formatRecord(athlete.gameRecord)}.
+      </p>
+      <h3 className={styles.subheading}>{t.career.history}</h3>
+      <FightHistory career={career} limit={RECENT} />
     </Panel>
   );
 }

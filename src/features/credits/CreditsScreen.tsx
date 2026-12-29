@@ -1,18 +1,20 @@
 import { PATHS } from '../../app/routes';
 import { t } from '../../i18n/ptBR';
+import { useCatalog } from '../../services/providers/useCatalog';
 import { Button } from '../../ui/Button';
 import { Screen } from '../../ui/Screen';
 import styles from './CreditsScreen.module.css';
 
 const SECTIONS = [
-  ['Projeto', 'MMA é um projeto independente, sem vínculo com organizações reais de MMA.'],
+  ['Projeto', 'MMA é um projeto independente, sem vínculo com UFC, PFL, ONE ou qualquer atleta citado.'],
   ['Marca e ilustrações', 'Logotipo, ícone, arena e silhuetas foram desenhados em SVG para este jogo.'],
   ['Fontes', 'Barlow e Barlow Condensed, de Jeremy Tribby, sob a licença SIL Open Font License 1.1.'],
   ['Software', 'React e React DOM, sob a licença MIT.'],
-  ['Atletas e organizações', 'Todos os nomes, cartéis e rankings desta versão são inventados.'],
+  ['Ficção', 'OVR, chances, resultados e rankings dentro de uma carreira são do jogo, e não previsões ou fatos.'],
 ] as const;
 
 export function CreditsScreen() {
+  const { state } = useCatalog();
   return (
     <Screen title={t.credits.title} backHref={PATHS.home} narrow>
       <dl className={styles.list}>
@@ -22,6 +24,23 @@ export function CreditsScreen() {
             <dd>{text}</dd>
           </div>
         ))}
+        <div>
+          <dt>Dados dos atletas</dt>
+          <dd>
+            Nomes, cartéis, rankings e perfis vêm da Wikipédia em inglês, adaptados para o jogo, sob a licença{' '}
+            <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.pt-br">CC BY-SA 4.0</a>. O arquivo de dados do
+            jogo segue a mesma licença.
+            {state.status === 'ready' && (
+              <ul>
+                {state.catalog.sources.map(({ title, url }) => (
+                  <li key={url}>
+                    <a href={url}>{title}</a>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </dd>
+        </div>
       </dl>
       <Button href={PATHS.guide}>{t.credits.guide}</Button>
     </Screen>

@@ -12,7 +12,7 @@ export function HomeScreen() {
         <Logo className={styles.logo} />
       </h1>
       <nav className={styles.menu} aria-label={t.home.menu}>
-        <a className={styles.career} href={PATHS.career} data-nav-start="">
+        <a className={styles.career} href={PATHS.slots} data-nav-start="">
           <span className={styles.careerTitle}>{t.home.career}</span>
           <span>{t.home.careerHint}</span>
         </a>

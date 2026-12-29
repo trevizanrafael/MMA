@@ -1,70 +1,78 @@
+import type { ReactNode } from 'react';
 import { daysBetween, formatGameDate } from '../../domain/calendar/gameDate';
+import { getFighter, totalRecord, type Career, type CareerFighter } from '../../domain/career/career';
+import { fightOdds } from '../../domain/career/engine';
+import { positionOf } from '../../domain/career/ladder';
 import { formatRecord } from '../../domain/fighter/record';
+import { formatHeight, formatPercent, formatPosition, splitName } from '../../i18n/format';
 import { t } from '../../i18n/ptBR';
-import { Button } from '../../ui/Button';
-import { ATHLETE, DIVISION, NEXT_FIGHT, OPPONENT, TODAY, type DemoFighter } from './demoData';
 import { FighterBust } from './FighterBust';
 import styles from './FightPoster.module.css';
 
-const STATS: readonly [string, (fighter: DemoFighter) => string | number][] = [
-  [t.career.record, (fighter) => formatRecord(fighter.record)],
-  ['Ranking', (fighter) => `${fighter.ranking}º`],
-  ['Idade', (fighter) => fighter.age],
-  ['Altura', (fighter) => fighter.height],
-  ['Envergadura', (fighter) => fighter.reach],
-  ['Guarda', (fighter) => fighter.stance],
-];
+const UNKNOWN = 'Sem dado';
 
-function Corner({ fighter, side }: { fighter: DemoFighter; side: 'red' | 'blue' }) {
+function Corner({ fighter, side }: { fighter: CareerFighter; side: 'red' | 'blue' }) {
+  const { first, last } = splitName(fighter.name);
   return (
     <div className={`${styles.corner} ${styles[side]}`}>
       <FighterBust className={styles.bust} mirrored={side === 'blue'} />
       <p className={styles.name}>
-        <span>{fighter.firstName}</span>
-        <strong>{fighter.lastName}</strong>
+        <span>{first}</span> <strong>{last}</strong>
       </p>
     </div>
   );
 }
 
-export function FightPoster({ title }: { title: string }) {
-  const days = daysBetween(TODAY, NEXT_FIGHT.date);
+function whenText(days: number): string {
+  if (days <= 0) return 'é hoje';
+  return days === 1 ? 'falta 1 dia' : `faltam ${days} dias`;
+}
+
+export function FightPoster({ career, children }: { career: Career; children: ReactNode }) {
+  const { nextFight, gameDate, ladder } = career;
+  const athlete = getFighter(career, career.athleteId);
+  const opponent = getFighter(career, nextFight.opponentId);
+  const chance = Math.round(fightOdds(career) * 100) / 100;
+  const stats: [string, (fighter: CareerFighter) => string | number][] = [
+    ['Chance', (fighter) => formatPercent(fighter === athlete ? chance : 1 - chance)],
+    ['OVR', (fighter) => fighter.ovr],
+    [t.career.record, (fighter) => formatRecord(totalRecord(fighter))],
+    ['Ranking', (fighter) => formatPosition(positionOf(ladder, fighter.id))],
+    ['Idade', (fighter) => fighter.age ?? UNKNOWN],
+    ['Altura', (fighter) => (fighter.heightCm ? formatHeight(fighter.heightCm) : UNKNOWN)],
+  ];
   return (
     <section className={styles.poster} aria-labelledby="poster-title">
       <header className={styles.header}>
-        <h2 id="poster-title">
-          {title}: {NEXT_FIGHT.event}
-        </h2>
+        <h2 id="poster-title">{nextFight.isTitleFight ? t.career.titleFight : t.career.nextFight}</h2>
         <p>
-          {formatGameDate(NEXT_FIGHT.date)}, em {days} dias. {NEXT_FIGHT.venue}.
+          {formatGameDate(nextFight.date)}, {whenText(daysBetween(gameDate, nextFight.date))}
         </p>
       </header>
-      <Corner fighter={ATHLETE} side="red" />
+      <Corner fighter={athlete} side="red" />
       <table className={styles.tape}>
         <caption>
-          {DIVISION}, {NEXT_FIGHT.rounds} rounds
+          {career.division.name} (até {String(career.division.limitKg).replace('.', ',')} kg), {nextFight.rounds} rounds
         </caption>
         <thead className={styles.hidden}>
           <tr>
-            <th scope="col">{ATHLETE.lastName}</th>
+            <th scope="col">{athlete.name}</th>
             <th scope="col">Medida</th>
-            <th scope="col">{OPPONENT.lastName}</th>
+            <th scope="col">{opponent.name}</th>
           </tr>
         </thead>
         <tbody>
-          {STATS.map(([label, read]) => (
+          {stats.map(([label, read]) => (
             <tr key={label}>
-              <td>{read(ATHLETE)}</td>
+              <td>{read(athlete)}</td>
               <th scope="row">{label}</th>
-              <td>{read(OPPONENT)}</td>
+              <td>{read(opponent)}</td>
             </tr>
           ))}
         </tbody>
       </table>
-      <Corner fighter={OPPONENT} side="blue" />
-      <footer className={styles.footer}>
-        <Button soon>{t.career.simulate}</Button>
-      </footer>
+      <Corner fighter={opponent} side="blue" />
+      <footer className={styles.footer}>{children}</footer>
     </section>
   );
 }

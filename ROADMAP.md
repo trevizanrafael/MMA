@@ -41,6 +41,8 @@ Objetivo: aprovar a sensação e identidade do jogo antes de implementar carreir
 **Aceite:** layout validado pelo usuário, SVGs próprios, todos os controles liberados funcionais, prévias explicitamente marcadas. Não avançar sem autorização.
 
 ## Fase 2 — Calendário, ranking UFC e simulação inicial (v0.2)
+**Status:** implementada em 29/12/2026, aguardando aprovação do proprietário. Fonte de dados e regras em docs/data.md.
+
 Objetivo: primeira carreira de teste persistente, ainda sem criação de personagem.
 
 ### F2.1 Prova de dados antes de integrar

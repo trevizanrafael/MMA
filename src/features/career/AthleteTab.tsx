@@ -1,40 +1,42 @@
+import { formatGameDate } from '../../domain/calendar/gameDate';
+import { getFighter, type Career } from '../../domain/career/career';
+import { positionOf } from '../../domain/career/ladder';
+import { formatHeight, formatPosition } from '../../i18n/format';
 import styles from './Career.module.css';
-import { ATHLETE, DIVISION } from './demoData';
 import { FighterBust } from './FighterBust';
 import { RecordPanel } from './RecordPanel';
 
-const FACTS = [
-  ['Categoria', DIVISION],
-  ['Origem', `${ATHLETE.city}, ${ATHLETE.country}`],
-  ['Academia', ATHLETE.gym],
-  ['Base', ATHLETE.style],
-  ['Guarda', ATHLETE.stance],
-  ['Idade', `${ATHLETE.age} anos`],
-  ['Altura', ATHLETE.height],
-  ['Envergadura', ATHLETE.reach],
-] as const;
-
-export function AthleteTab() {
+export function AthleteTab({ career }: { career: Career }) {
+  const athlete = getFighter(career, career.athleteId);
+  const facts: [string, string | number | null][] = [
+    ['Organização', career.orgName],
+    ['Categoria', career.division.name],
+    ['Ranking', formatPosition(positionOf(career.ladder, athlete.id))],
+    ['País', athlete.country],
+    [`Idade em ${formatGameDate(career.dataDate)}`, athlete.age],
+    ['Altura', athlete.heightCm && formatHeight(athlete.heightCm)],
+    ['OVR estimado pelo jogo', athlete.ovr],
+  ];
   return (
     <div className={styles.columns}>
       <section className={styles.profile} aria-labelledby="athlete-name">
         <div className={styles.portrait}>
           <FighterBust className={styles.portraitBust} />
           <h2 id="athlete-name" className={styles.athleteName}>
-            {ATHLETE.firstName} {ATHLETE.lastName}
+            {athlete.name}
           </h2>
-          <p>“{ATHLETE.nickname}”</p>
+          {athlete.nickname && <p>“{athlete.nickname}”</p>}
         </div>
         <dl className={styles.facts}>
-          {FACTS.map(([label, value]) => (
+          {facts.map(([label, value]) => (
             <div key={label}>
               <dt>{label}</dt>
-              <dd>{value}</dd>
+              <dd>{value ?? 'Sem dado'}</dd>
             </div>
           ))}
         </dl>
       </section>
-      <RecordPanel />
+      <RecordPanel career={career} />
     </div>
   );
 }

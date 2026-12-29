@@ -10,6 +10,12 @@ export function isTextEntry(target: EventTarget | null): boolean {
   return target.isContentEditable || target.matches('input, select, textarea');
 }
 
+/** Num campo de texto, só Escape e as setas verticais saem dele; o resto é digitação. */
+export function leavesTextEntry({ key, target }: KeyboardEvent): boolean {
+  if (key === 'Escape') return true;
+  return (key === 'ArrowUp' || key === 'ArrowDown') && target instanceof HTMLInputElement;
+}
+
 export const openDialog = () => document.querySelector<HTMLDialogElement>('dialog[open]');
 
 function focusables(): HTMLElement[] {

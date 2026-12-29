@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { startCareer } from './helpers';
 
 const PAD = { south: 0, east: 1, l1: 4, r1: 5, up: 12, down: 13, left: 14, right: 15 };
 
@@ -29,24 +30,36 @@ async function press(page: Page, button: keyof typeof PAD) {
   }, PAD[button]);
 }
 
-test('teclado: percorre o jogo inteiro e volta', async ({ page }) => {
+test('teclado: cria a carreira, luta e troca de aba', async ({ page }) => {
   await page.goto('');
   // O tipo de entrada só é marcado depois que os atalhos já estão ativos.
   await expect(page.locator('html')).toHaveAttribute('data-input', 'pointer');
   await page.keyboard.press('ArrowDown');
   await expect(page.getByRole('link', { name: /Modo Carreira/ })).toBeFocused();
-  await expect(page.getByTestId('prompts')).toContainText('Enter');
   await page.keyboard.press('Enter');
-  await expect(page).toHaveURL(/#\/carreira$/);
+  await page.getByRole('link', { name: 'Nova carreira' }).first().focus();
+  await page.keyboard.press('Enter');
+  const search = page.getByRole('searchbox');
+  await search.focus();
+  await page.keyboard.type('wasd');
+  await expect(search).toHaveValue('wasd');
+  await search.fill('do bronx');
   await page.keyboard.press('ArrowDown');
-  await expect(page.getByRole('tab', { name: 'Visão geral' })).toBeFocused();
-  await page.keyboard.press('d');
+  await expect(page.getByRole('button', { name: /Charles Oliveira/ })).toBeFocused();
   await page.keyboard.press('Enter');
-  await expect(page.getByRole('tab', { name: 'Agenda' })).toHaveAttribute('aria-selected', 'true');
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('Enter');
+  const overview = page.getByRole('tab', { name: 'Visão geral' });
+  await expect(overview).toBeVisible();
+  await expect(page.getByTestId('prompts')).toContainText('Enter');
+  await page.keyboard.press('ArrowDown');
+  await expect(overview).toBeFocused();
+  await page.keyboard.press('ArrowDown');
+  await expect(page.getByRole('button', { name: 'Ir para a luta' })).toBeFocused();
   await page.keyboard.press('e');
-  await expect(page).toHaveURL(/ranking$/);
+  await expect(page).toHaveURL(/lutas$/);
   await page.keyboard.press('Escape');
-  await expect(page).toHaveURL(/#\/$/);
+  await expect(page).toHaveURL(/#\/carreira$/);
 });
 
 test('teclado: Escape fecha só a confirmação e devolve o foco', async ({ page }) => {
@@ -63,23 +76,30 @@ test('teclado: Escape fecha só a confirmação e devolve o foco', async ({ page
   await expect(reset).toBeFocused();
 });
 
-test('controle: navega, confirma, troca de aba e volta', async ({ page }) => {
+test('controle: joga uma luta inteira', async ({ page }) => {
   await connectPad(page);
-  await page.goto('');
+  await startCareer(page, 'Charles Oliveira');
   await press(page, 'down');
-  await expect(page.getByRole('link', { name: /Modo Carreira/ })).toBeFocused();
+  await expect(page.getByRole('tab', { name: 'Visão geral' })).toBeFocused();
   await expect(page.getByTestId('prompts')).toContainText('D-pad');
-  await press(page, 'right');
-  await expect(page.getByRole('link', { name: 'Configurações' })).toBeFocused();
-  await press(page, 'left');
+  await press(page, 'down');
   await press(page, 'south');
-  await expect(page).toHaveURL(/#\/carreira$/);
+  const simulate = page.getByRole('button', { name: 'Simular luta' });
+  await expect(simulate).toBeVisible();
+  if (!(await simulate.evaluate((el) => el === document.activeElement))) {
+    await press(page, 'down');
+    await press(page, 'down');
+  }
+  await expect(simulate).toBeFocused();
+  await press(page, 'south');
+  await expect(page.getByRole('dialog')).toContainText(/Vitória|Derrota/);
+  await press(page, 'south');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
   await press(page, 'r1');
-  await expect(page).toHaveURL(/agenda$/);
+  await expect(page).toHaveURL(/lutas$/);
   await press(page, 'l1');
-  await expect(page).toHaveURL(/geral$/);
   await press(page, 'east');
-  await expect(page).toHaveURL(/#\/$/);
+  await expect(page).toHaveURL(/#\/carreira$/);
 });
 
 test('controle: opera a confirmação e aparece nas configurações', async ({ page }) => {
@@ -96,13 +116,17 @@ test('controle: opera a confirmação e aparece nas configurações', async ({ p
 
 test.describe('toque', () => {
   test.use({ hasTouch: true, viewport: { width: 390, height: 844 } });
-  test('abre a carreira, troca de aba e volta', async ({ page }) => {
+  test('cria a carreira, troca de aba e volta', async ({ page }) => {
     await page.goto('');
     await page.getByRole('link', { name: /Modo Carreira/ }).tap();
+    await page.getByRole('link', { name: 'Nova carreira' }).first().tap();
+    await page.getByRole('button', { name: 'PFL' }).tap();
+    await page.getByRole('button', { name: /Usman Nurmagomedov/ }).tap();
+    await page.getByRole('button', { name: 'Começar carreira' }).tap();
     await page.getByRole('tab', { name: 'Atleta' }).tap();
-    await expect(page.getByRole('heading', { name: 'Davi Sorrentino' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Usman Nurmagomedov' })).toBeVisible();
     await page.getByRole('link', { name: 'Voltar' }).tap();
-    await expect(page).toHaveURL(/#\/$/);
+    await expect(page.getByRole('link', { name: 'Continuar' })).toBeVisible();
     await expect(page.getByTestId('prompts')).toHaveCount(0);
   });
 });

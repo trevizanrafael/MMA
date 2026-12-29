@@ -3,7 +3,9 @@ import { CareerScreen } from '../features/career/CareerScreen';
 import { CreditsScreen } from '../features/credits/CreditsScreen';
 import { GuideScreen } from '../features/guide/GuideScreen';
 import { HomeScreen } from '../features/home/HomeScreen';
+import { NewCareerScreen } from '../features/roster/NewCareerScreen';
 import { SettingsScreen } from '../features/settings/SettingsScreen';
+import { SlotsScreen } from '../features/slots/SlotsScreen';
 import { t } from '../i18n/ptBR';
 import { useActionHandler } from '../input/inputContext';
 import { Button } from '../ui/Button';
@@ -24,7 +26,11 @@ function CurrentScreen({ route }: { route: Route }) {
     case 'home':
       return <HomeScreen />;
     case 'career':
-      return <CareerScreen tab={route.tab} />;
+      return <CareerScreen key={route.slot} slot={route.slot} tab={route.tab} />;
+    case 'slots':
+      return <SlotsScreen />;
+    case 'newCareer':
+      return <NewCareerScreen slot={route.slot} />;
     case 'settings':
       return <SettingsScreen />;
     case 'credits':

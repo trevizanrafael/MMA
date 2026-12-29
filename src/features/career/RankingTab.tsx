@@ -1,28 +1,27 @@
-import { formatRecord } from '../../domain/fighter/record';
-import { t } from '../../i18n/ptBR';
-import { DataTable, type Column } from '../../ui/DataTable';
+import { formatGameDate } from '../../domain/calendar/gameDate';
+import { RANKED_LIMIT, type Career } from '../../domain/career/career';
+import { positionOf } from '../../domain/career/ladder';
 import { Panel } from '../../ui/Panel';
-import { ATHLETE, DIVISION, RANKING } from './demoData';
+import { NearbyRanking } from './NearbyRanking';
+import { RankingTable } from './RankingTable';
+import styles from './Career.module.css';
 
-type Row = (typeof RANKING)[number];
+function describeOrigin({ realRankedCount, orgName, dataDate }: Career): string {
+  if (realRankedCount === 0) {
+    return `Não há ranking real do ${orgName} nos dados: a ordem inicial foi estimada pelo OVR do jogo.`;
+  }
+  return `Começou no ranking real de ${formatGameDate(dataDate)} (${realRankedCount} posições). Abaixo disso, a ordem é estimada.`;
+}
 
-const COLUMNS: readonly Column<Row>[] = [
-  { header: 'Posição', cell: (row) => (row.position === null ? 'Campeão' : `${row.position}º`) },
-  { header: 'Atleta', cell: (row) => (row.id === ATHLETE.id ? `${row.name} (você)` : row.name) },
-  { header: 'País', cell: (row) => row.country, optional: true },
-  { header: t.career.record, cell: (row) => formatRecord(row.record), numeric: true },
-];
-
-export function RankingTab() {
+export function RankingTab({ career }: { career: Career }) {
+  const { championId, order } = career.ladder;
+  const top = [...(championId ? [championId] : []), ...order.slice(0, RANKED_LIMIT)];
   return (
-    <Panel title="Ranking da Arena Atlântica">
-      <DataTable
-        caption={`${DIVISION}. Ranking inventado para esta prévia.`}
-        columns={COLUMNS}
-        rows={RANKING}
-        rowKey={(row) => row.id}
-        isSelected={(row) => row.id === ATHLETE.id}
-      />
-    </Panel>
+    <div className={styles.stack}>
+      <Panel title={`${career.division.name}: ranking da carreira`}>
+        <RankingTable career={career} ids={top} caption={describeOrigin(career)} />
+      </Panel>
+      {positionOf(career.ladder, career.athleteId) > RANKED_LIMIT && <NearbyRanking career={career} />}
+    </div>
   );
 }

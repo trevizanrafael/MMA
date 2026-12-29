@@ -3,7 +3,7 @@
 Jogo de carreira de atleta de MMA que roda inteiro no navegador, publicado no GitHub Pages:
 https://trevizanrafael.github.io/MMA/
 
-**Estado:** fase 1 (v0.1), fundação visual e técnica, concluída e aprovada. A tela de carreira é uma prévia com dados fictícios.
+**Estado:** fase 2 (v0.2), primeira carreira jogável com lutadores reais do UFC, PFL e ONE. Aguarda aprovação.
 O plano completo está em [ROADMAP.md](ROADMAP.md) e as regras do projeto em [AGENTS.md](AGENTS.md).
 
 ## Desenvolvimento
@@ -21,6 +21,7 @@ npm run dev
 | `npm run typecheck` | TypeScript strict |
 | `npm run check:lines` | Limite de 300 linhas por arquivo |
 | `npm test` | Testes de unidade (Vitest) |
+| `npm run catalog` | Atualiza os lutadores a partir da Wikipédia ([detalhes](docs/data.md)) |
 | `npm run build` | Gera `dist/` |
 | `npm run test:e2e` | Testes no navegador (Playwright); exige o build pronto |
 
