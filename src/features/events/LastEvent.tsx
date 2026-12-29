@@ -5,7 +5,7 @@ import { t } from '../../i18n/ptBR';
 import type { Slot } from '../../services/storage/careerRepository';
 import { Button } from '../../ui/Button';
 import { Panel } from '../../ui/Panel';
-import { BoutList } from './BoutList';
+import { BoutRow } from '../fightCard/BoutRow';
 import styles from './Events.module.css';
 
 const TOP_BOUTS = 4;
@@ -20,7 +20,11 @@ export function LastEvent({ career, slot }: { career: Career; slot: Slot }) {
       action={<Button href={careerPath(slot, 'eventos')}>{t.events.seeAll}</Button>}
     >
       <p className={styles.eventInfo}>{formatGameDate(event.date)}</p>
-      <BoutList career={career} event={event} bouts={event.bouts.slice(0, TOP_BOUTS)} />
+      <ol>
+        {event.bouts.slice(0, TOP_BOUTS).map((bout) => (
+          <BoutRow key={bout.redId} career={career} orgId={event.orgId} bout={bout} />
+        ))}
+      </ol>
     </Panel>
   );
 }

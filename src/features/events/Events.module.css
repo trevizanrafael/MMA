@@ -58,28 +58,6 @@
   color: var(--text-soft);
 }
 
-.bouts {
-  padding-bottom: var(--space-4);
-}
-
-.bouts li {
-  padding: var(--space-2) 0;
-}
-
-.winner {
-  font-weight: 600;
-}
-
-.verb,
-.division {
-  color: var(--text-soft);
-}
-
-.division,
-.title {
-  font-size: var(--size-small);
-}
-
-.title {
-  color: var(--lime);
+.content:not([hidden]) {
+  padding-bottom: var(--space-5);
 }

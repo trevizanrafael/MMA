@@ -3,6 +3,7 @@ import { formatRecord } from '../../domain/fighter/record';
 import type { Catalog } from '../../domain/world/catalog';
 import { formatPosition } from '../../i18n/format';
 import { t } from '../../i18n/ptBR';
+import { FighterPhoto } from '../photos/FighterPhoto';
 import { ChoiceGroup } from '../../ui/ChoiceGroup';
 import { StatePanel } from '../../ui/StatePanel';
 import { divisionEntries, searchFighters, type RosterEntry } from './listFighters';
@@ -63,9 +64,12 @@ export function RosterPicker({ catalog, onPick }: { catalog: Catalog; onPick: (e
           return (
             <li key={`${entry.division.id}-${fighter.id}`}>
               <button type="button" className={styles.fighter} onClick={() => onPick(entry)}>
-                <span className={styles.position}>{position === null ? '' : formatPosition(position)}</span>
+                <FighterPhoto id={fighter.id} className={styles.photo} />
                 <span className={styles.identity}>
-                  <strong>{fighter.name}</strong>
+                  <strong>
+                    {position !== null && <span className={styles.position}>{formatPosition(position)} </span>}
+                    {fighter.name}
+                  </strong>
                   <span>{[place, fighter.country, formatRecord(fighter.record)].filter(Boolean).join(', ')}</span>
                 </span>
                 <span className={styles.ovr}>

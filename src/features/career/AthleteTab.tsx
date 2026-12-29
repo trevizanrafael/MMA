@@ -3,7 +3,7 @@ import { getFighter, orgNameOf, ownDivision, type Career } from '../../domain/ca
 import { positionOf } from '../../domain/career/ladder';
 import { formatHeight, formatPosition } from '../../i18n/format';
 import styles from './Career.module.css';
-import { FighterBust } from './FighterBust';
+import { FighterPhoto } from '../photos/FighterPhoto';
 import { RecordPanel } from './RecordPanel';
 
 export function AthleteTab({ career }: { career: Career }) {
@@ -14,6 +14,7 @@ export function AthleteTab({ career }: { career: Career }) {
     ['Categoria', division.name],
     ['Ranking', formatPosition(positionOf(division.ladder, athlete.id))],
     ['País', athlete.country],
+    ['Cinturão BMF', career.bmf.championId === athlete.id ? 'É o dono' : 'Não tem'],
     [`Idade em ${formatGameDate(career.dataDate)}`, athlete.age],
     ['Altura', athlete.heightCm && formatHeight(athlete.heightCm)],
     ['OVR estimado pelo jogo', athlete.ovr],
@@ -22,7 +23,7 @@ export function AthleteTab({ career }: { career: Career }) {
     <div className={styles.columns}>
       <section className={styles.profile} aria-labelledby="athlete-name">
         <div className={styles.portrait}>
-          <FighterBust className={styles.portraitBust} />
+          <FighterPhoto id={athlete.id} className={styles.portraitBust} />
           <h2 id="athlete-name" className={styles.athleteName}>
             {athlete.name}
           </h2>

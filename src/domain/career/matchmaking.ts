@@ -1,5 +1,6 @@
 import { addDays } from '../calendar/gameDate.ts';
 import { bookedFighters } from '../events/cards.ts';
+import { BMF_ORG, canHostBmf } from '../events/bmf.ts';
 import { includesFighter, type FightEvent } from '../events/event.ts';
 import { createRandom, deriveSeed, randomInt, type Random } from '../random/random.ts';
 import { ownDivision, type Career, type ScheduledFight } from './career.ts';
@@ -12,6 +13,8 @@ const CLIMB_RATE = 0.3;
 const MIN_CLIMB = 3;
 const MAX_DROP = 2;
 const DEFEND_CHANCE = 0.2;
+const BMF_CHANCE = 0.3;
+const BMF_RANK = 15;
 const REST_DAYS = { min: 42, max: 84 };
 
 function pick(random: Random, candidates: readonly string[]): string | undefined {
@@ -73,11 +76,34 @@ function chooseEvent(career: Career, isTitleFight: boolean, random: Random): Fig
   return event;
 }
 
+/**
+ * De vez em quando, a luta do jogador vale o BMF: ele defende o cinturão, desafia o dono
+ * (se for da mesma divisão) ou disputa o cinturão vago com alguém bem ranqueado.
+ */
+function chooseBmfFight(career: Career, random: Random): { opponentId: string; event: FightEvent } | null {
+  const { athleteId, orgId, bmf } = career;
+  if (orgId !== BMF_ORG || career.divisionId.startsWith('womens-') || random() >= BMF_CHANCE) return null;
+  const ranked = ownDivision(career).ladder.order.slice(0, BMF_RANK);
+  const event = chooseEvent(career, true, random);
+  if (!ranked.includes(athleteId) || !canHostBmf(career, event)) return null;
+  const booked = bookedFighters(career);
+  const rivals = ranked.filter((id) => !booked.has(id));
+  const isOpen = bmf.championId === null || bmf.championId === athleteId;
+  const opponentId = pick(random, isOpen ? rivals : rivals.filter((id) => id === bmf.championId));
+  return opponentId ? { opponentId, event } : null;
+}
+
 /** Marca a próxima luta do jogador no card de um evento. Altera a carreira recebida (rascunho). */
 export function schedulePlayerFight(draft: Career): ScheduledFight {
   const number = draft.history.length + 1;
   const random = createRandom(deriveSeed(draft.seed, `schedule-${number}`));
-  const { opponentId, isTitleFight } = chooseOpponent(draft, random);
+  const regular = chooseOpponent(draft, random);
+  const bmf = regular.isTitleFight
+    ? null
+    : chooseBmfFight(draft, createRandom(deriveSeed(draft.seed, `bmf-${number}`)));
+  const { isTitleFight } = regular;
+  const isBmf = bmf !== null;
+  const opponentId = bmf?.opponentId ?? regular.opponentId;
   for (const event of draft.events) {
     if (!event.isDone) event.bouts = event.bouts.filter((bout) => !includesFighter(bout, opponentId));
   }
@@ -88,15 +114,16 @@ export function schedulePlayerFight(draft: Career): ScheduledFight {
       event.bouts = event.bouts.filter((bout) => !(bout.isTitleFight && bout.divisionId === draft.divisionId));
     }
   }
-  const event = chooseEvent(draft, isTitleFight, random);
-  const rounds = isTitleFight ? 5 : 3;
+  const event = bmf?.event ?? chooseEvent(draft, isTitleFight, random);
+  const rounds = isTitleFight || isBmf ? 5 : 3;
   event.bouts.unshift({
     divisionId: draft.divisionId,
     redId: draft.athleteId,
     blueId: opponentId,
     isTitleFight,
+    isBmf,
     rounds,
     result: null,
   });
-  return { id: `fight-${number}`, date: event.date, opponentId, rounds, isTitleFight, eventName: event.name };
+  return { id: `fight-${number}`, date: event.date, opponentId, rounds, isTitleFight, isBmf, eventName: event.name };
 }

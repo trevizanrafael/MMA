@@ -3,7 +3,7 @@
 ## Fonte
 O catálogo vem de quatro páginas da Wikipédia em inglês: ranking do UFC e elencos do UFC, PFL e ONE.
 O texto é CC BY-SA 4.0, que permite republicar com crédito e mesma licença. O crédito está na tela Créditos
-e a revisão exata de cada página fica em `sources`, dentro do próprio catálogo. Não há fotos nem logos.
+e a revisão exata de cada página fica em `sources`, dentro do próprio catálogo. Não há logos.
 
 | Fonte avaliada | Motivo de não usar |
 | --- | --- |
@@ -16,6 +16,17 @@ e a revisão exata de cada página fica em `sources`, dentro do próprio catálo
 `npm run catalog` baixa as páginas uma por vez, valida tudo e só então substitui `public/data/catalog.json`.
 Se algo falhar ou o formato mudar, o último catálogo válido permanece. É manual de propósito: revise o resultado
 antes de publicar. Atrás de um proxy, use `NODE_USE_ENV_PROXY=1`. Carreiras já iniciadas não mudam.
+
+## Fotos
+Vêm do Wikimedia Commons, só com licença que permite adaptar e republicar (CC BY, CC BY-SA, CC0 ou domínio público).
+A foto é a cadastrada no Wikidata para o artigo que a tabela do elenco aponta, nunca escolhida por semelhança de nome
+ou de rosto. Autor, licença e link de cada uma ficam em `public/data/photos.json` e na tela Créditos. Quem não tem foto
+livre aparece com a silhueta. Para atualizar:
+
+1. `npm run catalog -- --save <páginas>` baixa as páginas do catálogo.
+2. `node scripts/photos/fetch.ts <páginas> <trabalho>` lê as licenças e baixa as miniaturas, uma por vez. Pode ser retomado.
+3. `python3 scripts/photos/crop.py <trabalho>` recorta em volta do rosto (requer `opencv-python-headless<5`). Recortes
+   ruins são corrigidos em `scripts/photos/crops.json`. **Confira as imagens antes de publicar.**
 
 ## O que é real e o que é do jogo
 - **Real, na data do catálogo:** nome, apelido, país, idade, altura, cartel, categoria, cinturões e ranking.
@@ -44,8 +55,14 @@ Dias, frequência e tamanho dos cards são do jogo e ficam em `src/domain/events
 A numeração do UFC e do ONE Fight Night continua a real; as demais séries começam no 1.
 
 - **Fight Night:** luta principal de 5 rounds, sem cinturão.
-- **Evento grande:** card maior, com duas disputas de cinturão.
-- **Histórico:** evento grande de número múltiplo de 5 (UFC 340, 345...), com três ou quatro disputas.
+- **Evento grande:** card maior, com uma ou duas disputas de cinturão (duas são mais comuns).
+- **Histórico:** evento grande de número múltiplo de 5 (UFC 340, 345...), com três cinturões, que é o limite por noite.
+- **Card:** as cinco lutas do topo formam o card principal e o resto, o preliminar. Cards com menos de oito lutas
+  têm só o principal. A semana da luta mostra o card inteiro na visão geral.
+- **BMF:** ocasional e só no UFC, em evento grande, com pelo menos 180 dias entre uma disputa e outra. Conta no limite
+  de três cinturões. O dono inicial é o real (Diego Lopes, em dezembro de 2026). Como não há estatística de nocaute
+  nos dados, o desafiante é o ranqueado livre com mais lutas na carreira. O jogador também pode disputar. Se o dono
+  não defender em 540 dias, outros dois disputam. Não vale posição de campeão na divisão.
 - **Cards:** anunciados com 4 semanas de antecedência. Cada atleta descansa ao menos 8 semanas (campeão, 14) e enfrenta
   alguém próximo no ranking, sem revanche imediata.
 
@@ -56,5 +73,5 @@ A numeração do UFC e do ONE Fight Night continua a real; as demais séries com
 - A Wikipédia é editada por voluntários: erros da página passam para o catálogo. Quatro ranqueados do PFL sem cartel
   na página ficaram de fora.
 - KSW, Cage Warriors, Oktagon e Rizin só têm a lista de campeões na fonte, sem elenco.
-- O save está na versão 2. Saves da versão 1 são convertidos ao abrir: tudo o que foi jogado fica, a luta marcada é
-  trocada por outra e os demais atletas começam a lutar a partir daquela data. O original só é trocado na jogada seguinte.
+- O save está na versão 3. Saves das versões 1 e 2 são convertidos ao abrir: tudo o que foi jogado
+  fica. Vindo da versão 1, a luta marcada é trocada por outra e os demais atletas começam a lutar a partir daquela data. O original só é trocado na jogada seguinte.

@@ -75,3 +75,14 @@ export function readPflRankings(tables: Table[]): Rankings {
   }
   return rankings;
 }
+
+/** Id do dono do cinturão BMF, marcado no ranking peso por peso do UFC. */
+export function readBmfChampion(tables: Table[]): string | null {
+  for (const { header, rows } of tables) {
+    const row = rows.find(({ cells }) => cells.some((cell) => /BMF Champion/i.test(cell)));
+    const nameColumn = header.findIndex((title) => /^(name|fighter)/i.test(title));
+    const name = row && cleanName(row.cells[nameColumn] ?? '');
+    if (name) return `ufc-${slug(name)}`;
+  }
+  return null;
+}

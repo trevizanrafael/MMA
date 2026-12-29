@@ -59,7 +59,26 @@
   inset: var(--space-4) 0 0;
   width: 100%;
   height: calc(100% - var(--space-4));
-  color: rgb(0 0 0 / 32%);
+}
+
+/* A foto ocupa o canto inteiro e escurece embaixo, onde fica o nome. */
+.bust[data-photo] {
+  inset: 0;
+  height: 100%;
+}
+
+.bust[data-photo]::after {
+  content: '';
+  position: absolute;
+  inset: 40% 0 0;
+}
+
+.red .bust::after {
+  background: linear-gradient(transparent, #7d130b);
+}
+
+.blue .bust::after {
+  background: linear-gradient(transparent, #0f3a80);
 }
 
 .name {

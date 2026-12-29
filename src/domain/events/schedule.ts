@@ -3,8 +3,13 @@ import type { EventTier, FightEvent, OrgState } from './event.ts';
 
 interface CardPlan {
   bouts: number;
-  titles: number;
+  /** Quantidades possíveis de disputas de cinturão; repetir um número o deixa mais provável. */
+  titles: readonly number[];
 }
+
+const NO_TITLES = [0];
+const USUAL_TITLES = [2, 2, 1];
+const HISTORIC_TITLES = [3];
 
 export interface OrgSchedule {
   /** 0 = domingo, 6 = sábado. Cada organização tem o seu dia. */
@@ -26,9 +31,9 @@ const UFC: OrgSchedule = {
   // Continuam a contagem real do fim de dezembro de 2026.
   firstNumbers: { main: 336, fightNight: 296 },
   cards: {
-    fightNight: { bouts: 12, titles: 0 },
-    main: { bouts: 13, titles: 2 },
-    historic: { bouts: 14, titles: 4 },
+    fightNight: { bouts: 12, titles: NO_TITLES },
+    main: { bouts: 13, titles: USUAL_TITLES },
+    historic: { bouts: 14, titles: HISTORIC_TITLES },
   },
 };
 
@@ -39,9 +44,9 @@ const PFL: OrgSchedule = {
   names: { main: 'PFL', fightNight: 'PFL Fight Night' },
   firstNumbers: { main: 1, fightNight: 1 },
   cards: {
-    fightNight: { bouts: 6, titles: 0 },
-    main: { bouts: 8, titles: 2 },
-    historic: { bouts: 10, titles: 3 },
+    fightNight: { bouts: 6, titles: NO_TITLES },
+    main: { bouts: 8, titles: USUAL_TITLES },
+    historic: { bouts: 10, titles: HISTORIC_TITLES },
   },
 };
 
@@ -53,9 +58,9 @@ const ONE: OrgSchedule = {
   names: { main: 'ONE Championship', fightNight: 'ONE Fight Night' },
   firstNumbers: { main: 1, fightNight: 51 },
   cards: {
-    fightNight: { bouts: 4, titles: 0 },
-    main: { bouts: 5, titles: 2 },
-    historic: { bouts: 6, titles: 3 },
+    fightNight: { bouts: 4, titles: NO_TITLES },
+    main: { bouts: 5, titles: USUAL_TITLES },
+    historic: { bouts: 6, titles: HISTORIC_TITLES },
   },
 };
 

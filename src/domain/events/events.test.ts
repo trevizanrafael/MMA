@@ -5,24 +5,24 @@ import { totalRecord, type Career } from '../career/career.ts';
 import { createCareer } from '../career/createCareer.ts';
 import { advanceDay, advanceToFight, isFightDay, resolveFight } from '../career/engine.ts';
 import type { Catalog } from '../world/catalog.ts';
-import type { FightEvent } from './event.ts';
+import { hasBelt, MAX_BELTS, splitCard, type FightEvent } from './event.ts';
 import { scheduleOf } from './schedule.ts';
 
 const catalog = JSON.parse(readFileSync('public/data/catalog.json', 'utf8')) as Catalog;
 const idsOf = (events: FightEvent[]) => events.flatMap(({ bouts }) => bouts.flatMap((b) => [b.redId, b.blueId]));
 const hasRepeats = (ids: string[]) => new Set(ids).size !== ids.length;
 
-function start(): Career {
+function start(seed = 7): Career {
   const division = catalog.divisions.find(({ orgId, id }) => orgId === 'ufc' && id === 'lightweight');
   if (!division) throw new Error('catálogo sem peso-leve');
-  return createCareer({ catalog, division, athleteId: 'ufc-charles-oliveira', saveId: 's', seed: 7, updatedAt: '' });
+  return createCareer({ catalog, division, athleteId: 'ufc-charles-oliveira', saveId: 's', seed, updatedAt: '' });
 }
 
 // Menos de um ano: depois disso os eventos antigos são descartados do save.
 const WEEKS = 40;
 
-function playSeason() {
-  let career = start();
+function playSeason(seed?: number) {
+  let career = start(seed);
   const end = addDays(career.gameDate, WEEKS * 7);
   while (career.gameDate < end) {
     career = advanceToFight(career);
@@ -33,6 +33,7 @@ function playSeason() {
 
 describe('mundo com eventos', () => {
   const after = playSeason();
+  const seasons = [1, 2, 3, 4].map(playSeason);
   const done = after.events.filter(({ isDone }) => isDone);
 
   it('cada organização faz evento sempre no seu dia, com card completo', () => {
@@ -64,9 +65,36 @@ describe('mundo com eventos', () => {
     for (const event of done) expect(hasRepeats(idsOf([event]))).toBe(false);
   });
 
-  it('há disputa de cinturão nos eventos grandes e só neles', () => {
-    for (const { tier, bouts } of done) expect(bouts.some((b) => b.isTitleFight)).toBe(tier !== 'fightNight');
+  it('cinturão só em evento grande, de um a três por noite', () => {
+    for (const { tier, bouts } of [...done, ...seasons.flatMap(({ events }) => events)]) {
+      const belts = bouts.filter(hasBelt).length;
+      expect(belts).toBeLessThanOrEqual(tier === 'fightNight' ? 0 : MAX_BELTS);
+    }
+    const counts = done.filter(({ tier }) => tier !== 'fightNight').map(({ bouts }) => bouts.filter(hasBelt).length);
+    expect(Math.min(...counts)).toBeGreaterThan(0);
+    expect(counts).toContain(1);
+    expect(counts).toContain(2);
     expect(new Set(done.map(({ tier }) => tier)).size).toBe(3);
+  });
+
+  it('o BMF é ocasional, só do UFC, e quem vence fica com o cinturão', () => {
+    let total = 0;
+    for (const { events, bmf } of seasons) {
+      const bouts = events.flatMap((e) => (e.isDone ? e.bouts.filter((b) => b.isBmf).map((b) => ({ ...b, ...{ e } })) : []));
+      total += bouts.length;
+      expect(bouts.length).toBeLessThanOrEqual(2);
+      expect(bouts.every(({ e }) => e.orgId === 'ufc')).toBe(true);
+      const last = bouts.at(-1);
+      expect(bmf.championId).toBe(last ? (last.result === 'red' ? last.redId : last.blueId) : 'ufc-diego-lopes');
+    }
+    expect(total).toBeGreaterThan(0);
+  });
+
+  it('separa card principal e preliminar', () => {
+    const event = done.find(({ orgId }) => orgId === 'ufc');
+    const { main, prelims } = splitCard(event?.bouts ?? []);
+    expect(main).toHaveLength(5);
+    expect([...main, ...prelims]).toEqual(event?.bouts);
   });
 
   it('ranking só muda na segunda e mostra quem subiu', () => {

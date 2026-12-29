@@ -3,16 +3,20 @@ import { catalogProblems, CATALOG_SCHEMA, type Catalog } from '../../src/domain/
 import type { GameDate } from '../../src/domain/calendar/gameDate.ts';
 import { buildOrganization } from './organization.ts';
 import { downloadPages, readPages, sourceOf, type PageKey } from './pages.ts';
-import { readOneChampions, readPflRankings, readUfcRankings } from './rankings.ts';
+import { readBmfChampion, readOneChampions, readPflRankings, readUfcRankings } from './rankings.ts';
 import { readTables } from './tables.ts';
 
 // Uso: npm run catalog                  baixa as páginas e gera o catálogo
 //      npm run catalog -- --from pasta  gera a partir de páginas já baixadas
+//      npm run catalog -- --save pasta  também guarda as páginas, para o script das fotos
 const OUTPUT = new URL('../../public/data/catalog.json', import.meta.url);
-const fromIndex = process.argv.indexOf('--from');
-const folder = fromIndex > 0 ? process.argv[fromIndex + 1] : undefined;
+const option = (name: string) => {
+  const index = process.argv.indexOf(name);
+  return index > 0 ? (process.argv[index + 1] ?? null) : null;
+};
+const folder = option('--from');
 
-const pages = folder ? readPages(folder) : await downloadPages(null);
+const pages = folder ? readPages(folder) : await downloadPages(option('--save'));
 const pflTables = readTables(pages.pfl);
 const oneTables = readTables(pages.one);
 
@@ -53,6 +57,7 @@ const catalog: Catalog = {
     { id: 'one', name: 'ONE Championship' },
   ],
   divisions: results.flatMap(({ divisions }) => divisions),
+  bmfChampionId: readBmfChampion(readTables(pages.ranking)),
   fighters: Object.fromEntries(results.flatMap(({ fighters }) => fighters).map((fighter) => [fighter.id, fighter])),
 };
 

@@ -41,8 +41,9 @@ export function recordBout(draft: Career, event: FightEvent, bout: Bout, result:
     fighter.gameRecord = addOutcome(fighter.gameRecord, outcome);
     fighter.lastFight = { date: event.date, opponentId, outcome };
   }
-  if (result === 'draw') return;
   const [winnerId, loserId] = result === 'red' ? [bout.redId, bout.blueId] : [bout.blueId, bout.redId];
+  if (bout.isBmf) draft.bmf = { championId: result === 'draw' ? draft.bmf.championId : winnerId, lastDate: event.date };
+  if (result === 'draw') return;
   const { orgId } = event;
   draft.pendingResults.push({ orgId, divisionId: bout.divisionId, winnerId, loserId, isTitleFight: bout.isTitleFight });
 }

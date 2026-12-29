@@ -35,6 +35,7 @@ export function FightHistory({ career, limit }: { career: Career; limit?: number
                 {fight.positionAfter !== fight.positionBefore && ` para ${formatPosition(fight.positionAfter)}`}
               </p>
             </div>
+            {fight.isBmf && <Chip tone="accent">BMF</Chip>}
             {fight.isTitleFight && <Chip tone="accent">Cinturão</Chip>}
           </li>
         ))}

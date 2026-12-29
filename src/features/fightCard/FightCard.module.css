@@ -1,0 +1,154 @@
+.container {
+  container-type: inline-size;
+}
+
+.card {
+  display: grid;
+  gap: var(--space-5) var(--space-6);
+}
+
+/* Com espaço, principal e preliminar ficam lado a lado. */
+@container (min-width: 52rem) {
+  .split {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+}
+
+.heading {
+  padding-bottom: var(--space-2);
+  border-bottom: 2px solid var(--arena-400);
+  font-size: 1.25rem;
+}
+
+.bout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-3) var(--space-2);
+  border-bottom: 1px solid var(--arena-600);
+}
+
+.bout:last-child {
+  border-bottom: 0;
+}
+
+.own {
+  background: #27330f;
+}
+
+.label {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 1 / -1;
+  justify-content: center;
+  gap: 0 var(--space-3);
+  font-size: var(--size-small);
+  color: var(--text-soft);
+}
+
+.label strong {
+  color: var(--text);
+}
+
+.belt {
+  font-weight: 600;
+  color: var(--lime);
+}
+
+.side {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.blue {
+  flex-direction: row-reverse;
+  text-align: right;
+}
+
+.photo {
+  flex: none;
+  width: 3.5rem;
+  aspect-ratio: 1;
+  border-radius: var(--radius);
+}
+
+.red .photo {
+  background: var(--corner-red);
+}
+
+.blue .photo {
+  background: var(--corner-blue);
+}
+
+.info {
+  min-width: 0;
+}
+
+.name {
+  font-weight: 600;
+  line-height: 1.2;
+  overflow-wrap: break-word;
+}
+
+.detail {
+  font-size: var(--size-small);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-soft);
+}
+
+.won {
+  color: var(--lime);
+}
+
+.loser .photo {
+  filter: grayscale(1);
+  opacity: 0.55;
+}
+
+.loser .name {
+  font-weight: 400;
+  color: var(--text-soft);
+}
+
+.versus {
+  color: var(--text-soft);
+}
+
+.billed .photo {
+  width: 5rem;
+}
+
+.billed .name {
+  font: italic 800 1.5rem/1 var(--font-display);
+}
+
+@media (max-width: 36rem) {
+  .bout {
+    align-items: start;
+    gap: var(--space-2);
+    padding-inline: 0;
+  }
+
+  .side,
+  .blue {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-1);
+  }
+
+  .blue {
+    align-items: flex-end;
+  }
+
+  .versus {
+    align-self: center;
+  }
+
+  .own {
+    padding-inline: var(--space-2);
+  }
+}

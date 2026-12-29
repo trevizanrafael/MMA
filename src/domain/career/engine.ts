@@ -1,4 +1,4 @@
-import { weekday } from '../calendar/gameDate.ts';
+import { daysBetween, weekday } from '../calendar/gameDate.ts';
 import { includesFighter } from '../events/event.ts';
 import { MONDAY, recordBout, runEvent, stepDay } from '../events/week.ts';
 import type { Outcome } from '../fighter/record.ts';
@@ -29,6 +29,12 @@ function advanceUntil(career: Career, shouldStop: (draft: Career) => boolean): C
 }
 
 export const advanceDay = (career: Career) => advanceUntil(career, () => true);
+export const isFightWeek = ({ gameDate, nextFight }: Career) => daysBetween(gameDate, nextFight.date) < 7;
+
+/** Para na segunda-feira da semana da luta, com o card já fechado. */
+export const advanceToFightWeek = (career: Career) =>
+  advanceUntil(career, isFightWeek);
+
 export const advanceToFight = (career: Career) => advanceUntil(career, () => false);
 export const advanceToNextEvent = (career: Career) =>
   advanceUntil(career, ({ events, gameDate }) => events.some(({ date }) => date === gameDate));

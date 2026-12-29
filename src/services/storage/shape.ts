@@ -33,7 +33,7 @@ export const matches =
 export const isRecord = matches({ wins: isCount, losses: isCount, draws: isCount, noContests: isCount });
 export const isLadder = matches({ championId: isNullOr(isText), order: isListOf(isText) });
 
-// Campos que não mudaram entre as versões 1 e 2 do save.
+// Campos presentes em todas as versões do save.
 export const FIGHTER: Shape = {
   id: isText,
   name: isText,

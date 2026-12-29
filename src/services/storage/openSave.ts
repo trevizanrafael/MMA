@@ -1,6 +1,8 @@
 import { catalogProvider } from '../providers/catalogProvider';
 import { parseCareer, type ParsedCareer } from './careerFormat';
-import { isV1, migrateV1 } from './migrateV1';
+import { migrateV1 } from './migrateV1';
+import { migrateV2 } from './migrateV2';
+import { isObject } from './shape';
 
 export type OpenedSave = ParsedCareer | { ok: false; reason: 'catalog' };
 
@@ -9,9 +11,11 @@ export type OpenedSave = ParsedCareer | { ok: false; reason: 'catalog' };
  * continua gravado até a próxima jogada, então uma falha aqui não perde nada.
  */
 export async function openSave(data: unknown): Promise<OpenedSave> {
-  if (!isV1(data)) return parseCareer(data);
+  const version = isObject(data) ? data.schemaVersion : null;
+  if (version !== 1 && version !== 2) return parseCareer(data);
   try {
-    return migrateV1(data, await catalogProvider.load());
+    const catalog = await catalogProvider.load();
+    return version === 1 ? migrateV1(data, catalog) : migrateV2(data, catalog);
   } catch {
     return { ok: false, reason: 'catalog' };
   }

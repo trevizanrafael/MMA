@@ -7,6 +7,7 @@ import { testCatalog } from '../../domain/career/fixtures';
 import type { Catalog } from '../../domain/world/catalog';
 import { parseCareer } from './careerFormat';
 import { migrateV1 } from './migrateV1';
+import { migrateV2 } from './migrateV2';
 
 function sample() {
   const catalog = testCatalog();
@@ -52,7 +53,7 @@ describe('parseCareer', () => {
   });
 
   it('avisa quando o save é de uma versão mais nova', () => {
-    expect(parseCareer({ ...sample(), schemaVersion: 3 })).toEqual({ ok: false, reason: 'newer' });
+    expect(parseCareer({ ...sample(), schemaVersion: 4 })).toEqual({ ok: false, reason: 'newer' });
   });
 });
 
@@ -82,5 +83,39 @@ describe('migrateV1', () => {
     const old = read();
     expect(migrateV1({ ...old, history: 1 }, testCatalog(8))).toEqual({ ok: false, reason: 'invalid' });
     expect(migrateV1({ ...old, athleteId: 'x' }, testCatalog(8))).toEqual({ ok: false, reason: 'invalid' });
+  });
+});
+
+describe('migrateV2', () => {
+  // Arquivo gerado pelo código da v0.2.1, com duas vitórias jogadas.
+  const read = () => JSON.parse(readFileSync('src/services/storage/fixtures/career-v2.json', 'utf8'));
+
+  it('mantém tudo e a carreira continua jogável', () => {
+    const old = read();
+    const parsed = migrateV2(old, testCatalog(8));
+    if (!parsed.ok) throw new Error(parsed.reason);
+    const { career } = parsed;
+    expect(career.nextFight).toEqual({ ...old.nextFight, isBmf: false });
+    expect(career.divisions).toEqual(old.divisions);
+    expect(career.history).toHaveLength(2);
+    const ready = advanceToFight(career);
+    expect(parseCareer(resolveFight(ready, ready.nextFight.id, { origin: 'simulated' })).ok).toBe(true);
+  });
+
+  it('tira do card futuro os cinturões acima do limite, sem mexer na luta do jogador', () => {
+    const old = read();
+    const event = old.events.find(({ date }: { date: string }) => date === old.nextFight.date);
+    const [own] = event.bouts.filter(({ redId }: { redId: string }) => redId === 'org-3');
+    const others = ['org-5', 'org-6', 'org-7'].map((redId) => ({ ...own, redId, isTitleFight: true }));
+    event.bouts = [...others, { ...own, isTitleFight: true }];
+    const parsed = migrateV2(old, testCatalog(8));
+    if (!parsed.ok) throw new Error(parsed.reason);
+    const bouts = parsed.career.events.find(({ id }) => id === event.id)?.bouts ?? [];
+    expect(bouts).toHaveLength(3);
+    expect(bouts.some(({ redId }) => redId === 'org-3')).toBe(true);
+  });
+
+  it('recusa save danificado', () => {
+    expect(migrateV2({ ...read(), events: 1 }, testCatalog(8))).toEqual({ ok: false, reason: 'invalid' });
   });
 });

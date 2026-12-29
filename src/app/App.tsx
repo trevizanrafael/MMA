@@ -3,6 +3,7 @@ import { CareerScreen } from '../features/career/CareerScreen';
 import { CreditsScreen } from '../features/credits/CreditsScreen';
 import { GuideScreen } from '../features/guide/GuideScreen';
 import { HomeScreen } from '../features/home/HomeScreen';
+import { PhotosProvider } from '../features/photos/PhotosProvider';
 import { NewCareerScreen } from '../features/roster/NewCareerScreen';
 import { SettingsScreen } from '../features/settings/SettingsScreen';
 import { SlotsScreen } from '../features/slots/SlotsScreen';
@@ -71,9 +72,9 @@ export function App() {
   }, [route.screen]);
 
   return (
-    <>
+    <PhotosProvider>
       <CurrentScreen route={route} />
       {preferences.showPrompts && <PromptBar canGoBack={parent !== null} hasTabs={route.screen === 'career'} />}
-    </>
+    </PhotosProvider>
   );
 }

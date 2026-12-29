@@ -46,6 +46,8 @@ export interface Catalog {
   sources: CatalogSource[];
   organizations: Organization[];
   divisions: Division[];
+  /** Dono real do cinturão BMF do UFC na data do catálogo. */
+  bmfChampionId?: string | null;
   fighters: Record<string, Fighter>;
 }
 
@@ -65,5 +67,6 @@ export function catalogProblems(catalog: Catalog): string[] {
     if (new Set(placed).size !== placed.length) problems.push(`${label}: ranking com repetição`);
     if (placed.some((id) => !roster.has(id))) problems.push(`${label}: ranqueado fora do elenco`);
   }
+  if (catalog.bmfChampionId && !catalog.fighters[catalog.bmfChampionId]) problems.push('campeão BMF sem cadastro');
   return problems;
 }

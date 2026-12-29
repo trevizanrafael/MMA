@@ -1,0 +1,22 @@
+{
+  "pfl-bryce-meredith": [0.52, 0.32, 0.8],
+  "ufc-charles-oliveira": [0.5, 0.3, 0.75],
+  "ufc-ciryl-gane": [0.48, 0.35, 0.95],
+  "ufc-jean-silva": [0.32, 0.3, 0.6],
+  "ufc-rob-font": [0.42, 0.24, 0.5],
+  "ufc-volkan-oezdemir": [0.54, 0.29, 0.75],
+  "ufc-austin-vanderford": [0.6, 0.5, 1],
+  "ufc-tai-tuivasa": [0.5, 0.42, 0.95],
+  "ufc-josh-hokit": [0.52, 0.36, 0.95],
+  "ufc-tyrell-fortune": "skip",
+  "ufc-dustin-jacoby": [0.55, 0.38, 1],
+  "ufc-leon-edwards": [0.5, 0.38, 1],
+  "ufc-kevin-holland": [0.42, 0.3, 0.75],
+  "ufc-damir-hadzovic": [0.42, 0.27, 0.7],
+  "ufc-benoit-saint-denis": [0.5, 0.36, 0.7],
+  "ufc-josh-emmett": [0.5, 0.36, 1],
+  "ufc-aleksandre-topuria": [0.47, 0.26, 0.75],
+  "pfl-phil-davis": [0.45, 0.36, 0.9],
+  "pfl-costello-van-steenis": [0.58, 0.28, 0.75],
+  "pfl-viviane-araujo": [0.66, 0.3, 0.5]
+}

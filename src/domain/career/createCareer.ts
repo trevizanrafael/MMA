@@ -22,7 +22,7 @@ export function initialLadder({ championId, ranked, roster }: Division, fighters
   return { championId, order: [...ranked, ...rest] };
 }
 
-const PENDING_FIGHT = { id: '', date: '1970-01-01', opponentId: '', rounds: 3, isTitleFight: false, eventName: '' } as const;
+const PENDING_FIGHT = { id: '', date: '1970-01-01', opponentId: '', rounds: 3, isTitleFight: false, isBmf: false, eventName: '' } as const;
 
 /** Mundo sem calendário nem luta marcada: base da carreira nova e da conversão de saves antigos. */
 export function createWorld({ catalog, division, athleteId, saveId, seed, updatedAt }: NewCareer): Career {
@@ -59,6 +59,7 @@ export function createWorld({ catalog, division, athleteId, saveId, seed, update
       ladder: initialLadder(item, catalog.fighters),
       movement: {},
     })),
+    bmf: { championId: catalog.bmfChampionId ?? null, lastDate: catalog.fetchedAt },
     fighters,
     events: [],
     pendingResults: [],

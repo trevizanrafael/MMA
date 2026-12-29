@@ -6,7 +6,7 @@ import { positionOf } from '../../domain/career/ladder';
 import { formatRecord } from '../../domain/fighter/record';
 import { formatHeight, formatPercent, formatPosition, splitName } from '../../i18n/format';
 import { t } from '../../i18n/ptBR';
-import { FighterBust } from './FighterBust';
+import { FighterPhoto } from '../photos/FighterPhoto';
 import styles from './FightPoster.module.css';
 
 const UNKNOWN = 'Sem dado';
@@ -15,7 +15,7 @@ function Corner({ fighter, side }: { fighter: CareerFighter; side: 'red' | 'blue
   const { first, last } = splitName(fighter.name);
   return (
     <div className={`${styles.corner} ${styles[side]}`}>
-      <FighterBust className={styles.bust} mirrored={side === 'blue'} />
+      <FighterPhoto id={fighter.id} className={styles.bust} mirrored={side === 'blue'} />
       <p className={styles.name}>
         <span>{first}</span> <strong>{last}</strong>
       </p>
@@ -42,12 +42,14 @@ export function FightPoster({ career, children }: { career: Career; children: Re
     ['Idade', (fighter) => fighter.age ?? UNKNOWN],
     ['Altura', (fighter) => (fighter.heightCm ? formatHeight(fighter.heightCm) : UNKNOWN)],
   ];
+  const regular = nextFight.isBmf ? t.career.bmfFight : t.career.nextFight;
+  const stakes = nextFight.isTitleFight ? t.career.titleFight : regular;
   return (
     <section className={styles.poster} aria-labelledby="poster-title">
       <header className={styles.header}>
         <h2 id="poster-title">{nextFight.eventName}</h2>
         <p>
-          {nextFight.isTitleFight ? t.career.titleFight : t.career.nextFight}: {formatGameDate(nextFight.date)}, {whenText(daysBetween(gameDate, nextFight.date))}
+          {stakes}: {formatGameDate(nextFight.date)}, {whenText(daysBetween(gameDate, nextFight.date))}
         </p>
       </header>
       <Corner fighter={athlete} side="red" />

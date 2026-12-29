@@ -6,7 +6,7 @@ import { createNextEvent } from '../../domain/events/schedule';
 import { extendCalendar, openWeek } from '../../domain/events/week';
 import type { Catalog } from '../../domain/world/catalog';
 import { parseCareer, type ParsedCareer } from './careerFormat';
-import { CAREER, FIGHTER, isCount, isLadder, isListOf, isMapOf, isNumber, isObject, isText, matches, RESULT } from './shape';
+import { CAREER, FIGHTER, isCount, isLadder, isListOf, isMapOf, isNumber, isText, matches, RESULT } from './shape';
 
 /** Save da v0.2: só a divisão do jogador, sem eventos nem outras organizações. */
 interface CareerV1 {
@@ -23,10 +23,8 @@ interface CareerV1 {
   updatedAt: string;
   fighters: Record<string, Omit<CareerFighter, 'lastFight'>>;
   ladder: Ladder;
-  history: Omit<FightResult, 'eventName'>[];
+  history: Omit<FightResult, 'eventName' | 'isBmf'>[];
 }
-
-export const isV1 = (data: unknown): boolean => isObject(data) && data.schemaVersion === 1;
 
 const hasV1Shape = matches({
   ...CAREER,
@@ -83,7 +81,7 @@ function convert(old: CareerV1, catalog: Catalog) {
     dataDate: old.dataDate,
     gameDate: old.gameDate,
     rankingDate: old.gameDate,
-    history: old.history.map((fight) => ({ ...fight, eventName: '' })),
+    history: old.history.map((fight) => ({ ...fight, isBmf: false, eventName: '' })),
   });
   // Os eventos que caberiam no período já jogado contam só na numeração.
   world.organizations = world.organizations.map((current) => {

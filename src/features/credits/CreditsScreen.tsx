@@ -1,6 +1,7 @@
 import { PATHS } from '../../app/routes';
 import { t } from '../../i18n/ptBR';
 import { useCatalog } from '../../services/providers/useCatalog';
+import { PhotoCredits } from './PhotoCredits';
 import { Button } from '../../ui/Button';
 import { Screen } from '../../ui/Screen';
 import styles from './CreditsScreen.module.css';
@@ -41,6 +42,7 @@ export function CreditsScreen() {
             )}
           </dd>
         </div>
+        <PhotoCredits />
       </dl>
       <Button href={PATHS.guide}>{t.credits.guide}</Button>
     </Screen>

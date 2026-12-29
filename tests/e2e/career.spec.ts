@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
-import { playFight, startCareer } from './helpers';
+import { goToFight, playFight, startCareer } from './helpers';
 
 const historyItems = (page: Page) => page.getByRole('tabpanel').getByRole('listitem');
 
@@ -23,7 +23,7 @@ test('carreira: avança, luta e reabre idêntica', async ({ page }) => {
 
 test('carreira: cliques repetidos contam uma luta só', async ({ page }) => {
   await startCareer(page, 'Charles Oliveira');
-  await page.getByRole('button', { name: 'Ir para a luta' }).click();
+  await goToFight(page);
   await page.getByRole('button', { name: 'Simular luta' }).evaluate((button: HTMLButtonElement) => {
     button.click();
     button.click();
@@ -32,6 +32,19 @@ test('carreira: cliques repetidos contam uma luta só', async ({ page }) => {
   await page.getByRole('button', { name: 'Continuar' }).click();
   await page.getByRole('tab', { name: 'Minhas lutas' }).click();
   await expect(historyItems(page)).toHaveCount(1);
+});
+
+test('semana da luta mostra o card inteiro, separado em principal e preliminar', async ({ page }) => {
+  await startCareer(page, 'Charles Oliveira');
+  await expect(page.getByRole('heading', { name: /Semana da luta/ })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Ir para a semana da luta' }).click();
+  const event = page.getByRole('region', { name: /Semana da luta: UFC/ });
+  await expect(event.getByRole('heading', { name: 'Card principal' })).toBeVisible();
+  await expect(event.getByRole('heading', { name: 'Card preliminar' })).toBeVisible();
+  await expect(event.getByText('Luta principal', { exact: true })).toHaveCount(1);
+  await expect(event.getByText('Coprincipal', { exact: true })).toHaveCount(1);
+  await expect(event.getByText('Charles Oliveira')).toHaveCount(1);
+  expect(await event.getByRole('listitem').count()).toBeGreaterThanOrEqual(12);
 });
 
 test('o mundo anda sozinho: eventos têm resultado e o ranking sai na segunda', async ({ page }) => {
@@ -43,11 +56,11 @@ test('o mundo anda sozinho: eventos têm resultado e o ranking sai na segunda', 
   await page.getByRole('tab', { name: 'Eventos' }).click();
   await expect(page.getByText('Tem evento toda semana, sempre no sábado.')).toBeVisible();
   const results = page.getByRole('region', { name: 'Resultados' });
-  await expect(results.getByText('venceu').first()).toBeVisible();
+  await expect(results.getByText('Venceu').first()).toBeVisible();
   await expect(results.getByText('Charles Oliveira')).toHaveCount(1);
   await page.getByRole('button', { name: 'PFL' }).click();
   await expect(page.getByText('Tem evento toda semana, sempre na quinta.')).toBeVisible();
-  await expect(results.getByText('venceu').first()).toBeVisible();
+  await expect(results.getByText('Venceu').first()).toBeVisible();
   await page.getByRole('tab', { name: 'Ranking' }).click();
   await page.getByRole('button', { name: 'Meio-médio', exact: true }).click();
   await expect(page.getByRole('cell', { name: 'Gabriel Bonfim' })).toBeVisible();
@@ -58,7 +71,7 @@ test('duas abas: a desatualizada não sobrescreve a outra', async ({ page, conte
   const other = await context.newPage();
   await other.goto('#/carreira/1');
   await playFight(other, 'Derrota');
-  await page.getByRole('button', { name: 'Ir para a luta' }).click();
+  await page.getByRole('button', { name: 'Ir para a semana da luta' }).click();
   await expect(page.getByRole('alert')).toContainText('outra aba');
   await page.getByRole('button', { name: 'Recarregar' }).click();
   await expect(page.getByText(/Derrota contra/)).toBeVisible();
@@ -113,7 +126,7 @@ test('sem catálogo: carreira salva abre, e a nova pode tentar de novo', async (
   await startCareer(page, 'Charles Oliveira');
   await page.route('**/data/catalog.json', (route) => route.abort());
   await page.reload();
-  await expect(page.getByRole('button', { name: 'Ir para a luta' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Ir para a semana da luta' })).toBeVisible();
   await page.goto('#/carreira/2/nova');
   await expect(page.getByRole('alert')).toContainText('Não deu para carregar');
   await page.unroute('**/data/catalog.json');

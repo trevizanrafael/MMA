@@ -55,7 +55,7 @@ test('teclado: cria a carreira, luta e troca de aba', async ({ page }) => {
   await page.keyboard.press('ArrowDown');
   await expect(overview).toBeFocused();
   await page.keyboard.press('ArrowDown');
-  await expect(page.getByRole('button', { name: 'Ir para a luta' })).toBeFocused();
+  await expect(page.getByRole('button', { name: 'Ir para a semana da luta' })).toBeFocused();
   await page.keyboard.press('e');
   await expect(page).toHaveURL(/eventos$/);
   await page.keyboard.press('Escape');
@@ -83,6 +83,8 @@ test('controle: joga uma luta inteira', async ({ page }) => {
   await expect(page.getByRole('tab', { name: 'Visão geral' })).toBeFocused();
   await expect(page.getByTestId('prompts')).toContainText('D-pad');
   await press(page, 'down');
+  await press(page, 'south');
+  await expect(page.getByRole('button', { name: 'Ir para a luta' })).toBeFocused();
   await press(page, 'south');
   const simulate = page.getByRole('button', { name: 'Simular luta' });
   await expect(simulate).toBeVisible();

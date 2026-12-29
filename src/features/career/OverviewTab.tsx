@@ -4,6 +4,7 @@ import { resolveFight, type FightChoice } from '../../domain/career/engine';
 import type { Slot } from '../../services/storage/careerRepository';
 import type { UpdateCareer } from './CareerScreen';
 import styles from './Career.module.css';
+import { OwnEvent } from '../fightCard/OwnEvent';
 import { LastEvent } from '../events/LastEvent';
 import { FightActions } from './FightActions';
 import { FightPoster } from './FightPoster';
@@ -26,6 +27,7 @@ export function OverviewTab({ career, slot, update }: { career: Career; slot: Sl
       <FightPoster career={career}>
         <FightActions career={career} update={update} onResolve={(choice) => void resolve(choice)} />
       </FightPoster>
+      <OwnEvent career={career} />
       <div className={styles.columns}>
         <div className={styles.stack}>
           <LastEvent career={career} slot={slot} />

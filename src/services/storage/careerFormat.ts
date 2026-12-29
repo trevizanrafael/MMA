@@ -23,6 +23,7 @@ const isBout = matches({
   redId: isText,
   blueId: isText,
   isTitleFight: isFlag,
+  isBmf: isFlag,
   rounds: isOneOf(3, 5),
   result: isOneOf('red', 'blue', 'draw', null),
 });
@@ -43,6 +44,7 @@ const isCareerShape = matches({
       movement: isMapOf(isNumber),
     }),
   ),
+  bmf: matches({ championId: isNullOr(isText), lastDate: isDate }),
   fighters: isMapOf(
     matches({
       ...FIGHTER,
@@ -63,8 +65,8 @@ const isCareerShape = matches({
   pendingResults: isListOf(
     matches({ orgId: isText, divisionId: isText, winnerId: isText, loserId: isText, isTitleFight: isFlag }),
   ),
-  nextFight: matches({ ...FIGHT, eventName: isText }),
-  history: isListOf(matches({ ...RESULT, eventName: isText })),
+  nextFight: matches({ ...FIGHT, isBmf: isFlag, eventName: isText }),
+  history: isListOf(matches({ ...RESULT, isBmf: isFlag, eventName: isText })),
 });
 
 /**
@@ -90,6 +92,7 @@ function isConsistent(career: Career): boolean {
     Object.entries(fighters).every(([id, fighter]) => fighter.id === id && everyone.has(id)) &&
     areIn(career.orgId, career.divisionId, [athleteId, ...opponents]) &&
     !opponents.includes(athleteId) &&
+    (career.bmf.championId === null || everyone.has(career.bmf.championId)) &&
     pendingResults.every((item) => areIn(item.orgId, item.divisionId, [item.winnerId, item.loserId])) &&
     events.every(({ orgId, bouts }) =>
       bouts.every(({ divisionId, redId, blueId }) => areIn(orgId, divisionId, [redId, blueId])),

@@ -8,9 +8,14 @@ export async function startCareer(page: Page, name: string, slot = 1) {
   await expect(page.getByRole('tab', { name: 'Visão geral' })).toBeVisible();
 }
 
+export async function goToFight(page: Page) {
+  await page.getByRole('button', { name: 'Ir para a semana da luta' }).click();
+  await page.getByRole('button', { name: 'Ir para a luta' }).click();
+}
+
 /** Avança até a luta marcada e escolhe o resultado. */
 export async function playFight(page: Page, outcome: 'Vitória' | 'Derrota' | 'Empate') {
-  await page.getByRole('button', { name: 'Ir para a luta' }).click();
+  await goToFight(page);
   await page.getByRole('button', { name: 'Escolher resultado' }).click();
   await page.getByRole('button', { name: outcome, exact: true }).click();
   await expect(page.getByRole('dialog')).toContainText(outcome);

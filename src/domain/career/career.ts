@@ -3,7 +3,7 @@ import type { FightEvent, OrgState } from '../events/event.ts';
 import type { FightRecord, Outcome } from '../fighter/record.ts';
 import type { Fighter } from '../world/catalog.ts';
 
-export const CAREER_SCHEMA = 2;
+export const CAREER_SCHEMA = 3;
 
 export interface LastFight {
   date: GameDate;
@@ -43,6 +43,7 @@ export interface ScheduledFight {
   opponentId: string;
   rounds: 3 | 5;
   isTitleFight: boolean;
+  isBmf: boolean;
   eventName: string;
 }
 
@@ -85,6 +86,8 @@ export interface Career {
   rankingDate: GameDate;
   organizations: OrgState[];
   divisions: CareerDivision[];
+  /** Cinturão BMF: dono atual e data da última disputa. */
+  bmf: { championId: string | null; lastDate: GameDate };
   fighters: Record<string, CareerFighter>;
   /** Calendário em ordem de data, com os eventos passados recentes. */
   events: FightEvent[];

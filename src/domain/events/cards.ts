@@ -1,8 +1,9 @@
 import { getDivision, getFighter, type Career, type CareerDivision } from '../career/career.ts';
 import { positionOf } from '../career/ladder.ts';
 import { addDays, daysBetween, type GameDate } from '../calendar/gameDate.ts';
-import { createRandom, deriveSeed, type Random } from '../random/random.ts';
-import type { Bout, FightEvent } from './event.ts';
+import { createRandom, deriveSeed, randomInt, type Random } from '../random/random.ts';
+import { pickBmfBout } from './bmf.ts';
+import { hasBelt, type Bout, type FightEvent } from './event.ts';
 import { scheduleOf } from './schedule.ts';
 
 /** Os cards são anunciados com quatro semanas de antecedência. */
@@ -52,8 +53,11 @@ class CardBuilder {
       bouts.push(bout);
       return true;
     };
+    const maxBelts = this.beltsFor(plan.titles);
+    const isFull = () => bouts.filter(hasBelt).length >= maxBelts;
+    if (!isFull()) add(pickBmfBout(this.career, this.event, this.isFree, this.random));
     for (const division of this.divisionsByTitleWait()) {
-      if (bouts.filter(({ isTitleFight }) => isTitleFight).length >= plan.titles) break;
+      if (isFull()) break;
       add(this.titleBout(division));
     }
     if (bouts.length < plan.bouts && !bouts.some(({ rounds }) => rounds === 5)) add(this.regularBout(MAIN_EVENT_RANK, 5));
@@ -61,9 +65,16 @@ class CardBuilder {
     return bouts.sort((a, b) => this.weight(a) - this.weight(b));
   }
 
-  /** Cinturões primeiro, depois a luta de cinco rounds, depois as mais bem ranqueadas. */
-  private weight({ isTitleFight, rounds, divisionId, redId, blueId }: Bout): number {
-    if (isTitleFight) return -2;
+  /** Sorteado pelo evento, e não pela semana: completar o card depois não aumenta o número. */
+  private beltsFor(options: readonly number[]): number {
+    const random = createRandom(deriveSeed(this.career.seed, `belts-${this.event.id}`));
+    return options[randomInt(random, 0, options.length - 1)] ?? 0;
+  }
+
+  /** Cinturões primeiro (o BMF depois dos de divisão), em seguida a luta de cinco rounds, depois as mais bem ranqueadas. */
+  private weight({ isTitleFight, isBmf, rounds, divisionId, redId, blueId }: Bout): number {
+    if (isTitleFight) return -3;
+    if (isBmf) return -2;
     if (rounds === 5) return -1;
     const { ladder } = getDivision(this.career, this.event.orgId, divisionId);
     return positionOf(ladder, redId) + positionOf(ladder, blueId);
@@ -130,7 +141,7 @@ class CardBuilder {
 
   private pair(divisionId: string, a: string | undefined, b: string | undefined, isTitleFight: boolean, rounds: 3 | 5) {
     if (!a || !b) return null;
-    const bout: Bout = { divisionId, redId: a, blueId: b, isTitleFight, rounds, result: null };
+    const bout: Bout = { divisionId, redId: a, blueId: b, isTitleFight, isBmf: false, rounds, result: null };
     return bout;
   }
 }

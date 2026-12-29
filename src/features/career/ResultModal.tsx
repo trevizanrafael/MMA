@@ -30,6 +30,9 @@ export function ResultModal({ career, fight, onClose }: { career: Career; fight:
       }
     >
       <p>{fight.eventName}</p>
+      {fight.isBmf && (
+        <p>{career.bmf.championId === career.athleteId ? 'O cinturão BMF é seu!' : 'O BMF ficou com o adversário.'}</p>
+      )}
       <p>{describeRanking(fight)}</p>
     </Modal>
   );

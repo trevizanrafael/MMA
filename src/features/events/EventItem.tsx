@@ -4,7 +4,7 @@ import type { Career } from '../../domain/career/career';
 import { includesFighter, type FightEvent } from '../../domain/events/event';
 import { t } from '../../i18n/ptBR';
 import { Chip } from '../../ui/Chip';
-import { BoutList } from './BoutList';
+import { FightCard } from '../fightCard/FightCard';
 import styles from './Events.module.css';
 
 export function EventItem({ career, event, startsOpen }: { career: Career; event: FightEvent; startsOpen: boolean }) {
@@ -35,8 +35,8 @@ export function EventItem({ career, event, startsOpen }: { career: Career; event
           {formatGameDate(event.date)}, {summary.toLowerCase()}
         </span>
       </button>
-      <div id={cardId} hidden={!isOpen}>
-        {bouts.length > 0 && <BoutList career={career} event={event} bouts={bouts} />}
+      <div id={cardId} className={styles.content} hidden={!isOpen}>
+        {isOpen && bouts.length > 0 && <FightCard career={career} event={event} />}
       </div>
     </li>
   );
