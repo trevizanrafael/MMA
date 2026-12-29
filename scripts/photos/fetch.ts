@@ -30,7 +30,7 @@ async function get(url: string, { isRetry = false, acceptMissing = false } = {})
 }
 
 const catalog = JSON.parse(readFileSync('public/data/catalog.json', 'utf8')) as Catalog;
-const matches = await matchPhotos(catalog, Object.values(readPages(pagesFolder)));
+const matches = await matchPhotos(catalog, readPages(pagesFolder));
 const infoPath = `${workFolder}/info.json`;
 const infos: Record<string, (FileInfo & { file: string }) | null> = existsSync(infoPath)
   ? JSON.parse(readFileSync(infoPath, 'utf8'))

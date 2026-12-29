@@ -1,10 +1,11 @@
 import type { Catalog } from '../../src/domain/world/catalog.ts';
 import { articleTitles } from '../catalog/articles.ts';
+import type { PageKey } from '../catalog/pages.ts';
 
 const USER_AGENT = 'mma-catalog-builder/1.0';
 
 /** Id do atleta -> arquivo de foto cadastrado no Wikidata para o artigo dele. */
-export async function matchPhotos(catalog: Catalog, pages: string[]): Promise<Map<string, string>> {
+export async function matchPhotos(catalog: Catalog, pages: Record<PageKey, string>): Promise<Map<string, string>> {
   const titles = articleTitles(catalog, pages);
   const values = [...new Set(titles.values())].map((title) => `${JSON.stringify(title)}@en`).join(' ');
   const query = `SELECT ?title ?image WHERE { VALUES ?title { ${values} }

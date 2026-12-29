@@ -29,7 +29,7 @@ async function get(url: string, isRetry = false): Promise<Response> {
 
 mkdirSync(articlesFolder, { recursive: true });
 const catalog = JSON.parse(readFileSync('public/data/catalog.json', 'utf8')) as Catalog;
-const titles = articleTitles(catalog, Object.values(readPages(pagesFolder)));
+const titles = articleTitles(catalog, readPages(pagesFolder));
 writeFileSync(`${articlesFolder}/titles.json`, JSON.stringify(Object.fromEntries(titles)));
 console.log(`${titles.size} atletas com artigo`);
 for (const [id, title] of titles) {
