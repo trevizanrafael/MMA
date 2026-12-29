@@ -1,6 +1,7 @@
 import { getFighter, totalRecord, type Career } from '../../domain/career/career';
 import { formatRecord } from '../../domain/fighter/record';
 import { splitName } from '../../i18n/format';
+import { FighterLink } from '../fighter/FighterLink';
 import { FighterPhoto } from '../photos/FighterPhoto';
 import styles from './ChampionBanner.module.css';
 
@@ -9,7 +10,7 @@ export function ChampionBanner({ career, championId }: { career: Career; champio
   const champion = getFighter(career, championId);
   const { first, last } = splitName(champion.name);
   return (
-    <div className={styles.banner}>
+    <FighterLink id={championId} className={styles.banner}>
       <FighterPhoto key={championId} id={championId} className={styles.photo} />
       <div>
         <p className={styles.belt}>Dono do cinturão</p>
@@ -19,6 +20,6 @@ export function ChampionBanner({ career, championId }: { career: Career; champio
           {[champion.country, formatRecord(totalRecord(champion)), `OVR ${champion.ovr}`].filter(Boolean).join(', ')}
         </p>
       </div>
-    </div>
+    </FighterLink>
   );
 }

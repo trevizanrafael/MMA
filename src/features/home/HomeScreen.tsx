@@ -5,7 +5,7 @@ import styles from './HomeScreen.module.css';
 
 export function HomeScreen() {
   return (
-    <main className={styles.home}>
+    <main className={styles.home} data-cover="">
       <h1 className={styles.brand} tabIndex={-1}>
         <Logo className={styles.logo} />
       </h1>

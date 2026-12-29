@@ -1,15 +1,14 @@
-import { useState } from 'react';
+import { replaceHash } from '../../app/navigation';
+import { eventsPath } from '../../app/routes';
 import type { Career } from '../../domain/career/career';
+import type { FightEvent } from '../../domain/events/event';
 import { scheduleOf } from '../../domain/events/schedule';
 import { t } from '../../i18n/ptBR';
 import { ChoiceGroup } from '../../ui/ChoiceGroup';
-import { Panel } from '../../ui/Panel';
 import { StatePanel } from '../../ui/StatePanel';
-import { EventItem } from './EventItem';
+import { useSlot } from '../career/slotContext';
+import { EventPoster } from './EventPoster';
 import styles from './Events.module.css';
-
-const UPCOMING = 8;
-const RESULTS = 12;
 
 function rhythmOf(orgId: string): string {
   const { weekday: day, everyWeeks } = scheduleOf(orgId);
@@ -17,14 +16,23 @@ function rhythmOf(orgId: string): string {
   return `Tem evento ${rhythm}, sempre ${day === 0 || day === 6 ? 'no' : 'na'} ${t.events.weekdays[day]}.`;
 }
 
-export function EventsTab({ career }: { career: Career }) {
-  const [orgId, setOrgId] = useState(career.orgId);
+function Posters({ career, title, events }: { career: Career; title: string; events: readonly FightEvent[] }) {
+  return (
+    <ol className={styles.posters} aria-label={title}>
+      {events.map((event) => (
+        <li key={event.id}>
+          <EventPoster career={career} event={event} />
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+export function EventsTab({ career, orgId }: { career: Career; orgId: string }) {
+  const slot = useSlot();
   const events = career.events.filter((event) => event.orgId === orgId);
-  const upcoming = events.filter(({ isDone }) => !isDone).slice(0, UPCOMING);
-  const results = events
-    .filter(({ isDone }) => isDone)
-    .slice(-RESULTS)
-    .reverse();
+  const upcoming = events.filter(({ isDone }) => !isDone);
+  const results = events.filter(({ isDone }) => isDone).reverse();
   return (
     <>
       <ChoiceGroup
@@ -32,31 +40,28 @@ export function EventsTab({ career }: { career: Career }) {
         hint={rhythmOf(orgId)}
         options={career.organizations.map(({ id, name }) => ({ value: id, label: name }))}
         value={orgId}
-        onChange={setOrgId}
+        onChange={(next) => replaceHash(eventsPath(slot, next))}
       />
-      {/* A chave fecha os cards abertos ao trocar de organização. */}
-      <div key={orgId} className={styles.columns}>
-        <Panel title={t.events.upcoming}>
-          <ol>
-            {upcoming.map((event, index) => (
-              <EventItem key={event.id} career={career} event={event} startsOpen={index === 0} />
-            ))}
-          </ol>
-        </Panel>
-        <Panel title={t.events.results}>
-          {results.length === 0 ? (
-            <StatePanel kind="empty" title={t.events.noResults}>
-              {t.events.noResultsText}
-            </StatePanel>
-          ) : (
-            <ol>
-              {results.map((event, index) => (
-                <EventItem key={event.id} career={career} event={event} startsOpen={index === 0} />
-              ))}
-            </ol>
-          )}
-        </Panel>
-      </div>
+      <section aria-labelledby="upcoming-events">
+        <h2 id="upcoming-events" className={styles.heading}>
+          {t.events.upcoming}
+        </h2>
+        <Posters career={career} title={t.events.announced} events={upcoming.filter(({ bouts }) => bouts.length > 0)} />
+        <h3 className={styles.subheading}>{t.events.toAnnounce}</h3>
+        <Posters career={career} title={t.events.toAnnounce} events={upcoming.filter(({ bouts }) => bouts.length === 0)} />
+      </section>
+      <section aria-labelledby="past-events">
+        <h2 id="past-events" className={styles.heading}>
+          {t.events.results}
+        </h2>
+        {results.length === 0 ? (
+          <StatePanel kind="empty" title={t.events.noResults}>
+            {t.events.noResultsText}
+          </StatePanel>
+        ) : (
+          <Posters career={career} title={t.events.results} events={results} />
+        )}
+      </section>
     </>
   );
 }

@@ -1,10 +1,11 @@
-import type { Career, CareerFighter, FightResult } from '../../domain/career/career';
+import type { Career, CareerFighter } from '../../domain/career/career';
+import type { CareerFight } from '../../domain/career/fights';
 import type { FightStory } from '../../domain/fight/story';
 
-/** Tudo o que as cenas precisam. O jogador é sempre o canto vermelho. */
+/** Tudo o que as cenas precisam. Nas lutas do jogador, ele é sempre o canto vermelho. */
 export interface Fight {
   career: Career;
-  result: FightResult;
+  bout: CareerFight;
   story: FightStory;
   red: CareerFighter;
   blue: CareerFighter;

@@ -1,0 +1,75 @@
+import type { GameDate } from '../calendar/gameDate.ts';
+import { includesFighter, type Bout, type FightEvent } from '../events/event.ts';
+import { tellFight, type FightStory } from '../fight/story.ts';
+import type { Outcome } from '../fighter/record.ts';
+import { deriveSeed } from '../random/random.ts';
+import type { Career, FightResult } from './career.ts';
+
+/** Uma luta da carreira, marcada ou encerrada, de qualquer atleta. */
+export interface CareerFight extends Bout {
+  date: GameDate;
+  orgId: string;
+  eventName: string;
+  /** null quando o evento já saiu do calendário guardado no save. */
+  eventId: string | null;
+  /** Preenchido nas lutas do jogador, que é sempre o canto vermelho. */
+  own: FightResult | null;
+}
+
+const RESULTS = { win: 'red', loss: 'blue', draw: 'draw' } as const;
+
+const fromEvent = (career: Career, event: FightEvent, bout: Bout): CareerFight => ({
+  ...bout,
+  date: event.date,
+  orgId: event.orgId,
+  eventName: event.name,
+  eventId: event.id,
+  own: includesFighter(bout, career.athleteId) ? (career.history.find(({ date }) => date === event.date) ?? null) : null,
+});
+
+const fromHistory = ({ athleteId, orgId, divisionId }: Career, own: FightResult): CareerFight => ({
+  divisionId,
+  redId: athleteId,
+  blueId: own.opponentId,
+  isTitleFight: own.isTitleFight,
+  isBmf: own.isBmf,
+  rounds: own.rounds,
+  result: RESULTS[own.outcome],
+  date: own.date,
+  orgId,
+  eventName: own.eventName,
+  eventId: null,
+  own,
+});
+
+/** Eventos antigos saem do save, mas as lutas do jogador ficam para sempre no histórico dele. */
+function allFights(career: Career): CareerFight[] {
+  const listed = career.events.flatMap((event) => event.bouts.map((bout) => fromEvent(career, event, bout)));
+  const known = new Set(listed.flatMap(({ own }) => (own ? [own.id] : [])));
+  return [...career.history.filter(({ id }) => !known.has(id)).map((own) => fromHistory(career, own)), ...listed];
+}
+
+export const findFight = (career: Career, date: string, redId: string) =>
+  allFights(career).find((fight) => fight.date === date && fight.redId === redId);
+
+/** Lutas já encerradas dentro do jogo, da mais recente para a mais antiga. */
+export const pastFights = (career: Career, id: string) =>
+  allFights(career)
+    .filter((fight) => fight.result !== null && includesFighter(fight, id))
+    .sort((a, b) => (a.date < b.date ? 1 : -1));
+
+export const upcomingFight = (career: Career, id: string) =>
+  allFights(career).find((fight) => fight.result === null && includesFighter(fight, id));
+
+export function outcomeFor({ result, redId }: Pick<CareerFight, 'result' | 'redId'>, id: string): Outcome | null {
+  if (result === null || result === 'draw') return result;
+  return (result === 'red') === (redId === id) ? 'win' : 'loss';
+}
+
+/** Como a luta aconteceu; null enquanto ela não acontece. */
+export function storyOf(career: Pick<Career, 'seed'>, fight: CareerFight): FightStory | null {
+  if (fight.own) return tellFight(fight.own);
+  const outcome = outcomeFor(fight, fight.redId);
+  if (!outcome) return null;
+  return tellFight({ seed: deriveSeed(career.seed, `bout-${fight.date}-${fight.redId}`), outcome, rounds: fight.rounds });
+}

@@ -30,8 +30,16 @@ livre aparece com a silhueta. Para atualizar:
 4. `python3 scripts/photos/cutout.py <trabalho> <modelos>` tira o fundo. Só o fundo muda, nunca a pessoa. Exceções ficam
    em `scripts/photos/cutouts.json`. **Confira as imagens antes de publicar.**
 
+## Histórico real das lutas
+`public/data/history.json` traz as lutas profissionais de MMA de cada atleta que tem artigo na Wikipédia. Exibição,
+amador e outras modalidades ficam de fora. O arquivo só é baixado quando o primeiro perfil abre. Numa carreira antiga,
+lutas reais posteriores ao começo dela não aparecem. Para atualizar, depois do passo 1 das fotos:
+
+1. `node scripts/history/fetch.ts <páginas> <artigos>` baixa um artigo por vez, devagar. Pode ser retomado.
+2. `node scripts/history/build.ts <artigos>` gera o arquivo e avisa quando a lista não bate com o cartel.
+
 ## História da luta
-`src/domain/fight/story.ts` cria golpes, rounds, método e papeletas a partir da semente e do resultado já decidido. Não
+`src/domain/fight/story.ts` cria golpes, rounds, método e papeletas de qualquer luta da carreira a partir da semente e do resultado já decidido. Não
 muda o resultado e não é gravada no save: a mesma luta conta sempre a mesma história.
 
 ## O que é real e o que é do jogo

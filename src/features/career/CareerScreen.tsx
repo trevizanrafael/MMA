@@ -1,52 +1,72 @@
 import { useCallback } from 'react';
-import { CAREER_TABS, careerPath, PATHS, type CareerTab } from '../../app/routes';
+import { goBackOr, replaceHash } from '../../app/navigation';
+import { CAREER_TABS, careerPath, PATHS, type CareerRoute, type CareerTab } from '../../app/routes';
 import { formatGameDate } from '../../domain/calendar/gameDate';
 import { orgNameOf, ownDivision, type Career } from '../../domain/career/career';
 import { t } from '../../i18n/ptBR';
-import type { Slot } from '../../services/storage/careerRepository';
 import { Button } from '../../ui/Button';
 import { Chip } from '../../ui/Chip';
 import { Screen } from '../../ui/Screen';
 import { StatePanel } from '../../ui/StatePanel';
 import { Tabs } from '../../ui/Tabs';
-import { AthleteTab } from './AthleteTab';
 import styles from './Career.module.css';
+import { EventPage } from '../events/EventPage';
 import { EventsTab } from '../events/EventsTab';
+import { FighterProfile } from '../fighter/FighterProfile';
+import { FightPage } from '../fights/FightPage';
 import { FightsTab } from './FightsTab';
 import { OverviewTab } from './OverviewTab';
 import { RankingTab } from './RankingTab';
+import { SlotContext } from './slotContext';
 import { useCareer } from './useCareer';
 
 const TABS = CAREER_TABS.map((id) => ({ id, label: t.career.tabs[id] }));
 
 export type UpdateCareer = (change: (career: Career) => Career) => Promise<boolean>;
 
-interface TabContentProps {
-  tab: CareerTab;
-  slot: Slot;
+interface ContentProps {
+  route: CareerRoute;
   career: Career;
   update: UpdateCareer;
 }
 
-function TabContent({ tab, slot, career, update }: TabContentProps) {
+function Content({ route, career, update }: ContentProps) {
+  const { slot, tab, filter, detail } = route;
+  switch (detail?.kind) {
+    case 'fighter':
+      return <FighterProfile key={detail.id} career={career} id={detail.id} />;
+    case 'event':
+      return <EventPage career={career} id={detail.id} />;
+    case 'fight':
+      return <FightPage key={`${detail.date}-${detail.redId}`} career={career} date={detail.date} redId={detail.redId} />;
+  }
   switch (tab) {
     case 'geral':
       return <OverviewTab career={career} slot={slot} update={update} />;
     case 'eventos':
-      return <EventsTab career={career} />;
+      return <EventsTab career={career} orgId={filter.orgId ?? career.orgId} />;
     case 'lutas':
       return <FightsTab career={career} />;
     case 'ranking':
-      return <RankingTab career={career} />;
+      return <RankingTab career={career} filter={filter} />;
     case 'atleta':
-      return <AthleteTab career={career} />;
+      return <FighterProfile career={career} id={career.athleteId} />;
   }
 }
 
-export function CareerScreen({ slot, tab }: { slot: Slot; tab: CareerTab }) {
+export function CareerScreen({ route }: { route: CareerRoute }) {
+  const { slot, tab, detail } = route;
   const { state, saveProblem, update, reload } = useCareer(slot);
-  // replace: trocar de aba não enche o histórico do navegador.
-  const changeTab = useCallback((next: CareerTab) => window.location.replace(careerPath(slot, next)), [slot]);
+  // Trocar de aba não enche o histórico do navegador; sair de um perfil ou evento por uma aba, sim.
+  const isDetail = detail !== null;
+  const changeTab = useCallback(
+    (next: CareerTab) => {
+      window.scrollTo(0, 0);
+      if (isDetail) window.location.hash = careerPath(slot, next);
+      else replaceHash(careerPath(slot, next));
+    },
+    [slot, isDetail],
+  );
 
   if (state.status !== 'ready') {
     return (
@@ -66,8 +86,8 @@ export function CareerScreen({ slot, tab }: { slot: Slot; tab: CareerTab }) {
   return (
     <Screen
       title={formatGameDate(career.gameDate)}
-      backHref={PATHS.slots}
-      width={tab === 'geral' ? 'full' : 'page'}
+      backHref={isDetail ? careerPath(slot, tab) : PATHS.slots}
+      onBack={isDetail ? () => goBackOr(careerPath(slot, tab)) : undefined}
       aside={<Chip tone="warning">{t.career.simulation}</Chip>}
     >
       {saveProblem && (
@@ -80,7 +100,9 @@ export function CareerScreen({ slot, tab }: { slot: Slot; tab: CareerTab }) {
         </div>
       )}
       <Tabs label={t.career.title} tabs={TABS} active={tab} onChange={changeTab}>
-        <TabContent tab={tab} slot={slot} career={career} update={update} />
+        <SlotContext value={slot}>
+          <Content route={route} career={career} update={update} />
+        </SlotContext>
       </Tabs>
       <p className={styles.notice}>
         {orgNameOf(career, career.orgId)}, {ownDivision(career).name.toLowerCase()}. Dados reais até{' '}

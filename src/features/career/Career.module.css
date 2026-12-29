@@ -9,135 +9,23 @@
   gap: var(--space-5);
 }
 
-.columns {
+.ranking {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
-  align-items: start;
-  gap: var(--space-5);
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
 }
 
 .problem {
   margin-bottom: var(--space-4);
 }
 
-.soft {
-  color: var(--text-soft);
-}
-
-.item {
-  display: grid;
-  grid-template-columns: 6.5rem minmax(0, 1fr) auto;
-  align-items: start;
-  gap: var(--space-2) var(--space-3);
-  padding: var(--space-3) 0;
-  border-bottom: 1px solid var(--arena-600);
-}
-
-.item:last-child {
-  padding-bottom: 0;
-  border-bottom: 0;
-}
-
-.date {
-  font-variant-numeric: tabular-nums;
-  color: var(--text-soft);
-}
-
-.itemTitle {
-  font-weight: 600;
-}
-
-.subheading {
-  margin-top: var(--space-5);
-  font-size: 1.25rem;
-}
-
-.record {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: var(--space-3);
-}
-
-.record div {
-  display: flex;
-  flex-direction: column-reverse;
-}
-
-.record dt {
-  color: var(--text-soft);
-}
-
-.record dd {
-  font: italic 800 4rem/0.9 var(--font-display);
-}
-
 .ownEvent {
   margin-top: var(--space-3);
 }
 
-.profile {
-  overflow: hidden;
-  border-radius: var(--radius);
-  background: var(--panel);
-}
-
-.portrait {
-  position: relative;
-  padding: 19rem var(--space-5) var(--space-4);
-  overflow: hidden;
-  background: var(--corner-red);
-  color: #fff;
-}
-
-/* Escurece a base do retrato, onde fica o nome. */
-.portrait::before {
-  content: '';
-  position: absolute;
-  z-index: 1;
-  inset: 45% 0 0;
-  background: linear-gradient(transparent, #7d130b);
-}
-
-.portrait > :not(.portraitBust) {
-  position: relative;
-  z-index: 1;
-}
-
-.portraitBust {
-  position: absolute;
-  inset: 0;
-}
-
-.athleteName {
-  font: italic 800 clamp(2.25rem, 7vw, 3rem) / 0.95 var(--font-display);
-}
-
-.facts {
-  padding: var(--space-3) var(--space-5);
-}
-
-.facts div {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--space-4);
-  padding: var(--space-2) 0;
-}
-
-.facts dt {
-  color: var(--text-soft);
-}
-
-.facts dd {
-  font-weight: 600;
-  text-align: right;
-}
-
-@media (max-width: 30rem) {
-  .item {
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
-
-  .date {
-    grid-column: 1 / -1;
+@media (min-width: 70rem) {
+  .ranking {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+    align-items: start;
   }
 }

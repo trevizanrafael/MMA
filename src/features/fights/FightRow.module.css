@@ -1,0 +1,81 @@
+.row {
+  display: grid;
+  grid-template-columns: 10rem minmax(0, 1fr) 10rem;
+  min-height: 8.5rem;
+  overflow: hidden;
+  background: var(--panel);
+  text-decoration: none;
+  transition: background-color var(--fast);
+}
+
+.row:hover,
+.row:focus-visible,
+:global(:root[data-input='gamepad']) .row:focus {
+  background: var(--arena-600);
+}
+
+.face {
+  position: relative;
+  overflow: hidden;
+}
+
+.red {
+  background: var(--corner-red);
+}
+
+.blue {
+  background: var(--corner-blue);
+}
+
+.beaten {
+  background: var(--arena-600);
+  filter: grayscale(1);
+}
+
+.photo {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  height: 100%;
+  aspect-ratio: 1;
+  translate: -50%;
+  transition: scale var(--fast);
+}
+
+.row:hover .photo {
+  scale: 1.05;
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-5);
+}
+
+.title {
+  font: italic 800 clamp(1.375rem, 2.4vw, 2.25rem) / 1 var(--font-display);
+}
+
+.win .outcome {
+  color: var(--lime);
+}
+
+.loss .outcome {
+  color: var(--danger);
+}
+
+.soft {
+  color: var(--text-soft);
+}
+
+@media (max-width: 36rem) {
+  .row {
+    grid-template-columns: 5rem minmax(0, 1fr) 5rem;
+  }
+
+  .text {
+    padding-inline: var(--space-3);
+  }
+}

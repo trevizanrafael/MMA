@@ -1,24 +1,25 @@
 import type { Side } from '../../domain/fight/story';
-import { orgNameOf, ownDivision } from '../../domain/career/career';
+import { getDivision, orgNameOf } from '../../domain/career/career';
 import { splitName } from '../../i18n/format';
 import { t } from '../../i18n/ptBR';
 import { FighterPhoto } from '../photos/FighterPhoto';
 import styles from './Entrance.module.css';
 import type { Fight } from './fight';
 
-function stakesOf({ result }: Fight): string {
-  if (result.isTitleFight) return t.career.titleFight;
-  return result.isBmf ? t.career.bmfFight : `${result.rounds} rounds`;
+function stakesOf({ bout }: Fight): string {
+  if (bout.isTitleFight) return t.career.titleFight;
+  return bout.isBmf ? t.career.bmfFight : `${bout.rounds} rounds`;
 }
 
 export function EventIntro({ fight }: { fight: Fight }) {
-  const { career, result } = fight;
+  const { career, bout } = fight;
   return (
     <div className={styles.intro}>
       <p className={styles.kicker}>{t.fight.tonight}</p>
-      <p className={styles.event}>{result.eventName}</p>
+      <p className={styles.event}>{bout.eventName}</p>
       <p className={styles.kicker}>
-        {orgNameOf(career, career.orgId)}, {ownDivision(career).name.toLowerCase()}, {stakesOf(fight).toLowerCase()}
+        {orgNameOf(career, bout.orgId)}, {getDivision(career, bout.orgId, bout.divisionId).name.toLowerCase()},{' '}
+        {stakesOf(fight).toLowerCase()}
       </p>
     </div>
   );

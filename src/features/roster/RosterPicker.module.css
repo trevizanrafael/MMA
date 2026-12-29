@@ -25,7 +25,8 @@
   position: absolute;
   bottom: 12%;
   left: 50%;
-  width: max(108%, 30rem);
+  /* Cabe na altura do quadro: em tela larga, a cabeça não é cortada. */
+  width: min(max(108%, 30rem), 88dvh - 7rem, 42rem);
   aspect-ratio: 1;
   translate: -50%;
   animation: arrive 320ms cubic-bezier(0.16, 1, 0.3, 1);

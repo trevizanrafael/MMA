@@ -21,7 +21,7 @@ function CardSection({ career, event, title, bouts, isMain }: SectionProps) {
           <BoutRow
             key={bout.redId}
             career={career}
-            orgId={event.orgId}
+            event={event}
             bout={bout}
             billing={isMain ? t.card.billing[index] : undefined}
           />

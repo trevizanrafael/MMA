@@ -56,11 +56,11 @@ test('o mundo anda sozinho: eventos têm resultado e o ranking sai na segunda', 
   await page.getByRole('tab', { name: 'Eventos' }).click();
   await expect(page.getByText('Tem evento toda semana, sempre no sábado.')).toBeVisible();
   const results = page.getByRole('region', { name: 'Resultados' });
-  await expect(results.getByText('Venceu').first()).toBeVisible();
-  await expect(results.getByText('Charles Oliveira')).toHaveCount(1);
+  await expect(results.getByRole('link', { name: /12 lutas|13 lutas/ }).first()).toBeVisible();
+  await expect(results.getByText('Você lutou')).toHaveCount(1);
   await page.getByRole('button', { name: 'PFL' }).click();
   await expect(page.getByText('Tem evento toda semana, sempre na quinta.')).toBeVisible();
-  await expect(results.getByText('Venceu').first()).toBeVisible();
+  await expect(results.getByRole('link', { name: /PFL/ }).first()).toBeVisible();
   await page.getByRole('tab', { name: 'Ranking' }).click();
   await expect(page.getByText(/Ranking de .* Sai um novo toda segunda/)).toBeVisible();
   await page.getByRole('button', { name: 'Meio-médio', exact: true }).click();

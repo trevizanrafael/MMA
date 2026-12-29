@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { replaceHash } from '../../app/navigation';
+import { rankingPath, type CareerRoute } from '../../app/routes';
 import { formatGameDate } from '../../domain/calendar/gameDate';
 import { orgNameOf, RANKED_LIMIT, type Career, type CareerDivision } from '../../domain/career/career';
 import { positionOf } from '../../domain/career/ladder';
@@ -9,6 +10,7 @@ import styles from './Career.module.css';
 import { ChampionBanner } from './ChampionBanner';
 import { NearbyRanking } from './NearbyRanking';
 import { RankingTable } from './RankingTable';
+import { useSlot } from './slotContext';
 
 function describe(career: Career, { realRankedCount, orgId, ladder }: CareerDivision): string {
   const origin =
@@ -19,9 +21,11 @@ function describe(career: Career, { realRankedCount, orgId, ladder }: CareerDivi
   return `Ranking de ${formatGameDate(career.rankingDate)}. Sai um novo toda segunda.${vacant} ${origin}`;
 }
 
-export function RankingTab({ career }: { career: Career }) {
-  const [orgId, setOrgId] = useState(career.orgId);
-  const [divisionId, setDivisionId] = useState(career.divisionId);
+/** O filtro fica no endereço: voltar do perfil de um lutador reabre a mesma lista. */
+export function RankingTab({ career, filter }: { career: Career; filter: CareerRoute['filter'] }) {
+  const slot = useSlot();
+  const orgId = filter.orgId ?? career.orgId;
+  const divisionId = filter.divisionId ?? career.divisionId;
   const divisions = career.divisions.filter((division) => division.orgId === orgId);
   const division = divisions.find(({ id }) => id === divisionId) ?? divisions[0];
   if (!division) return null;
@@ -36,19 +40,21 @@ export function RankingTab({ career }: { career: Career }) {
           label={t.roster.organization}
           options={career.organizations.map(({ id, name }) => ({ value: id, label: name }))}
           value={orgId}
-          onChange={setOrgId}
+          onChange={(next) => replaceHash(rankingPath(slot, next))}
         />
         <ChoiceGroup
           label={t.roster.division}
           options={divisions.map(({ id, name }) => ({ value: id, label: name }))}
           value={division.id}
-          onChange={setDivisionId}
+          onChange={(next) => replaceHash(rankingPath(slot, orgId, next))}
         />
       </div>
-      {championId && <ChampionBanner career={career} championId={championId} />}
-      <Panel title={`${orgNameOf(career, orgId)}: ${division.name.toLowerCase()}`}>
-        <RankingTable career={career} division={division} ids={top} caption={describe(career, division)} />
-      </Panel>
+      <div className={styles.ranking}>
+        {championId && <ChampionBanner career={career} championId={championId} />}
+        <Panel title={`${orgNameOf(career, orgId)}: ${division.name.toLowerCase()}`}>
+          <RankingTable career={career} division={division} ids={top} caption={describe(career, division)} />
+        </Panel>
+      </div>
       {isOwn && positionOf(division.ladder, career.athleteId) > RANKED_LIMIT && <NearbyRanking career={career} />}
     </div>
   );

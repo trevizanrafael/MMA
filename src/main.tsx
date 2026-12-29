@@ -8,8 +8,11 @@ import './styles/global.css';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './app/App';
+import { startNavigation } from './app/navigation';
 import { PreferencesProvider } from './app/PreferencesProvider';
 import { InputProvider } from './input/InputProvider';
+
+startNavigation();
 
 const root = document.getElementById('root');
 if (!root) throw new Error('Elemento #root não encontrado');

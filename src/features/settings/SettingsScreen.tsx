@@ -17,7 +17,7 @@ export function SettingsScreen() {
   const close = useCallback(() => setConfirming(false), []);
 
   return (
-    <Screen title={t.settings.title} backHref={PATHS.home} width="narrow">
+    <Screen title={t.settings.title} backHref={PATHS.home} isNarrow>
       {!saved && <StatePanel kind="error" title={t.settings.notSaved} />}
       <ChoiceGroup
         label={t.settings.motion}

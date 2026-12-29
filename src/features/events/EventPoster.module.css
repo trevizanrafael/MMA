@@ -1,0 +1,97 @@
+.poster {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  background: var(--panel);
+  text-decoration: none;
+  transition:
+    background-color var(--fast),
+    transform var(--fast);
+}
+
+.poster:hover,
+.poster:focus-visible,
+:global(:root[data-input='gamepad']) .poster:focus {
+  background: var(--arena-600);
+  transform: translateY(-4px);
+}
+
+.faces {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  height: 12rem;
+}
+
+.face {
+  position: relative;
+  overflow: hidden;
+}
+
+.red {
+  background: var(--corner-red);
+}
+
+.blue {
+  background: var(--corner-blue);
+}
+
+.loser {
+  background: var(--arena-600);
+  filter: grayscale(1);
+}
+
+.photo {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  height: 100%;
+  aspect-ratio: 1;
+  translate: -50%;
+  transition: scale 200ms;
+}
+
+.poster:hover .photo {
+  scale: 1.06;
+}
+
+.text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-4) var(--space-4);
+}
+
+.name {
+  font: italic 800 1.625rem/1 var(--font-display);
+}
+
+.names {
+  font-weight: 600;
+}
+
+.info {
+  color: var(--text-soft);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin-top: auto;
+}
+
+/* A magnitude do evento aparece no tamanho do nome. */
+.poster.main .name {
+  font-size: 2rem;
+}
+
+.historic {
+  box-shadow: inset 0 -5px var(--lime);
+}
+
+.historic .name {
+  font-size: 2.5rem;
+  color: var(--lime);
+}

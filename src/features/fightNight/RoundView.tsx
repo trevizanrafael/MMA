@@ -18,7 +18,7 @@ function actionOf(scene: RoundScene, side: Side): string | undefined {
 }
 
 export function RoundView({ scene, fight }: { scene: RoundScene; fight: Fight }) {
-  const { story, result } = fight;
+  const { story, bout } = fight;
   const beat = scene.type === 'beat' ? scene.beat : null;
   const lead = momentum(scene.type === 'beat' ? scene.soFar : []);
   const lastName = (side: Side) => splitName(fight[side].name).last;
@@ -30,7 +30,7 @@ export function RoundView({ scene, fight }: { scene: RoundScene; fight: Fight })
         <p className={styles.red}>{lastName('red')}</p>
         <p className={styles.clock}>
           <span>
-            R{scene.round} de {result.rounds}
+            R{scene.round} de {bout.rounds}
           </span>
           <strong>{formatClock(beat?.second ?? 0)}</strong>
         </p>

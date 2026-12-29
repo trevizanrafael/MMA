@@ -1,8 +1,7 @@
 import { useCallback, useLayoutEffect, useMemo, useRef } from 'react';
 import { useStillness } from '../../app/useStillness';
-import type { Career, FightResult } from '../../domain/career/career';
-import { getFighter } from '../../domain/career/career';
-import { tellFight } from '../../domain/fight/story';
+import { getFighter, type Career } from '../../domain/career/career';
+import { storyOf, type CareerFight } from '../../domain/career/fights';
 import { t } from '../../i18n/ptBR';
 import { useActionHandler } from '../../input/inputContext';
 import { Button } from '../../ui/Button';
@@ -38,23 +37,22 @@ function SceneView({ scene, fight }: { scene: Scene; fight: Fight }) {
 
 interface FightNightProps {
   career: Career;
-  result: FightResult;
+  /** Luta já encerrada, do jogador ou de qualquer outro atleta. */
+  bout: CareerFight;
   /** Precisa ser estável entre renderizações. */
   onClose: () => void;
 }
 
 /** A luta em tela cheia. O resultado já está gravado: fechar no meio não perde nada. */
-export function FightNight({ career, result, onClose }: FightNightProps) {
+export function FightNight({ career, bout, onClose }: FightNightProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const fight = useMemo<Fight>(
-    () => ({
-      career,
-      result,
-      story: tellFight(result),
-      red: getFighter(career, career.athleteId),
-      blue: getFighter(career, result.opponentId),
-    }),
-    [career, result],
+    () => {
+      const story = storyOf(career, bout);
+      if (!story) throw new Error('A luta ainda não aconteceu');
+      return { career, bout, story, red: getFighter(career, bout.redId), blue: getFighter(career, bout.blueId) };
+    },
+    [career, bout],
   );
   const scenes = useMemo(() => buildScenes(fight.story), [fight.story]);
   const { scene, isOver, skip } = useShow(scenes, useStillness());
@@ -71,7 +69,7 @@ export function FightNight({ career, result, onClose }: FightNightProps) {
     <dialog
       ref={ref}
       className={styles.night}
-      aria-label={`${result.eventName}: ${fight.red.name} contra ${fight.blue.name}`}
+      aria-label={`${bout.eventName}: ${fight.red.name} contra ${fight.blue.name}`}
       onCancel={(event) => {
         event.preventDefault();
         proceed();

@@ -92,6 +92,23 @@
   color: var(--lime);
 }
 
+.countdown a {
+  text-underline-offset: 0.2em;
+}
+
+.method {
+  margin-bottom: var(--space-2);
+  font: 700 1.5rem/1.1 var(--font-display);
+}
+
+.loser .photo {
+  filter: grayscale(1) brightness(0.6);
+}
+
+.loser::before {
+  opacity: 0.15;
+}
+
 .event {
   margin: var(--space-1) 0 var(--space-2);
   font: italic 800 clamp(2.75rem, 4.2vw, 4.75rem) / 0.88 var(--font-display);
@@ -153,6 +170,7 @@
 }
 
 .actions {
+  margin-top: var(--space-3);
   display: flex;
   flex-wrap: wrap;
   justify-content: center;

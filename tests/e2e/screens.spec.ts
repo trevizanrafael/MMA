@@ -16,6 +16,7 @@ const SCREENS = [
   '#/carreira/1/lutas',
   '#/carreira/1/ranking',
   '#/carreira/1/atleta',
+  '#/carreira/1/lutador/ufc-charles-oliveira',
   '#/configuracoes',
   '#/creditos',
   '#/guia',
@@ -39,15 +40,30 @@ for (const [name, viewport] of Object.entries(VIEWPORTS)) {
       await page.getByRole('button', { name: 'Simular luta' }).click();
       await skipFight(page);
       await expect(page.getByRole('dialog')).toContainText(/Vitória|Derrota/);
-      for (const path of SCREENS) {
+      const own = page.getByRole('link', { name: /(Vitória|Derrota) contra/ });
+      await page.getByRole('button', { name: 'Continuar' }).click();
+      await page.getByRole('tab', { name: 'Minhas lutas' }).click();
+      const fight = (await own.getAttribute('href')) ?? '';
+      await own.click();
+      const event = (await page.getByRole('link', { name: /^PFL/ }).getAttribute('href')) ?? '';
+      for (const path of [...SCREENS, fight, event]) {
         await page.goto(path);
         await page.reload();
         await expect(page.locator('h1')).toBeVisible();
         const overflow = await page.evaluate(() => {
           const root = document.documentElement;
-          return root.scrollWidth - root.clientWidth;
+          // Negativo é só o espaço reservado para a barra de rolagem.
+          return Math.max(0, root.scrollWidth - root.clientWidth);
         });
         expect(overflow, `rolagem lateral em "${path}"`).toBe(0);
+        // A tela esconde o que passa da borda: confere também se algum texto ficou cortado.
+        if (path.includes('lutador')) await expect(page.getByRole('table')).toBeVisible();
+        const cut = await page.evaluate(() =>
+          [...document.querySelectorAll('main :is(table, p, h2, h3, dd, li)')]
+            .filter((element) => element.getBoundingClientRect().right > window.innerWidth + 1)
+            .map((element) => element.textContent?.slice(0, 40)),
+        );
+        expect(cut, `conteúdo cortado em "${path}"`).toEqual([]);
       }
       expect(problems).toEqual([]);
     });

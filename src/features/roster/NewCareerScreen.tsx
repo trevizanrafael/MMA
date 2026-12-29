@@ -1,4 +1,5 @@
 import { useCallback, useState } from 'react';
+import { replaceHash } from '../../app/navigation';
 import { careerPath, PATHS } from '../../app/routes';
 import { formatGameDate } from '../../domain/calendar/gameDate';
 import { createCareer } from '../../domain/career/createCareer';
@@ -30,7 +31,7 @@ function StartModal({ slot, catalog, entry, onClose }: { slot: Slot; catalog: Ca
     });
     try {
       await saveCareer(slot, career, null);
-      window.location.replace(careerPath(slot));
+      replaceHash(careerPath(slot));
     } catch {
       setFailed(true);
     }

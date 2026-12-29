@@ -6,8 +6,15 @@
 
 html {
   color-scheme: dark;
+  /* A barra de rolagem tem lugar fixo: a tela não pula quando ela aparece ou some. */
+  scrollbar-gutter: stable;
   background: var(--arena-900);
   -webkit-text-size-adjust: 100%;
+}
+
+/* A capa ocupa a janela inteira e não rola: sem faixa reservada na lateral. */
+html:has([data-cover]) {
+  scrollbar-gutter: auto;
 }
 
 body {

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { careerPath, type CareerTab } from '../../app/routes';
+import { careerPath, eventPath, type CareerTab } from '../../app/routes';
 import { getFighter, ownDivision, totalRecord, type Career } from '../../domain/career/career';
 import { positionOf } from '../../domain/career/ladder';
 import { formatRecord } from '../../domain/fighter/record';
@@ -16,12 +16,14 @@ interface TileProps {
   title: string;
   slot: Slot;
   tab: CareerTab;
+  /** Destino mais específico que a aba. */
+  href?: string;
   children: ReactNode;
 }
 
-function Tile({ title, slot, tab, children }: TileProps) {
+function Tile({ title, slot, tab, href = careerPath(slot, tab), children }: TileProps) {
   return (
-    <a className={styles.tile} href={careerPath(slot, tab)}>
+    <a className={styles.tile} href={href}>
       <h2 className={styles.title}>{title}</h2>
       {children}
     </a>
@@ -41,7 +43,7 @@ function LastEventTile({ career, slot }: { career: Career; slot: Slot }) {
   const names = [main.redId, main.blueId].map((id) => getFighter(career, id).name);
   const [winner, loser] = main.result === 'blue' ? names.toReversed() : names;
   return (
-    <Tile title={`${t.events.last}: ${event.name}`} slot={slot} tab="eventos">
+    <Tile title={`${t.events.last}: ${event.name}`} slot={slot} tab="eventos" href={eventPath(slot, event.id)}>
       <div className={styles.versus} aria-hidden="true">
         {(['red', 'blue'] as const).map((side) => (
           <span key={side} className={main.result !== side && main.result !== 'draw' ? styles.loser : styles[side]}>

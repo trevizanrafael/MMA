@@ -29,7 +29,7 @@
 }
 
 .last {
-  margin-bottom: var(--space-2);
+  margin-bottom: var(--space-4);
   font: italic 800 clamp(2.5rem, 9vw, 6.5rem) / 0.85 var(--font-display);
   overflow-wrap: anywhere;
 }
@@ -44,6 +44,33 @@
   .photo {
     width: 11rem;
     margin-left: -0.75rem;
+  }
+}
+
+/* Ao lado da lista, vira um cartaz em pé que acompanha a rolagem. */
+@media (min-width: 70rem) {
+  .banner {
+    position: sticky;
+    top: var(--space-4);
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    height: min(46rem, 100dvh - 7rem);
+    padding: var(--space-5);
+    background: linear-gradient(170deg, var(--lime) 55%, #86b30f);
+  }
+
+  .banner > div {
+    order: -1;
+  }
+
+  .photo {
+    flex: 1;
+    align-self: center;
+    min-height: 0;
+    max-height: none;
+    margin-bottom: calc(var(--space-5) * -1);
   }
 }
 

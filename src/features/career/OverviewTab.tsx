@@ -1,6 +1,7 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { useStillness } from '../../app/useStillness';
 import type { Career } from '../../domain/career/career';
+import { findFight } from '../../domain/career/fights';
 import { isFightWeek, resolveFight, type FightChoice } from '../../domain/career/engine';
 import type { FightEvent } from '../../domain/events/event';
 import type { Slot } from '../../services/storage/careerRepository';
@@ -19,7 +20,11 @@ export function OverviewTab({ career, slot, update }: { career: Career; slot: Sl
   const [passing, setPassing] = useState<FightEvent[]>([]);
   const closeFight = useCallback(() => setShowsFight(false), []);
   const endPassing = useCallback(() => setPassing([]), []);
-  const lastFight = career.history.at(-1);
+  const lastDate = career.history.at(-1)?.date;
+  const lastFight = useMemo(
+    () => (lastDate ? findFight(career, lastDate, career.athleteId) : undefined),
+    [career, lastDate],
+  );
 
   const advance: UpdateCareer = async (change) => {
     let passed: FightEvent[] = [];
@@ -50,7 +55,7 @@ export function OverviewTab({ career, slot, update }: { career: Career; slot: Sl
         <HubTiles career={career} slot={slot} />
       )}
       {passing.length > 0 && <TimeLapse career={career} events={passing} onEnd={endPassing} />}
-      {showsFight && lastFight && <FightNight career={career} result={lastFight} onClose={closeFight} />}
+      {showsFight && lastFight && <FightNight career={career} bout={lastFight} onClose={closeFight} />}
     </>
   );
 }

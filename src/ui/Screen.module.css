@@ -1,16 +1,9 @@
 .screen {
   /* O brilho e a entrada dos atletas passam da borda sem criar rolagem. */
   overflow-x: clip;
+  max-width: 120rem;
   margin: 0 auto;
   padding: var(--space-4) max(var(--space-5), env(safe-area-inset-right)) 5rem max(var(--space-5), env(safe-area-inset-left));
-}
-
-.page {
-  max-width: var(--page);
-}
-
-.full {
-  max-width: 120rem;
 }
 
 .narrow {

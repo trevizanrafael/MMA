@@ -17,7 +17,7 @@ const SECTIONS = [
 export function CreditsScreen() {
   const { state } = useCatalog();
   return (
-    <Screen title={t.credits.title} backHref={PATHS.home} width="narrow">
+    <Screen title={t.credits.title} backHref={PATHS.home} isNarrow>
       <dl className={styles.list}>
         {SECTIONS.map(([title, text]) => (
           <div key={title}>
@@ -28,9 +28,10 @@ export function CreditsScreen() {
         <div>
           <dt>Dados dos atletas</dt>
           <dd>
-            Nomes, cartéis, rankings e perfis vêm da Wikipédia em inglês, adaptados para o jogo, sob a licença{' '}
-            <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.pt-br">CC BY-SA 4.0</a>. O arquivo de dados do
-            jogo segue a mesma licença.
+            Nomes, cartéis, rankings, perfis e o histórico de lutas, tirado do artigo de cada atleta, vêm da Wikipédia em
+            inglês, adaptados para o jogo, sob a licença{' '}
+            <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.pt-br">CC BY-SA 4.0</a>. Os arquivos de dados do
+            jogo seguem a mesma licença.
             {state.status === 'ready' && (
               <ul>
                 {state.catalog.sources.map(({ title, url }) => (

@@ -3,11 +3,26 @@ import { SLOTS, type Slot } from '../services/storage/careerRepository';
 export const CAREER_TABS = ['geral', 'eventos', 'lutas', 'ranking', 'atleta'] as const;
 export type CareerTab = (typeof CAREER_TABS)[number];
 
+/** Tela aberta por cima de uma aba: qualquer lutador, evento ou luta da carreira. */
+export type CareerDetail =
+  | { kind: 'fighter'; id: string }
+  | { kind: 'event'; id: string }
+  | { kind: 'fight'; date: string; redId: string };
+
+export interface CareerRoute {
+  screen: 'career';
+  slot: Slot;
+  tab: CareerTab;
+  /** Organização e categoria escolhidas em Eventos e Ranking. */
+  filter: { orgId: string | null; divisionId: string | null };
+  detail: CareerDetail | null;
+}
+
 export type Route =
   | { screen: 'home' }
   | { screen: 'slots' }
   | { screen: 'newCareer'; slot: Slot }
-  | { screen: 'career'; slot: Slot; tab: CareerTab }
+  | CareerRoute
   | { screen: 'settings' }
   | { screen: 'credits' }
   | { screen: 'guide' }
@@ -25,13 +40,39 @@ export const PATHS = {
 export const newCareerPath = (slot: Slot) => `${PATHS.slots}/${slot}/nova`;
 export const careerPath = (slot: Slot, tab: CareerTab = 'geral') => `${PATHS.slots}/${slot}/${tab}`;
 
+export const rankingPath = (slot: Slot, orgId: string, divisionId?: string) =>
+  [careerPath(slot, 'ranking'), orgId, divisionId].filter(Boolean).join('/');
+export const eventsPath = (slot: Slot, orgId: string) => `${careerPath(slot, 'eventos')}/${orgId}`;
+export const fighterPath = (slot: Slot, id: string) => `${PATHS.slots}/${slot}/lutador/${id}`;
+export const eventPath = (slot: Slot, id: string) => `${PATHS.slots}/${slot}/evento/${id}`;
+export const fightPath = (slot: Slot, { date, redId }: { date: string; redId: string }) =>
+  `${PATHS.slots}/${slot}/luta/${date}/${redId}`;
+
+const NO_FILTER = { orgId: null, divisionId: null };
+/** Quantos pedaços a mais cada aba aceita no endereço. */
+const FILTERS: Partial<Record<CareerTab, number>> = { eventos: 1, ranking: 2 };
+
+function parseDetail(section: string, [first, second, ...extra]: string[]): CareerDetail | null {
+  if (!first || extra.length > 0) return null;
+  if (section === 'luta') return second ? { kind: 'fight', date: first, redId: second } : null;
+  if (second) return null;
+  if (section === 'lutador') return { kind: 'fighter', id: first };
+  return section === 'evento' ? { kind: 'event', id: first } : null;
+}
+
 function parseCareerRoute([slotText, section = 'geral', ...extra]: string[]): Route {
   if (slotText === undefined) return { screen: 'slots' };
   const slot = SLOTS.find((value) => String(value) === slotText);
   const tab = CAREER_TABS.find((id) => id === section);
-  if (!slot || extra.length > 0) return { screen: 'notFound' };
-  if (section === 'nova') return { screen: 'newCareer', slot };
-  return tab ? { screen: 'career', slot, tab } : { screen: 'notFound' };
+  if (!slot) return { screen: 'notFound' };
+  if (section === 'nova' && extra.length === 0) return { screen: 'newCareer', slot };
+  const detail = parseDetail(section, extra);
+  if (detail) {
+    return { screen: 'career', slot, tab: detail.kind === 'fighter' ? 'ranking' : 'eventos', filter: NO_FILTER, detail };
+  }
+  if (!tab || extra.length > (FILTERS[tab] ?? 0)) return { screen: 'notFound' };
+  const [orgId = null, divisionId = null] = extra;
+  return { screen: 'career', slot, tab, filter: { orgId, divisionId }, detail: null };
 }
 
 export function parseRoute(hash: string): Route {
@@ -57,8 +98,9 @@ export function parentPath(route: Route): string | null {
   switch (route.screen) {
     case 'home':
       return null;
-    case 'newCareer':
     case 'career':
+      return route.detail ? careerPath(route.slot, route.tab) : PATHS.slots;
+    case 'newCareer':
       return PATHS.slots;
     case 'guide':
       return PATHS.credits;

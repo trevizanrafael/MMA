@@ -88,6 +88,11 @@
   min-width: 0;
 }
 
+.name,
+.detail {
+  display: block;
+}
+
 .name {
   font-weight: 600;
   line-height: 1.2;
@@ -95,6 +100,9 @@
 }
 
 .detail {
+  /* inline-block não herda o sublinhado do nome. */
+  display: inline-block;
+  width: 100%;
   font-size: var(--size-small);
   font-variant-numeric: tabular-nums;
   color: var(--text-soft);
@@ -115,7 +123,20 @@
 }
 
 .versus {
-  color: var(--text-soft);
+  display: grid;
+  place-items: center;
+  min-width: 5rem;
+  min-height: 2.75rem;
+  padding: 0 var(--space-3);
+  background: var(--arena-600);
+  font: 700 1.125rem/1 var(--font-display);
+  text-align: center;
+  text-decoration: none;
+}
+
+.versus:hover {
+  background: var(--lime);
+  color: var(--lime-ink);
 }
 
 .billed .photo {
