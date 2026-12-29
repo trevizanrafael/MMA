@@ -18,5 +18,11 @@
   "ufc-aleksandre-topuria": [0.47, 0.26, 0.75],
   "pfl-phil-davis": [0.45, 0.36, 0.9],
   "pfl-costello-van-steenis": [0.58, 0.28, 0.75],
-  "pfl-viviane-araujo": [0.66, 0.3, 0.5]
+  "pfl-viviane-araujo": [0.66, 0.3, 0.5],
+  "ufc-gable-steveson": [0.52, 0.45, 0.9],
+  "ufc-israel-adesanya": [0.42, 0.33, 0.85],
+  "ufc-asu-almabayev": [0.36, 0.36, 0.75],
+  "ufc-maycee-barber": [0.46, 0.24, 0.75],
+  "ufc-aaron-pico": [0.5, 0.21, 0.6],
+  "ufc-movsar-evloev": [0.5, 0.35, 0.7]
 }
