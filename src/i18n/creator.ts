@@ -23,6 +23,7 @@ export const creatorText = {
   city: 'Cidade',
   change: 'Trocar',
   searchHint: 'Digite para procurar.',
+  loading: 'Carregando a lista.',
   more: 'Tem mais opções: digite para filtrar.',
   placesFailed: 'Não deu para carregar a lista. Dá para digitar o nome mesmo assim.',
   division: 'Categoria',

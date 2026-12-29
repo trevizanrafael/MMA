@@ -48,6 +48,8 @@ export function OriginStep({ draft, change }: StepProps) {
     };
   }, [country.code, change]);
 
+  // Texto livre só vale depois que a lista chegou ou falhou, para não gravar um nome pela metade.
+  const allowsFree = failed || loaded?.code === country.code;
   const regions = loaded?.code === country.code ? loaded.regions : [];
   const cities = regions.find(({ name }) => name === (hasNoRegions ? '' : region))?.cities ?? [];
   const pickCountry = (name: string | null) => {
@@ -66,11 +68,12 @@ export function OriginStep({ draft, change }: StepProps) {
           options={regions.flatMap(({ name }) => name || [])}
           value={region}
           onPick={(next) => change({ region: next, city: null })}
-          allowsFree
+          allowsFree={allowsFree}
+          isLoading={!allowsFree}
         />
       )}
       {!isPicking && (region || hasNoRegions) && (
-        <SearchPicker key={`${country.code}-${region}`} label={text.city} options={cities} value={city} onPick={(next) => change({ city: next })} allowsFree />
+        <SearchPicker key={`${country.code}-${region}`} label={text.city} options={cities} value={city} onPick={(next) => change({ city: next })} allowsFree={allowsFree} />
       )}
     </>
   );

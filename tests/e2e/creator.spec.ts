@@ -96,6 +96,26 @@ test('cria o atleta, perde no quintal, vence, assina e estreia na liga', async (
   await expect(page.getByRole('heading', { name: 'Tonho Teste' })).toHaveCount(2);
 });
 
+test('com internet lenta, Enter espera a lista em vez de gravar o nome pela metade', async ({ page }) => {
+  let release = () => {};
+  const gate = new Promise<void>((resolve) => (release = resolve));
+  await page.route('**/data/places/BR.json', async (route) => {
+    await gate;
+    await route.continue();
+  });
+  await fillCreator(page);
+  await next(page);
+  const region = page.getByLabel('Estado ou província').first();
+  await region.fill('sao p');
+  await page.keyboard.press('Enter');
+  await expect(page.getByText('Carregando a lista.')).toBeVisible();
+  await expect(region).toHaveValue('sao p');
+  release();
+  await expect(page.getByRole('button', { name: 'São Paulo' })).toBeVisible();
+  await page.keyboard.press('Enter');
+  await expect(page.getByLabel('Seu cartão')).toContainText('São Paulo, Brasil');
+});
+
 test('sem lista de cidades, dá para digitar o lugar', async ({ page }) => {
   await page.route('**/data/places/**', (route) => route.abort());
   await fillCreator(page);

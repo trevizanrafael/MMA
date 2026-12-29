@@ -14,6 +14,7 @@ interface SearchPickerProps {
   onPick: (value: string | null) => void;
   /** Aceita um nome que não está na lista. */
   allowsFree?: boolean;
+  isLoading?: boolean;
 }
 
 /** Quem começa com o texto vem antes de quem só contém. */
@@ -25,7 +26,7 @@ function search(options: readonly string[], query: string): string[] {
 }
 
 /** Campo de busca com as opções em botões, que funcionam com setas, toque e controle. */
-export function SearchPicker({ label, options, value, onPick, allowsFree = false }: SearchPickerProps) {
+export function SearchPicker({ label, options, value, onPick, allowsFree = false, isLoading = false }: SearchPickerProps) {
   const id = useId();
   const [query, setQuery] = useState('');
   const [hasMoved, setHasMoved] = useState(false);
@@ -69,7 +70,7 @@ export function SearchPicker({ label, options, value, onPick, allowsFree = false
         }}
       />
       <p id={`${id}-hint`} className={styles.hint}>
-        {found.length > MAX_SHOWN ? text.more : text.searchHint}
+        {isLoading ? text.loading : found.length > MAX_SHOWN ? text.more : text.searchHint}
       </p>
       <ul className={styles.options} aria-label={label}>
         {found.slice(0, MAX_SHOWN).map((option) => (
