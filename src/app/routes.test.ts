@@ -31,7 +31,8 @@ describe('rotas', () => {
     expect(parseRoute(PATHS.slots)).toEqual({ screen: 'slots' });
     expect(parseRoute('#/carreira/2')).toEqual(career({ slot: 2 }));
     expect(parseRoute(careerPath(1, 'ranking'))).toEqual(career({ tab: 'ranking' }));
-    expect(parseRoute(newCareerPath(3))).toEqual({ screen: 'newCareer', slot: 3 });
+    expect(parseRoute(newCareerPath(3))).toEqual({ screen: 'newCareer', slot: 3, start: null });
+    expect(parseRoute(newCareerPath(3, 'criar'))).toEqual({ screen: 'newCareer', slot: 3, start: 'criar' });
   });
 
   it('guarda filtro, lutador, evento e luta no endereço', () => {
@@ -44,7 +45,7 @@ describe('rotas', () => {
   });
 
   it('avisa quando o endereço não existe', () => {
-    for (const hash of ['#/xyz', '#/carreira/4', '#/carreira/1/xyz', '#/creditos/xyz', '#/carreira/1/geral/x', '#/carreira/1/luta/x', '#/carreira/1/lutador', '#/carreira/1/eventos/ufc/x']) {
+    for (const hash of ['#/xyz', '#/carreira/4', '#/carreira/1/xyz', '#/carreira/1/nova/xyz', '#/creditos/xyz', '#/carreira/1/geral/x', '#/carreira/1/luta/x', '#/carreira/1/lutador', '#/carreira/1/eventos/ufc/x']) {
       expect(parseRoute(hash)).toEqual({ screen: 'notFound' });
     }
   });

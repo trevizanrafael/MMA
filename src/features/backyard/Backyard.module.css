@@ -1,0 +1,95 @@
+.scenery {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+}
+
+.scenery svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.scenery::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(rgb(12 12 16 / 60%), rgb(12 12 16 / 12%) 40%, rgb(12 12 16 / 55%));
+}
+
+.note {
+  margin-top: var(--space-2);
+  font-size: var(--size-small);
+}
+
+.message {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  max-width: 52rem;
+  margin: var(--space-4) auto 0;
+  padding: var(--space-4) var(--space-5) var(--space-4) var(--space-4);
+  background: var(--canvas);
+  color: var(--canvas-ink);
+  font-size: 1.125rem;
+}
+
+.manager {
+  flex: none;
+  width: 5.5rem;
+}
+
+.sender {
+  font: 700 1.375rem/1.2 var(--font-display);
+}
+
+.invitation {
+  display: grid;
+  gap: var(--space-4);
+  max-width: 52rem;
+  margin: clamp(1rem, 8dvh, 6rem) auto 0;
+}
+
+.contract {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-6);
+  border-left: 8px solid var(--lime);
+  background: rgb(12 15 14 / 93%);
+  font-size: 1.125rem;
+  animation: arrive 600ms 200ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.contract h2 {
+  font: italic 800 clamp(3rem, 9vw, 6.5rem) / 0.86 var(--font-display);
+  color: var(--lime);
+}
+
+.contract h2 span {
+  display: inline-block;
+  margin-right: 0.2em;
+}
+
+@media (max-width: 60rem) {
+  .scenery::after {
+    background: rgb(12 12 16 / 48%);
+  }
+}
+
+@media (max-width: 36rem) {
+  .manager {
+    align-self: start;
+    width: 4rem;
+  }
+
+  .contract {
+    padding: var(--space-5);
+  }
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(2rem);
+  }
+}

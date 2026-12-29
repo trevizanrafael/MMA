@@ -1,7 +1,7 @@
 import { replaceHash } from '../../app/navigation';
 import { rankingPath, type CareerRoute } from '../../app/routes';
 import { formatGameDate } from '../../domain/calendar/gameDate';
-import { orgNameOf, RANKED_LIMIT, type Career, type CareerDivision } from '../../domain/career/career';
+import { isFictionalOrg, orgNameOf, RANKED_LIMIT, type Career, type CareerDivision } from '../../domain/career/career';
 import { positionOf } from '../../domain/career/ladder';
 import { t } from '../../i18n/ptBR';
 import { ChoiceGroup } from '../../ui/ChoiceGroup';
@@ -13,8 +13,9 @@ import { RankingTable } from './RankingTable';
 import { useSlot } from './slotContext';
 
 function describe(career: Career, { realRankedCount, orgId, ladder }: CareerDivision): string {
-  const origin =
-    realRankedCount === 0
+  const origin = isFictionalOrg(career, orgId)
+    ? 'Liga fictícia: os adversários foram inventados pelo jogo.'
+    : realRankedCount === 0
       ? `O ${orgNameOf(career, orgId)} não tem ranking real nos dados: a ordem inicial foi estimada pelo OVR.`
       : `Começou no ranking real de ${formatGameDate(career.dataDate)} (${realRankedCount} posições).`;
   const vacant = ladder.championId ? '' : ' O cinturão está vago.';

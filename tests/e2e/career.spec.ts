@@ -128,7 +128,7 @@ test('sem catálogo: carreira salva abre, e a nova pode tentar de novo', async (
   await page.route('**/data/catalog.json', (route) => route.abort());
   await page.reload();
   await expect(page.getByRole('button', { name: 'Ir para a semana da luta' })).toBeVisible();
-  await page.goto('#/carreira/2/nova');
+  await page.goto('#/carreira/2/nova/real');
   await expect(page.getByRole('alert')).toContainText('Não deu para carregar');
   await page.unroute('**/data/catalog.json');
   await page.getByRole('button', { name: 'Tentar de novo' }).click();

@@ -8,10 +8,10 @@ import styles from './CreditsScreen.module.css';
 
 const SECTIONS = [
   ['Projeto', 'MMA é um projeto independente, sem vínculo com UFC, PFL, ONE ou qualquer atleta citado.'],
-  ['Marca e ilustrações', 'Logotipo, ícone, arena e silhuetas foram desenhados em SVG para este jogo.'],
+  ['Marca e ilustrações', 'Logotipo, ícone, arena, quintal e silhuetas foram desenhados em SVG para este jogo.'],
   ['Fontes', 'Barlow e Barlow Condensed, de Jeremy Tribby, sob a licença SIL Open Font License 1.1.'],
   ['Software', 'React e React DOM, sob a licença MIT.'],
-  ['Ficção', 'OVR, chances, resultados e rankings dentro de uma carreira são do jogo, e não previsões ou fatos.'],
+  ['Ficção', 'OVR, chances, resultados e rankings dentro de uma carreira são do jogo, e não previsões ou fatos. O Circuito Vira-Lata, seus lutadores e o pessoal do quintal são inventados.'],
 ] as const;
 
 export function CreditsScreen() {
@@ -41,6 +41,13 @@ export function CreditsScreen() {
                 ))}
               </ul>
             )}
+          </dd>
+        </div>
+        <div>
+          <dt>Cidades</dt>
+          <dd>
+            Do <a href="https://www.geonames.org/">GeoNames</a>, pelo pacote cities.json, reorganizadas por país e estado, sob
+            a licença <a href="https://creativecommons.org/licenses/by/4.0/deed.pt-br">CC BY 4.0</a>.
           </dd>
         </div>
         <PhotoCredits />

@@ -1,0 +1,130 @@
+.card {
+  position: sticky;
+  top: var(--space-4);
+  isolation: isolate;
+  height: calc(100dvh - 8rem);
+  min-height: 24rem;
+  max-height: 46rem;
+  overflow: hidden;
+  background: linear-gradient(var(--corner-red), #5e0e08);
+  color: #fff;
+}
+
+.card::after {
+  content: '';
+  position: absolute;
+  inset: 40% 0 0;
+  z-index: -1;
+  background: linear-gradient(transparent, rgb(10 6 5 / 94%) 68%);
+}
+
+.photo {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 78%;
+  object-fit: cover;
+  object-position: 50% 30%;
+}
+
+.bust {
+  position: absolute;
+  bottom: 14%;
+  left: 50%;
+  z-index: -2;
+  width: min(100%, 30rem);
+  color: rgb(0 0 0 / 32%);
+  translate: -50%;
+}
+
+.rating {
+  position: absolute;
+  top: 0;
+  right: 0;
+  padding: var(--space-3) var(--space-4);
+  background: var(--lime);
+  color: var(--lime-ink);
+  font: italic 800 3rem/0.85 var(--font-display);
+}
+
+.rating span {
+  font-size: 1.25rem;
+}
+
+.logo {
+  position: absolute;
+  top: var(--space-4);
+  left: var(--space-4);
+  width: 5rem;
+  height: 5rem;
+  object-fit: contain;
+}
+
+.bio {
+  position: absolute;
+  inset: auto var(--space-5) var(--space-5);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.first {
+  font: 700 1.75rem/1 var(--font-display);
+}
+
+.last {
+  font: italic 800 clamp(2.75rem, 5vw, 5rem) / 0.88 var(--font-display);
+}
+
+.nickname {
+  margin: var(--space-1) 0 var(--space-2);
+  font: 700 1.5rem/1 var(--font-display);
+  color: var(--lime);
+}
+
+@media (max-width: 56rem) {
+  .card {
+    position: relative;
+    top: 0;
+    height: auto;
+    min-height: 0;
+    padding: var(--space-4) 40% var(--space-4) var(--space-4);
+  }
+
+  .card::after {
+    inset: 0;
+    background: linear-gradient(to right, rgb(10 6 5 / 80%) 40%, transparent 85%);
+  }
+
+  .bio {
+    position: static;
+    min-height: 10rem;
+    font-size: var(--size-small);
+  }
+
+  .last {
+    font-size: 2.5rem;
+  }
+
+  .photo,
+  .bust {
+    inset: 0 0 0 auto;
+    width: 50%;
+    height: 100%;
+    translate: none;
+  }
+
+  .rating {
+    padding: var(--space-2) var(--space-3);
+    font-size: 2rem;
+  }
+
+  .logo {
+    top: auto;
+    right: var(--space-3);
+    bottom: var(--space-3);
+    left: auto;
+    width: 3.5rem;
+    height: 3.5rem;
+  }
+}

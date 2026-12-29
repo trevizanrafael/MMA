@@ -1,6 +1,8 @@
 import { useCallback, useLayoutEffect, useMemo, useRef, useSyncExternalStore } from 'react';
 import { ArenaBackdrop } from '../features/arena/ArenaBackdrop';
 import { CareerScreen } from '../features/career/CareerScreen';
+import { ChooseStart } from '../features/creator/ChooseStart';
+import { CreatorScreen } from '../features/creator/CreatorScreen';
 import { CreditsScreen } from '../features/credits/CreditsScreen';
 import { GuideScreen } from '../features/guide/GuideScreen';
 import { HomeScreen } from '../features/home/HomeScreen';
@@ -34,7 +36,8 @@ function CurrentScreen({ route }: { route: Route }) {
     case 'slots':
       return <SlotsScreen />;
     case 'newCareer':
-      return <NewCareerScreen slot={route.slot} />;
+      if (route.start === 'criar') return <CreatorScreen slot={route.slot} />;
+      return route.start === 'real' ? <NewCareerScreen slot={route.slot} /> : <ChooseStart slot={route.slot} />;
     case 'settings':
       return <SettingsScreen />;
     case 'credits':

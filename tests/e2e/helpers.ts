@@ -1,7 +1,7 @@
 import { expect, type Page } from '@playwright/test';
 
 export async function startCareer(page: Page, name: string, slot = 1) {
-  await page.goto(`#/carreira/${slot}/nova`);
+  await page.goto(`#/carreira/${slot}/nova/real`);
   await page.getByRole('searchbox').fill(name);
   await page.getByRole('button', { name: new RegExp(name) }).first().click();
   await page.getByRole('button', { name: 'Começar carreira' }).click();

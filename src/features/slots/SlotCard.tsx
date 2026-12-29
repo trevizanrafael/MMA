@@ -1,14 +1,17 @@
 import { useRef } from 'react';
 import { careerPath, newCareerPath } from '../../app/routes';
+import { isInBackyard } from '../../domain/athlete/backyard';
 import { formatGameDate } from '../../domain/calendar/gameDate';
 import { getFighter, orgNameOf, ownDivision, totalRecord } from '../../domain/career/career';
 import { positionOf } from '../../domain/career/ladder';
 import { formatRecord } from '../../domain/fighter/record';
+import { backyardText } from '../../i18n/creator';
 import { formatPosition } from '../../i18n/format';
 import { t } from '../../i18n/ptBR';
 import { exportCareer } from '../../services/storage/careerFile';
 import type { Slot, SlotContent } from '../../services/storage/careerRepository';
 import { Button } from '../../ui/Button';
+import { OwnPhotoContext, ownPhotoOf } from '../photos/ownPhotoContext';
 import { FighterPhoto } from '../photos/FighterPhoto';
 import styles from './Slots.module.css';
 
@@ -62,18 +65,23 @@ export function SlotCard({ slot, content, onImport, onRemove }: SlotCardProps) {
   }
 
   const { career } = content;
+  const isStreet = isInBackyard(career);
   const athlete = getFighter(career, career.athleteId);
   const division = ownDivision(career);
   return (
     <li className={`${styles.card} ${styles.taken}`}>
-      <FighterPhoto id={athlete.id} className={styles.photo} />
+      <OwnPhotoContext value={ownPhotoOf(career)}>
+        <FighterPhoto id={athlete.id} className={styles.photo} />
+      </OwnPhotoContext>
       <div className={styles.about}>
         <h2 className={styles.name}>{athlete.name}</h2>
         <p>
-          {orgNameOf(career, career.orgId)}, {division.name.toLowerCase()}
+          {isStreet ? backyardText.title : orgNameOf(career, career.orgId)}, {division.name.toLowerCase()}
         </p>
         <p>
-          {formatPosition(positionOf(division.ladder, athlete.id))}, cartel {formatRecord(totalRecord(athlete))}
+          {isStreet
+            ? backyardText.informal
+            : `${formatPosition(positionOf(division.ladder, athlete.id))}, cartel ${formatRecord(totalRecord(athlete))}`}
         </p>
         <p>No jogo: {formatGameDate(career.gameDate)}</p>
       </div>

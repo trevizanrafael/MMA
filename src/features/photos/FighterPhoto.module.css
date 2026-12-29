@@ -12,6 +12,13 @@
   object-position: 50% 100%;
 }
 
+/* A foto do jogador tem fundo: preenche o quadro e some aos poucos no alto. */
+.own img {
+  object-fit: cover;
+  object-position: 50% 30%;
+  mask-image: linear-gradient(transparent, #000 18%);
+}
+
 .bust {
   display: block;
   width: 100%;

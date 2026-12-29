@@ -3,6 +3,9 @@ import type { FightRecord } from '../fighter/record.ts';
 
 export const CATALOG_SCHEMA = 1;
 
+/** Atleta real, inventado pelo jogo ou criado pelo jogador. */
+export type FighterKind = 'real' | 'fictional' | 'created';
+
 export interface Fighter {
   id: string;
   name: string;
@@ -13,6 +16,8 @@ export interface Fighter {
   record: FightRecord;
   /** Estimativa do jogo; ver estimateOvr. */
   ovr: number;
+  /** Ausente no catálogo publicado, em que todos são reais. */
+  kind?: FighterKind;
 }
 
 export interface Division {
@@ -30,6 +35,7 @@ export interface Division {
 export interface Organization {
   id: string;
   name: string;
+  isFictional?: boolean;
 }
 
 export interface CatalogSource {

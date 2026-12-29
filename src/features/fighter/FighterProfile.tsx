@@ -1,8 +1,10 @@
+import type { CreatedAthlete } from '../../domain/athlete/profile';
 import { formatGameDate } from '../../domain/calendar/gameDate';
 import { orgNameOf, totalRecord, type Career, type CareerFighter } from '../../domain/career/career';
 import { pastFights, upcomingFight } from '../../domain/career/fights';
 import { standingsOf } from '../../domain/career/ladder';
-import { formatRecord } from '../../domain/fighter/record';
+import { formatRecord, type Outcome } from '../../domain/fighter/record';
+import { backyardText, creatorText } from '../../i18n/creator';
 import { formatHeight, formatPosition, splitName } from '../../i18n/format';
 import { t } from '../../i18n/ptBR';
 import { useRealHistory } from '../../services/providers/useRealHistory';
@@ -36,6 +38,7 @@ function Hero({ career, fighter }: { career: Career; fighter: CareerFighter }) {
         <p className={styles.chips}>
           {standings[0]?.position === 0 && <Chip tone="accent">Campeão da divisão</Chip>}
           {career.bmf.championId === id && <Chip tone="accent">Dono do BMF</Chip>}
+          {fighter.kind === 'fictional' && <Chip>Lutador fictício</Chip>}
           {career.athleteId === id && <Chip tone="warning">Seu lutador</Chip>}
         </p>
         {standings.map(({ division, position }) => (
@@ -56,6 +59,18 @@ function Hero({ career, fighter }: { career: Career; fighter: CareerFighter }) {
   );
 }
 
+function createdFacts({ origin, stance, base, gym, backyard }: CreatedAthlete): [string, string][] {
+  const nights = backyard.flatMap(({ outcome }) => outcome ?? []);
+  const count = (outcome: Outcome) => nights.filter((item) => item === outcome).length;
+  return [
+    ['Cidade', [origin.city, origin.region].filter(Boolean).join(', ')],
+    [creatorText.stance, creatorText.stances[stance]],
+    [creatorText.base, creatorText.bases[base]],
+    ...(gym ? [['Academia', gym.name] as [string, string]] : []),
+    [backyardText.record, `${count('win')}V ${count('loss')}D ${count('draw')}E`],
+  ];
+}
+
 /** Perfil de qualquer lutador da carreira, inclusive o do jogador. */
 export function FighterProfile({ career, id }: { career: Career; id: string }) {
   const real = useRealHistory(id);
@@ -66,11 +81,14 @@ export function FighterProfile({ career, id }: { career: Career; id: string }) {
   const fights = pastFights(career, id);
   // Uma carreira antiga não conhece as lutas reais que aconteceram depois do começo dela.
   const realFights = real.status === 'ready' ? real.fights.filter(({ date }) => date <= career.dataDate) : [];
+  const isReal = fighter.kind === 'real';
+  const created = career.athleteId === id ? career.created : null;
   const facts: [string, string | number | null][] = [
     ['País', fighter.country],
+    ...(created ? createdFacts(created) : []),
     [`Idade em ${formatGameDate(career.dataDate)}`, fighter.age],
-    ['Altura', fighter.heightCm && formatHeight(fighter.heightCm)],
-    ['Cartel real', formatRecord(fighter.realRecord)],
+    ...(isReal ? [['Altura', fighter.heightCm && formatHeight(fighter.heightCm)] as [string, string | null]] : []),
+    ...(created ? [] : [[isReal ? 'Cartel real' : 'Cartel anterior', formatRecord(fighter.realRecord)] as [string, string]]),
     ['Cartel no jogo', formatRecord(fighter.gameRecord)],
   ];
   return (
@@ -96,6 +114,7 @@ export function FighterProfile({ career, id }: { career: Career; id: string }) {
           </Panel>
         </div>
         <Panel title="Ficha">
+          {created?.gym?.logo && <img className={styles.gym} src={created.gym.logo} alt={`Logo da ${created.gym.name}`} />}
           <dl className={styles.facts}>
             {facts.map(([label, value]) => (
               <div key={label}>
@@ -107,11 +126,13 @@ export function FighterProfile({ career, id }: { career: Career; id: string }) {
           {realFights.length > 0 && <WinsByMethod fights={realFights} />}
         </Panel>
       </div>
-      <div className={styles.real}>
-        <Panel title={t.profile.realFights}>
-          <RealFights status={real.status} fights={realFights} until={career.dataDate} />
-        </Panel>
-      </div>
+      {isReal && (
+        <div className={styles.real}>
+          <Panel title={t.profile.realFights}>
+            <RealFights status={real.status} fights={realFights} until={career.dataDate} />
+          </Panel>
+        </div>
+      )}
     </>
   );
 }

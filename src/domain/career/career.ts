@@ -1,9 +1,10 @@
+import type { CreatedAthlete } from '../athlete/profile.ts';
 import type { GameDate } from '../calendar/gameDate.ts';
 import type { FightEvent, OrgState } from '../events/event.ts';
 import type { FightRecord, Outcome } from '../fighter/record.ts';
-import type { Fighter } from '../world/catalog.ts';
+import type { Fighter, FighterKind } from '../world/catalog.ts';
 
-export const CAREER_SCHEMA = 3;
+export const CAREER_SCHEMA = 4;
 
 export interface LastFight {
   date: GameDate;
@@ -13,6 +14,8 @@ export interface LastFight {
 
 /** Atleta dentro de uma carreira: os dados reais ficam congelados, e o jogo soma por cima. */
 export interface CareerFighter extends Omit<Fighter, 'record'> {
+  kind: FighterKind;
+  /** Cartel de antes da carreira: verdadeiro nos atletas reais, inventado nos fictícios. */
   realRecord: FightRecord;
   gameRecord: FightRecord;
   /** Última luta dentro do jogo. */
@@ -56,6 +59,9 @@ export interface FightResult extends ScheduledFight {
   /** Chance de vitória do atleta mostrada pelo simulador antes da luta. */
   winProbability: number;
   seed: number;
+  /** OVR do atleta do jogador na luta e depois dela. */
+  ovrBefore: number;
+  ovrAfter: number;
   positionBefore: Position;
   positionAfter: Position;
 }
@@ -78,6 +84,8 @@ export interface Career {
   /** Data dos dados reais que serviram de ponto de partida. */
   dataDate: GameDate;
   athleteId: string;
+  /** Só existe quando o atleta foi criado pelo jogador. */
+  created: CreatedAthlete | null;
   orgId: string;
   divisionId: string;
   seed: number;
@@ -111,6 +119,9 @@ export function getDivision(career: Pick<Career, 'divisions'>, orgId: string, di
 }
 
 export const ownDivision = (career: Career) => getDivision(career, career.orgId, career.divisionId);
+
+export const isFictionalOrg = (career: Career, orgId: string) =>
+  career.organizations.some(({ id, isFictional }) => id === orgId && isFictional);
 
 export const orgNameOf = (career: Career, orgId: string) =>
   career.organizations.find(({ id }) => id === orgId)?.name ?? orgId;

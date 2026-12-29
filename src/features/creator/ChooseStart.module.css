@@ -1,0 +1,75 @@
+.corners {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+}
+
+.corner {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: clamp(20rem, 100dvh - 10rem, 48rem);
+  padding: var(--space-5);
+  overflow: hidden;
+  color: #fff;
+  font-size: 1.125rem;
+  text-decoration: none;
+  transition: filter var(--fast);
+}
+
+.corner:hover {
+  filter: brightness(1.18);
+}
+
+.corner::after {
+  content: '';
+  position: absolute;
+  inset: 45% 0 0;
+  z-index: -1;
+  background: linear-gradient(transparent, rgb(8 8 8 / 92%) 70%);
+}
+
+.own {
+  background: linear-gradient(var(--corner-red), #5e0e08);
+}
+
+.real {
+  background: linear-gradient(var(--corner-blue), #0b2753);
+}
+
+.photo {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  z-index: -2;
+  width: min(108%, 46rem);
+  max-height: 96%;
+  aspect-ratio: 1;
+  translate: -50%;
+}
+
+.corner h2 {
+  font: italic 800 clamp(2.5rem, 6vw, 6rem) / 0.88 var(--font-display);
+}
+
+.corner p {
+  margin-top: var(--space-2);
+}
+
+@media (max-width: 48rem) and (orientation: portrait) {
+  .corners {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .corner {
+    min-height: max(38dvh, 20rem);
+  }
+
+  .photo {
+    top: 0;
+    bottom: auto;
+    width: 15rem;
+  }
+}

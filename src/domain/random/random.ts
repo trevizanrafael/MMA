@@ -19,3 +19,9 @@ export function deriveSeed(seed: number, label: string): number {
 }
 
 export const randomInt = (random: Random, min: number, max: number) => min + Math.floor(random() * (max - min + 1));
+
+export function pick<T>(random: Random, items: readonly T[]): T {
+  const item = items[randomInt(random, 0, items.length - 1)];
+  if (item === undefined) throw new Error('Lista vazia');
+  return item;
+}

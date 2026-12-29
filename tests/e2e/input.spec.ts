@@ -39,6 +39,8 @@ test('teclado: cria a carreira, luta e troca de aba', async ({ page }) => {
   await page.keyboard.press('Enter');
   await page.getByRole('link', { name: 'Nova carreira' }).first().focus();
   await page.keyboard.press('Enter');
+  await page.getByRole('link', { name: /Lutador real/ }).focus();
+  await page.keyboard.press('Enter');
   const search = page.getByRole('searchbox');
   await search.focus();
   await page.keyboard.type('wasd');
@@ -124,6 +126,7 @@ test.describe('toque', () => {
     await page.goto('');
     await page.getByRole('link', { name: /Modo Carreira/ }).tap();
     await page.getByRole('link', { name: 'Nova carreira' }).first().tap();
+    await page.getByRole('link', { name: /Lutador real/ }).tap();
     await page.getByRole('button', { name: 'PFL' }).tap();
     await page.getByRole('button', { name: /Usman Nurmagomedov/ }).tap();
     await page.getByRole('button', { name: 'Começar carreira' }).tap();

@@ -1,3 +1,6 @@
+import { offerBackyardFight } from '../athlete/backyard.ts';
+import type { AthleteProfile } from '../athlete/profile.ts';
+import { CREATED_ID, REGIONAL_ORG, withRegionalLeague } from '../athlete/regionalLeague.ts';
 import { firstEventDate } from '../events/schedule.ts';
 import { extendCalendar, openWeek } from '../events/week.ts';
 import { EMPTY_RECORD } from '../fighter/record.ts';
@@ -29,7 +32,7 @@ export function createWorld({ catalog, division, athleteId, saveId, seed, update
   if (!division.roster.includes(athleteId)) throw new Error('Atleta não pertence à divisão');
   const fighters: Record<string, CareerFighter> = {};
   for (const { record, ...rest } of Object.values(catalog.fighters)) {
-    fighters[rest.id] = { ...rest, realRecord: record, gameRecord: EMPTY_RECORD, lastFight: null };
+    fighters[rest.id] = { ...rest, kind: rest.kind ?? 'real', realRecord: record, gameRecord: EMPTY_RECORD, lastFight: null };
   }
   return {
     schemaVersion: CAREER_SCHEMA,
@@ -38,15 +41,17 @@ export function createWorld({ catalog, division, athleteId, saveId, seed, update
     datasetVersion: catalog.datasetVersion,
     dataDate: catalog.fetchedAt,
     athleteId,
+    created: null,
     orgId: division.orgId,
     divisionId: division.id,
     seed,
     gameDate: catalog.fetchedAt,
     updatedAt,
     rankingDate: catalog.fetchedAt,
-    organizations: catalog.organizations.map(({ id, name }) => ({
+    organizations: catalog.organizations.map(({ id, name, isFictional = false }) => ({
       id,
       name,
+      isFictional,
       eventCount: 0,
       nextEventDate: firstEventDate(id, catalog.fetchedAt),
     })),
@@ -55,7 +60,7 @@ export function createWorld({ catalog, division, athleteId, saveId, seed, update
       orgId: item.orgId,
       name: item.name,
       limitKg: item.limitKg,
-      realRankedCount: item.ranked.length,
+      realRankedCount: catalog.organizations.some(({ id, isFictional }) => id === item.orgId && isFictional) ? 0 : item.ranked.length,
       ladder: initialLadder(item, catalog.fighters),
       movement: {},
     })),
@@ -74,5 +79,21 @@ export function createCareer(input: NewCareer): Career {
   extendCalendar(career);
   career.nextFight = schedulePlayerFight(career);
   openWeek(career);
+  return career;
+}
+
+interface NewAthlete extends Pick<NewCareer, 'catalog' | 'saveId' | 'seed' | 'updatedAt'> {
+  profile: AthleteProfile;
+  divisionId: string;
+}
+
+/** Atleta criado: o mundo real inteiro, mais a liga regional, começando pelo fundo de quintal. */
+export function createAthleteCareer({ catalog, profile, divisionId, ...save }: NewAthlete): Career {
+  const world = withRegionalLeague(catalog, profile, divisionId, save.seed);
+  const division = world.divisions.find(({ id, orgId }) => orgId === REGIONAL_ORG && id === divisionId);
+  if (!division) throw new Error(`Categoria desconhecida: ${divisionId}`);
+  const career = createCareer({ ...save, catalog: world, division, athleteId: CREATED_ID });
+  career.created = { ...profile, backyard: [], isPro: false };
+  career.created.backyard.push(offerBackyardFight(career));
   return career;
 }

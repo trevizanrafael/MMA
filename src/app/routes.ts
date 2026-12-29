@@ -18,10 +18,14 @@ export interface CareerRoute {
   detail: CareerDetail | null;
 }
 
+/** Como começar: criando um atleta ou com um real. Sem escolha, a tela pergunta. */
+const STARTS = ['criar', 'real'] as const;
+export type CareerStart = (typeof STARTS)[number];
+
 export type Route =
   | { screen: 'home' }
   | { screen: 'slots' }
-  | { screen: 'newCareer'; slot: Slot }
+  | { screen: 'newCareer'; slot: Slot; start: CareerStart | null }
   | CareerRoute
   | { screen: 'settings' }
   | { screen: 'credits' }
@@ -37,7 +41,8 @@ export const PATHS = {
   guide: '#/guia',
 } as const;
 
-export const newCareerPath = (slot: Slot) => `${PATHS.slots}/${slot}/nova`;
+export const newCareerPath = (slot: Slot, start?: CareerStart) =>
+  [`${PATHS.slots}/${slot}/nova`, start].filter(Boolean).join('/');
 export const careerPath = (slot: Slot, tab: CareerTab = 'geral') => `${PATHS.slots}/${slot}/${tab}`;
 
 export const rankingPath = (slot: Slot, orgId: string, divisionId?: string) =>
@@ -65,7 +70,10 @@ function parseCareerRoute([slotText, section = 'geral', ...extra]: string[]): Ro
   const slot = SLOTS.find((value) => String(value) === slotText);
   const tab = CAREER_TABS.find((id) => id === section);
   if (!slot) return { screen: 'notFound' };
-  if (section === 'nova' && extra.length === 0) return { screen: 'newCareer', slot };
+  if (section === 'nova') {
+    const start = STARTS.find((id) => id === extra[0]) ?? null;
+    return extra.length === (start ? 1 : 0) ? { screen: 'newCareer', slot, start } : { screen: 'notFound' };
+  }
   const detail = parseDetail(section, extra);
   if (detail) {
     return { screen: 'career', slot, tab: detail.kind === 'fighter' ? 'ranking' : 'eventos', filter: NO_FILTER, detail };
@@ -101,7 +109,7 @@ export function parentPath(route: Route): string | null {
     case 'career':
       return route.detail ? careerPath(route.slot, route.tab) : PATHS.slots;
     case 'newCareer':
-      return PATHS.slots;
+      return route.start ? newCareerPath(route.slot) : PATHS.slots;
     case 'guide':
       return PATHS.credits;
     default:

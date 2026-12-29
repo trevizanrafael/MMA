@@ -8,9 +8,9 @@ import { readPages } from '../catalog/pages.ts';
 const [pagesFolder, articlesFolder] = process.argv.slice(2);
 if (!pagesFolder || !articlesFolder) throw new Error('Informe a pasta das páginas e a pasta dos artigos');
 
-const DELAY_MS = 5000;
+const DELAY_MS = 8000;
 /** Folga somada à espera que o site pede. */
-const EXTRA_WAIT_SECONDS = 30;
+const EXTRA_WAIT_SECONDS = 90;
 const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
 
 /** Num limite de acesso, espera o tempo pedido uma vez; na segunda recusa, para. */

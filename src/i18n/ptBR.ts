@@ -7,7 +7,7 @@ export const t = {
   home: {
     menu: 'Menu principal',
     career: 'Modo Carreira',
-    careerHint: 'Escolha um lutador e suba no ranking',
+    careerHint: 'Crie seu lutador ou assuma um real',
     settings: 'Configurações',
     credits: 'Créditos',
   },

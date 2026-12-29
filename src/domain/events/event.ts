@@ -29,6 +29,7 @@ export interface FightEvent {
 export interface OrgState {
   id: string;
   name: string;
+  isFictional: boolean;
   /** Eventos já criados, inclusive os futuros. */
   eventCount: number;
   nextEventDate: GameDate;

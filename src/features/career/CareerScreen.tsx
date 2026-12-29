@@ -1,8 +1,9 @@
 import { useCallback } from 'react';
 import { goBackOr, replaceHash } from '../../app/navigation';
 import { CAREER_TABS, careerPath, PATHS, type CareerRoute, type CareerTab } from '../../app/routes';
+import { isInBackyard } from '../../domain/athlete/backyard';
 import { formatGameDate } from '../../domain/calendar/gameDate';
-import { orgNameOf, ownDivision, type Career } from '../../domain/career/career';
+import { isFictionalOrg, orgNameOf, ownDivision, type Career } from '../../domain/career/career';
 import { t } from '../../i18n/ptBR';
 import { Button } from '../../ui/Button';
 import { Chip } from '../../ui/Chip';
@@ -10,6 +11,8 @@ import { Screen } from '../../ui/Screen';
 import { StatePanel } from '../../ui/StatePanel';
 import { Tabs } from '../../ui/Tabs';
 import styles from './Career.module.css';
+import { BackyardScreen } from '../backyard/BackyardScreen';
+import { OwnPhotoContext, ownPhotoOf } from '../photos/ownPhotoContext';
 import { EventPage } from '../events/EventPage';
 import { EventsTab } from '../events/EventsTab';
 import { FighterProfile } from '../fighter/FighterProfile';
@@ -83,31 +86,42 @@ export function CareerScreen({ route }: { route: CareerRoute }) {
   }
 
   const { career } = state;
+  if (isInBackyard(career)) {
+    return (
+      <OwnPhotoContext value={ownPhotoOf(career)}>
+        <BackyardScreen career={career} update={update} hasSaveProblem={saveProblem !== null} />
+      </OwnPhotoContext>
+    );
+  }
   return (
-    <Screen
-      title={formatGameDate(career.gameDate)}
-      backHref={isDetail ? careerPath(slot, tab) : PATHS.slots}
-      onBack={isDetail ? () => goBackOr(careerPath(slot, tab)) : undefined}
-      aside={<Chip tone="warning">{t.career.simulation}</Chip>}
-    >
-      {saveProblem && (
-        <div className={styles.problem}>
-          <StatePanel
-            kind="error"
-            title={saveProblem === 'conflict' ? t.career.saveConflict : t.career.saveFailed}
-            action={saveProblem === 'conflict' && <Button onClick={() => void reload()}>{t.career.reload}</Button>}
-          />
-        </div>
-      )}
-      <Tabs label={t.career.title} tabs={TABS} active={tab} onChange={changeTab}>
-        <SlotContext value={slot}>
-          <Content route={route} career={career} update={update} />
-        </SlotContext>
-      </Tabs>
-      <p className={styles.notice}>
-        {orgNameOf(career, career.orgId)}, {ownDivision(career).name.toLowerCase()}. Dados reais até{' '}
-        {formatGameDate(career.dataDate)}; depois disso, tudo é simulado.
-      </p>
-    </Screen>
+    <OwnPhotoContext value={ownPhotoOf(career)}>
+      <Screen
+        title={formatGameDate(career.gameDate)}
+        backHref={isDetail ? careerPath(slot, tab) : PATHS.slots}
+        onBack={isDetail ? () => goBackOr(careerPath(slot, tab)) : undefined}
+        aside={<Chip tone="warning">{t.career.simulation}</Chip>}
+      >
+        {saveProblem && (
+          <div className={styles.problem}>
+            <StatePanel
+              kind="error"
+              title={saveProblem === 'conflict' ? t.career.saveConflict : t.career.saveFailed}
+              action={saveProblem === 'conflict' && <Button onClick={() => void reload()}>{t.career.reload}</Button>}
+            />
+          </div>
+        )}
+        <Tabs label={t.career.title} tabs={TABS} active={tab} onChange={changeTab}>
+          <SlotContext value={slot}>
+            <Content route={route} career={career} update={update} />
+          </SlotContext>
+        </Tabs>
+        <p className={styles.notice}>
+          {orgNameOf(career, career.orgId)}, {ownDivision(career).name.toLowerCase()}.{' '}
+          {isFictionalOrg(career, career.orgId) && 'Liga fictícia. '}
+          {career.created ? 'UFC, PFL e ONE têm dados reais até' : 'Dados reais até'} {formatGameDate(career.dataDate)}; depois
+          disso, tudo é simulado.
+        </p>
+      </Screen>
+    </OwnPhotoContext>
   );
 }

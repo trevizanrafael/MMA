@@ -6,14 +6,28 @@ import { FighterLink } from '../fighter/FighterLink';
 import { FighterPhoto } from '../photos/FighterPhoto';
 import styles from './Stage.module.css';
 
-function Corner({ fighter, side, isLoser }: { fighter: CareerFighter; side: Side; isLoser: boolean }) {
+interface CornerProps {
+  fighter: CareerFighter;
+  side: Side;
+  isLoser: boolean;
+  hasProfile: boolean;
+}
+
+function Corner({ fighter, side, isLoser, hasProfile }: CornerProps) {
   const { first, last } = splitName(fighter.name);
-  return (
-    <FighterLink id={fighter.id} className={`${styles.corner} ${styles[side]} ${isLoser ? styles.loser : ''}`}>
+  const className = `${styles.corner} ${styles[side]} ${isLoser ? styles.loser : ''}`;
+  const content = (
+    <>
       <FighterPhoto id={fighter.id} className={styles.photo} mirrored={side === 'blue'} />
       <span className={styles.name}>
         <span>{first}</span> <strong>{last}</strong>
       </span>
+    </>
+  );
+  if (!hasProfile) return <div className={className}>{content}</div>;
+  return (
+    <FighterLink id={fighter.id} className={className}>
+      {content}
     </FighterLink>
   );
 }
@@ -23,15 +37,17 @@ interface StageProps {
   red: CareerFighter;
   blue: CareerFighter;
   loser?: Side | undefined;
+  /** No fundo de quintal ninguém tem perfil ainda. */
+  hasProfiles?: boolean;
   children: ReactNode;
 }
 
 /** Os dois atletas na arena, frente a frente. Cada um leva ao próprio perfil. */
-export function Stage({ titleId, red, blue, loser, children }: StageProps) {
+export function Stage({ titleId, red, blue, loser, hasProfiles = true, children }: StageProps) {
   return (
     <section className={styles.stage} aria-labelledby={titleId}>
-      <Corner fighter={red} side="red" isLoser={loser === 'red'} />
-      <Corner fighter={blue} side="blue" isLoser={loser === 'blue'} />
+      <Corner fighter={red} side="red" isLoser={loser === 'red'} hasProfile={hasProfiles} />
+      <Corner fighter={blue} side="blue" isLoser={loser === 'blue'} hasProfile={hasProfiles} />
       <div className={styles.center}>{children}</div>
     </section>
   );

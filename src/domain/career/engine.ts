@@ -1,9 +1,11 @@
 import { daysBetween, weekday } from '../calendar/gameDate.ts';
 import { includesFighter } from '../events/event.ts';
 import { MONDAY, recordBout, runEvent, stepDay } from '../events/week.ts';
-import type { Outcome } from '../fighter/record.ts';
+import type { FightChoice } from '../fight/choice.ts';
+import { RESULT_FOR_RED, type Outcome } from '../fighter/record.ts';
 import { createRandom, deriveSeed } from '../random/random.ts';
 import { getFighter, ownDivision, type Career, type FightResult } from './career.ts';
+import { ovrAfterFight } from './growth.ts';
 import { positionOf } from './ladder.ts';
 import { schedulePlayerFight } from './matchmaking.ts';
 import { winProbability } from './odds.ts';
@@ -39,8 +41,6 @@ export const advanceToFight = (career: Career) => advanceUntil(career, () => fal
 export const advanceToNextEvent = (career: Career) =>
   advanceUntil(career, ({ events, gameDate }) => events.some(({ date }) => date === gameDate));
 
-export type FightChoice = { origin: 'simulated' } | { origin: 'manual'; outcome: Outcome };
-
 /**
  * Fecha a luta marcada, roda o resto do evento e segue até a segunda-feira, quando sai o
  * ranking e a próxima luta é marcada. Pedir de novo o resultado de uma luta já encerrada
@@ -58,8 +58,12 @@ export function resolveFight(career: Career, fightId: string, choice: FightChoic
   const seed = deriveSeed(career.seed, nextFight.id);
   const simulated: Outcome = createRandom(seed)() < probability ? 'win' : 'loss';
   const outcome = choice.origin === 'manual' ? choice.outcome : simulated;
-  recordBout(draft, event, bout, outcome === 'draw' ? 'draw' : outcome === 'win' ? 'red' : 'blue');
+  recordBout(draft, event, bout, RESULT_FOR_RED[outcome]);
   runEvent(draft, event);
+
+  const athlete = getFighter(draft, athleteId);
+  const ovrBefore = athlete.ovr;
+  athlete.ovr = ovrAfterFight(ovrBefore, getFighter(career, nextFight.opponentId).ovr, outcome);
 
   const result: FightResult = {
     ...nextFight,
@@ -67,6 +71,8 @@ export function resolveFight(career: Career, fightId: string, choice: FightChoic
     origin: choice.origin,
     winProbability: probability,
     seed,
+    ovrBefore,
+    ovrAfter: athlete.ovr,
     positionBefore: positionOf(ownDivision(career).ladder, athleteId),
     positionAfter: 0,
   };

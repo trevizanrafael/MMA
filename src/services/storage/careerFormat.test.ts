@@ -8,6 +8,7 @@ import type { Catalog } from '../../domain/world/catalog';
 import { parseCareer } from './careerFormat';
 import { migrateV1 } from './migrateV1';
 import { migrateV2 } from './migrateV2';
+import { migrateV3 } from './migrateV3';
 
 function sample() {
   const catalog = testCatalog();
@@ -53,7 +54,7 @@ describe('parseCareer', () => {
   });
 
   it('avisa quando o save é de uma versão mais nova', () => {
-    expect(parseCareer({ ...sample(), schemaVersion: 4 })).toEqual({ ok: false, reason: 'newer' });
+    expect(parseCareer({ ...sample(), schemaVersion: 5 })).toEqual({ ok: false, reason: 'newer' });
   });
 });
 
@@ -117,5 +118,24 @@ describe('migrateV2', () => {
 
   it('recusa save danificado', () => {
     expect(migrateV2({ ...read(), events: 1 }, testCatalog(8))).toEqual({ ok: false, reason: 'invalid' });
+  });
+});
+
+describe('migrateV3', () => {
+  // Arquivo gerado pelo código da v0.2.4, com duas vitórias jogadas.
+  const read = () => JSON.parse(readFileSync('src/services/storage/fixtures/career-v3.json', 'utf8'));
+
+  it('mantém tudo e a carreira continua jogável', () => {
+    const old = read();
+    const parsed = migrateV3(old);
+    if (!parsed.ok) throw new Error(parsed.reason);
+    const { career } = parsed;
+    expect(career).toMatchObject({ ...old, schemaVersion: 4, created: null });
+    const ready = advanceToFight(career);
+    expect(parseCareer(resolveFight(ready, ready.nextFight.id, { origin: 'simulated' })).ok).toBe(true);
+  });
+
+  it('recusa save danificado', () => {
+    expect(migrateV3({ ...read(), history: 1 })).toEqual({ ok: false, reason: 'invalid' });
   });
 });

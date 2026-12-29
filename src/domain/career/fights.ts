@@ -1,7 +1,7 @@
 import type { GameDate } from '../calendar/gameDate.ts';
 import { includesFighter, type Bout, type FightEvent } from '../events/event.ts';
 import { tellFight, type FightStory } from '../fight/story.ts';
-import type { Outcome } from '../fighter/record.ts';
+import { RESULT_FOR_RED, type Outcome } from '../fighter/record.ts';
 import { deriveSeed } from '../random/random.ts';
 import type { Career, FightResult } from './career.ts';
 
@@ -15,8 +15,6 @@ export interface CareerFight extends Bout {
   /** Preenchido nas lutas do jogador, que é sempre o canto vermelho. */
   own: FightResult | null;
 }
-
-const RESULTS = { win: 'red', loss: 'blue', draw: 'draw' } as const;
 
 const fromEvent = (career: Career, event: FightEvent, bout: Bout): CareerFight => ({
   ...bout,
@@ -34,7 +32,7 @@ const fromHistory = ({ athleteId, orgId, divisionId }: Career, own: FightResult)
   isTitleFight: own.isTitleFight,
   isBmf: own.isBmf,
   rounds: own.rounds,
-  result: RESULTS[own.outcome],
+  result: RESULT_FOR_RED[own.outcome],
   date: own.date,
   orgId,
   eventName: own.eventName,
@@ -67,9 +65,10 @@ export function outcomeFor({ result, redId }: Pick<CareerFight, 'result' | 'redI
 }
 
 /** Como a luta aconteceu; null enquanto ela não acontece. */
-export function storyOf(career: Pick<Career, 'seed'>, fight: CareerFight): FightStory | null {
-  if (fight.own) return tellFight(fight.own);
+export function storyOf(career: Pick<Career, 'seed' | 'created' | 'athleteId'>, fight: CareerFight): FightStory | null {
+  const base = fight.redId === career.athleteId ? career.created?.base : undefined;
+  if (fight.own) return tellFight({ ...fight.own, base });
   const outcome = outcomeFor(fight, fight.redId);
   if (!outcome) return null;
-  return tellFight({ seed: deriveSeed(career.seed, `bout-${fight.date}-${fight.redId}`), outcome, rounds: fight.rounds });
+  return tellFight({ seed: deriveSeed(career.seed, `bout-${fight.date}-${fight.redId}`), outcome, rounds: fight.rounds, base });
 }

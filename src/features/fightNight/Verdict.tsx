@@ -1,5 +1,8 @@
+import { BACKYARD_ORG } from '../../domain/athlete/backyard';
 import { totalRecord, type FightResult } from '../../domain/career/career';
-import { formatRecord } from '../../domain/fighter/record';
+import { outcomeFor } from '../../domain/career/fights';
+import { formatRecord, type Outcome } from '../../domain/fighter/record';
+import { backyardText } from '../../i18n/creator';
 import { formatPosition, splitName } from '../../i18n/format';
 import { describeEnding } from '../../i18n/narration';
 import { t } from '../../i18n/ptBR';
@@ -29,7 +32,26 @@ function NeutralVerdict({ fight }: { fight: Fight }) {
   );
 }
 
+/** No quintal não há ranking nem cartel: só o resultado e a vizinhança. */
+function BackyardVerdict({ fight, outcome }: { fight: Fight; outcome: Outcome }) {
+  return (
+    <div className={`${styles.verdict} ${styles[outcome]}`}>
+      <FighterPhoto id={fight.red.id} className={styles.photo} />
+      <div className={styles.text}>
+        <h2 className={styles.outcome}>
+          {t.career.outcomes[outcome]}
+          <span> contra {splitName(fight.blue.name).last}</span>
+        </h2>
+        <p className={styles.how}>{describeEnding(fight.story.ending)}</p>
+        <p>{backyardText.verdicts[outcome]}</p>
+      </div>
+    </div>
+  );
+}
+
 export function Verdict({ fight }: { fight: Fight }) {
+  const outcome = outcomeFor(fight.bout, fight.red.id);
+  if (fight.bout.orgId === BACKYARD_ORG && outcome) return <BackyardVerdict fight={fight} outcome={outcome} />;
   return fight.bout.own ? <OwnVerdict fight={fight} result={fight.bout.own} /> : <NeutralVerdict fight={fight} />;
 }
 
@@ -66,6 +88,14 @@ function OwnVerdict({ fight, result }: { fight: Fight; result: FightResult }) {
               {formatPosition(result.positionAfter)}
             </dd>
           </div>
+          {result.ovrBefore !== result.ovrAfter && (
+            <div>
+              <dt>OVR</dt>
+              <dd>
+                <s aria-hidden="true">{result.ovrBefore}</s> {result.ovrAfter}
+              </dd>
+            </div>
+          )}
         </dl>
         {!(wonBelt && result.isTitleFight) && <p>{describeRanking(result)}</p>}
         {isLatest && result.isBmf && !wonBelt && <p>{ownsBmf ? 'O cinturão BMF continua seu.' : 'O BMF ficou com o adversário.'}</p>}

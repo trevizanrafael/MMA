@@ -266,3 +266,12 @@
     opacity: 0;
   }
 }
+
+/* Sem foto, a silhueta é cheia, para aparecer em qualquer cenário. */
+.fighter.red {
+  --bust: #8f160c;
+}
+
+.fighter.blue {
+  --bust: #14479b;
+}

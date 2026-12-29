@@ -1,3 +1,4 @@
+import { REGIONAL_ORG } from '../athlete/regionalLeague.ts';
 import { addDays, weekday, type GameDate } from '../calendar/gameDate.ts';
 import type { EventTier, FightEvent, OrgState } from './event.ts';
 
@@ -64,7 +65,21 @@ const ONE: OrgSchedule = {
   },
 };
 
-const SCHEDULES: Record<string, OrgSchedule> = { ufc: UFC, pfl: PFL, one: ONE };
+/** Liga regional fictícia, onde começa quem cria o próprio atleta. */
+const REGIONAL: OrgSchedule = {
+  weekday: 0,
+  everyWeeks: 1,
+  mainEvery: 4,
+  names: { main: 'Circuito Vira-Lata', fightNight: 'Vira-Lata na Quadra' },
+  firstNumbers: { main: 12, fightNight: 41 },
+  cards: {
+    fightNight: { bouts: 6, titles: NO_TITLES },
+    main: { bouts: 8, titles: USUAL_TITLES },
+    historic: { bouts: 9, titles: HISTORIC_TITLES },
+  },
+};
+
+const SCHEDULES: Record<string, OrgSchedule> = { ufc: UFC, pfl: PFL, one: ONE, [REGIONAL_ORG]: REGIONAL };
 export const scheduleOf = (orgId: string): OrgSchedule => SCHEDULES[orgId] ?? PFL;
 
 /** Um em cada cinco eventos grandes é histórico: UFC 340, UFC 345... */

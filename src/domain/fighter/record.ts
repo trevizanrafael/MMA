@@ -7,6 +7,8 @@ export interface FightRecord {
 
 export type Outcome = 'win' | 'loss' | 'draw';
 
+export const RESULT_FOR_RED = { win: 'red', loss: 'blue', draw: 'draw' } as const;
+
 export const EMPTY_RECORD: FightRecord = { wins: 0, losses: 0, draws: 0, noContests: 0 };
 
 /** Cartel no formato usual: vitórias-derrotas-empates, com lutas sem resultado (NC) à parte. */

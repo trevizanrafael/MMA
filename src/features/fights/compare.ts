@@ -21,6 +21,9 @@ export function compare(
     [...both(t.career.record, (fighter) => formatRecord(totalRecord(fighter)))],
     [...both('Ranking', ({ id }) => formatPosition(positionOf(ladder, id)))],
     [...both('Idade', ({ age }) => age ?? t.noData)],
-    [...both('Altura', ({ heightCm }) => (heightCm ? formatHeight(heightCm) : t.noData))],
+    // Atleta criado ou fictício não tem altura.
+    ...(red.heightCm || blue.heightCm
+      ? [[...both('Altura', ({ heightCm }) => (heightCm ? formatHeight(heightCm) : t.noData))] as [string, string | number, string | number]]
+      : []),
   ];
 }

@@ -21,9 +21,9 @@ interface CareerV1 {
   seed: number;
   gameDate: GameDate;
   updatedAt: string;
-  fighters: Record<string, Omit<CareerFighter, 'lastFight'>>;
+  fighters: Record<string, Omit<CareerFighter, 'lastFight' | 'kind'>>;
   ladder: Ladder;
-  history: Omit<FightResult, 'eventName' | 'isBmf'>[];
+  history: Omit<FightResult, 'eventName' | 'isBmf' | 'ovrBefore' | 'ovrAfter'>[];
 }
 
 const hasV1Shape = matches({
@@ -58,7 +58,7 @@ function convert(old: CareerV1, catalog: Catalog) {
   });
 
   const lastResult = old.history.at(-1);
-  for (const fighter of Object.values(old.fighters)) world.fighters[fighter.id] = { ...fighter, lastFight: null };
+  for (const fighter of Object.values(old.fighters)) world.fighters[fighter.id] = { ...fighter, kind: 'real', lastFight: null };
   const athlete = world.fighters[old.athleteId];
   if (athlete && lastResult) {
     const { date, opponentId, outcome } = lastResult;
@@ -81,7 +81,13 @@ function convert(old: CareerV1, catalog: Catalog) {
     dataDate: old.dataDate,
     gameDate: old.gameDate,
     rankingDate: old.gameDate,
-    history: old.history.map((fight) => ({ ...fight, isBmf: false, eventName: '' })),
+    history: old.history.map((fight) => ({
+      ...fight,
+      isBmf: false,
+      eventName: '',
+      ovrBefore: old.fighters[old.athleteId]?.ovr ?? 0,
+      ovrAfter: old.fighters[old.athleteId]?.ovr ?? 0,
+    })),
   });
   // Os eventos que caberiam no período já jogado contam só na numeração.
   world.organizations = world.organizations.map((current) => {

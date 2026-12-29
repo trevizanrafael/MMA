@@ -1,5 +1,6 @@
+import type { Base } from '../athlete/profile.ts';
 import type { FightResult } from '../career/career.ts';
-import { createRandom, deriveSeed, randomInt, type Random } from '../random/random.ts';
+import { createRandom, deriveSeed, pick, randomInt, type Random } from '../random/random.ts';
 
 export const ROUND_SECONDS = 300;
 export type Side = 'red' | 'blue';
@@ -39,13 +40,24 @@ const VARIANTS = 12;
 const DOMINANCE = 0.72;
 const KNOCKDOWN_CHANCE = 0.12;
 
-const other = (side: Side): Side => (side === 'red' ? 'blue' : 'red');
+type Move = Exclude<BeatKind, 'knockdown' | 'finish'>;
+const USUAL_MOVES: readonly Move[] = ['punch', 'punch', 'kick', 'takedown', 'clinch', 'attempt'];
+const USUAL_FINISHES: readonly Finish[] = ['ko', 'tko', 'tko', 'submission'];
+const STRIKER: readonly Finish[] = ['ko', 'ko', 'tko', 'tko', 'tko', 'submission'];
+const GRAPPLER: readonly Finish[] = ['tko', 'submission', 'submission', 'submission'];
+/** O que o atleta do jogador mais tenta, e como costuma acabar as lutas, conforme a base dele. */
+const STYLES: Record<Base, { moves: readonly Move[]; finishes: readonly Finish[] }> = {
+  boxing: { moves: ['punch', 'punch', 'punch', 'punch', 'clinch', 'kick'], finishes: STRIKER },
+  muayThai: { moves: ['kick', 'kick', 'clinch', 'clinch', 'punch', 'punch'], finishes: STRIKER },
+  karate: { moves: ['kick', 'kick', 'kick', 'punch', 'punch', 'takedown'], finishes: STRIKER },
+  capoeira: { moves: ['kick', 'kick', 'kick', 'kick', 'punch', 'takedown'], finishes: STRIKER },
+  bjj: { moves: ['attempt', 'attempt', 'attempt', 'takedown', 'takedown', 'punch'], finishes: GRAPPLER },
+  judo: { moves: ['takedown', 'takedown', 'takedown', 'clinch', 'attempt', 'punch'], finishes: GRAPPLER },
+  sambo: { moves: ['takedown', 'takedown', 'attempt', 'attempt', 'punch', 'kick'], finishes: GRAPPLER },
+  wrestling: { moves: ['takedown', 'takedown', 'takedown', 'clinch', 'clinch', 'punch'], finishes: ['tko', 'tko', 'tko', 'submission'] },
+};
 
-function pick<T>(random: Random, items: readonly T[]): T {
-  const item = items[Math.floor(random() * items.length)];
-  if (item === undefined) throw new Error('Lista vazia');
-  return item;
-}
+const other = (side: Side): Side => (side === 'red' ? 'blue' : 'red');
 
 function shuffle<T>(random: Random, items: T[]): T[] {
   for (let last = items.length - 1; last > 0; last--) {
@@ -55,7 +67,7 @@ function shuffle<T>(random: Random, items: T[]): T[] {
   return items;
 }
 
-function createRound(random: Random, number: number, winner: Side, lastSecond: number): Round {
+function createRound(random: Random, number: number, winner: Side, lastSecond: number, base?: Base): Round {
   const count = randomInt(random, ...BEATS_PER_ROUND);
   const beats = Array.from({ length: count }, (_, index): Beat => {
     const slot = lastSecond / (count + 1);
@@ -64,7 +76,7 @@ function createRound(random: Random, number: number, winner: Side, lastSecond: n
     return {
       second: Math.round(slot * (index + 0.4 + random() * 0.5)),
       side,
-      kind: isKnockdown ? 'knockdown' : pick(random, ['punch', 'punch', 'kick', 'takedown', 'clinch', 'attempt']),
+      kind: isKnockdown ? 'knockdown' : pick(random, base && side === 'red' ? STYLES[base].moves : USUAL_MOVES),
       variant: randomInt(random, 0, VARIANTS - 1),
     };
   });
@@ -76,21 +88,21 @@ const scoreRounds = (winners: readonly Side[]): Scorecard => [
   winners.reduce((sum, side) => sum + (side === 'blue' ? 10 : 9), 0),
 ];
 
-function finishStory(random: Random, side: Side, scheduled: 3 | 5): FightStory {
-  const method = pick(random, ['ko', 'tko', 'tko', 'submission'] as const);
+function finishStory(random: Random, side: Side, scheduled: 3 | 5, base?: Base): FightStory {
+  const method = pick(random, base && side === 'red' ? STYLES[base].finishes : USUAL_FINISHES);
   const round = randomInt(random, 1, scheduled);
   const second = randomInt(random, 40, ROUND_SECONDS - 5);
   const rounds = Array.from({ length: round }, (_, index) => {
     const isLast = index + 1 === round;
     const winner = isLast || random() < 0.6 ? side : other(side);
-    return createRound(random, index + 1, winner, isLast ? second : ROUND_SECONDS);
+    return createRound(random, index + 1, winner, isLast ? second : ROUND_SECONDS, base);
   });
   rounds.at(-1)?.beats.push({ second, side, kind: 'finish', variant: randomInt(random, 0, VARIANTS - 1) });
   const submission = method === 'submission' ? pick(random, SUBMISSIONS) : null;
   return { rounds, ending: { method, side, round, second, submission } };
 }
 
-function decisionStory(random: Random, side: Side, scheduled: 3 | 5): FightStory {
+function decisionStory(random: Random, side: Side, scheduled: 3 | 5, base?: Base): FightStory {
   const majority = (scheduled + 1) / 2;
   const won = randomInt(random, majority, scheduled);
   const winners = shuffle(random, Array.from({ length: scheduled }, (_, i) => (i < won ? side : other(side))));
@@ -100,7 +112,7 @@ function decisionStory(random: Random, side: Side, scheduled: 3 | 5): FightStory
   const swing = winners.indexOf(side);
   const dissent = scoreRounds(winners.map((winner, index) => (index === swing ? other(side) : winner)));
   return {
-    rounds: winners.map((winner, index) => createRound(random, index + 1, winner, ROUND_SECONDS)),
+    rounds: winners.map((winner, index) => createRound(random, index + 1, winner, ROUND_SECONDS, base)),
     ending: {
       method: 'decision',
       side,
@@ -111,25 +123,27 @@ function decisionStory(random: Random, side: Side, scheduled: 3 | 5): FightStory
 }
 
 /** Empate: um lado leva a maioria dos rounds, e o outro compensa com um round de 10 a 8. */
-function drawStory(random: Random, scheduled: 3 | 5): FightStory {
+function drawStory(random: Random, scheduled: 3 | 5, base?: Base): FightStory {
   const ahead = pick(random, ['red', 'blue'] as const);
   const majority = (scheduled + 1) / 2;
   const winners = shuffle(random, Array.from({ length: scheduled }, (_, i) => (i < majority ? ahead : other(ahead))));
   const [red, blue] = scoreRounds(winners);
   const card: Scorecard = ahead === 'red' ? [red - 1, blue] : [red, blue - 1];
-  const rounds = winners.map((winner, index) => createRound(random, index + 1, winner, ROUND_SECONDS));
+  const rounds = winners.map((winner, index) => createRound(random, index + 1, winner, ROUND_SECONDS, base));
   return { rounds, ending: { method: 'draw', cards: [card, card, card] } };
 }
+
+type Told = Pick<FightResult, 'seed' | 'outcome' | 'rounds'> & { base?: Base | undefined };
 
 /**
  * Conta como a luta aconteceu, a partir do resultado já decidido. Nada disso é gravado: a mesma
  * luta gera sempre a mesma história. O jogador é sempre o canto vermelho.
  */
-export function tellFight({ seed, outcome, rounds }: Pick<FightResult, 'seed' | 'outcome' | 'rounds'>): FightStory {
+export function tellFight({ seed, outcome, rounds, base }: Told): FightStory {
   const random = createRandom(deriveSeed(seed, `story:${outcome}`));
-  if (outcome === 'draw') return drawStory(random, rounds);
+  if (outcome === 'draw') return drawStory(random, rounds, base);
   const side = outcome === 'win' ? 'red' : 'blue';
-  return random() < FINISH_CHANCE[rounds] ? finishStory(random, side, rounds) : decisionStory(random, side, rounds);
+  return random() < FINISH_CHANCE[rounds] ? finishStory(random, side, rounds, base) : decisionStory(random, side, rounds, base);
 }
 
 /** Domínio de -1 (azul) a 1 (vermelho), somando o peso dos lances até aqui. */

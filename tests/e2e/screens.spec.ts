@@ -10,6 +10,8 @@ const SCREENS = [
   '',
   '#/carreira',
   '#/carreira/2/nova',
+  '#/carreira/2/nova/real',
+  '#/carreira/2/nova/criar',
   '#/carreira/3',
   '#/carreira/1',
   '#/carreira/1/eventos',

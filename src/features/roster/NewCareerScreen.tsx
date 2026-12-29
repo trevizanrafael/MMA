@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
 import { replaceHash } from '../../app/navigation';
-import { careerPath, PATHS } from '../../app/routes';
+import { careerPath, newCareerPath } from '../../app/routes';
 import { formatGameDate } from '../../domain/calendar/gameDate';
 import { createCareer } from '../../domain/career/createCareer';
 import type { Catalog } from '../../domain/world/catalog';
@@ -64,7 +64,7 @@ export function NewCareerScreen({ slot }: { slot: Slot }) {
   const [picked, setPicked] = useState<RosterEntry | null>(null);
   const close = useCallback(() => setPicked(null), []);
   return (
-    <Screen title={t.roster.title} backHref={PATHS.slots}>
+    <Screen title={t.roster.title} backHref={newCareerPath(slot)}>
       {state.status === 'loading' && <StatePanel kind="loading" title={t.roster.loading} />}
       {state.status === 'error' && (
         <StatePanel kind="error" title={t.roster.failed} action={<Button onClick={retry}>{t.roster.retry}</Button>}>

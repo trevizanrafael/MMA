@@ -80,6 +80,14 @@ Objetivo: primeira carreira de teste persistente, ainda sem criação de persona
 ## Fase 3 — Criação de atleta e ascensão entre organizações (v0.3)
 Objetivo: começar de baixo, construir cartel e ganhar oportunidades em várias promoções.
 
+**Plano aprovado em 29/12/2026**, em três entregas:
+- **v0.3.0:** criador de atleta, fundo de quintal, entrada na liga regional fictícia e OVR que muda com os resultados.
+- **v0.3.1:** KSW e Rizin com elenco real, propostas, contratos e troca de liga.
+- **v0.3.2:** resultado detalhado (método, round e tempo), com desclassificação e NC.
+
+Decisões: Cage Warriors, LFA e Jungle Fight ficam de fora enquanto só houver a lista de campeões; idade, categoria e base
+entram na criação; o jogador pode usar uma foto própria, que fica só no navegador.
+
 ### F3.1 Criador de atleta
 - Nome, sobrenome, nickname de MMA.
 - País, estado/província, cidade de origem ou local de luta; ordem dependente país→estado→cidade e busca textual.

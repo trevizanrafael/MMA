@@ -1,4 +1,4 @@
-# Dados e regras da carreira: fase 2
+# Dados e regras da carreira
 
 ## Fonte
 O catálogo vem de quatro páginas da Wikipédia em inglês: ranking do UFC e elencos do UFC, PFL e ONE.
@@ -49,7 +49,11 @@ muda o resultado e não é gravada no save: a mesma luta conta sempre a mesma hi
 
 ## Regras
 - **OVR:** campeão 92 e um ponto a menos por posição; fora do ranking, de 58 a 75 conforme o cartel. PFL e ONE têm
-  desconto de 6 pontos. Fórmula em `src/domain/fighter/estimateOvr.ts`. O OVR não muda durante a carreira.
+  desconto de 6 pontos. Fórmula em `src/domain/fighter/estimateOvr.ts`. Só o OVR do
+  atleta do jogador muda, pela regra abaixo.
+- **Evolução:** vitória vale 3 pontos contra alguém 5 ou mais acima, 2 contra alguém do mesmo nível e 1 contra alguém bem
+  abaixo; a partir de 85, um ponto a menos. Derrota custa 1, ou 2 contra alguém 8 ou mais abaixo, e nada contra alguém 8
+  ou mais acima. Empate não muda. O teto é 97. Fórmula em `src/domain/career/growth.ts`.
 - **Chance:** `1 / (1 + 10^((OVR do oponente - seu OVR) / 25))`.
 - **Ranking:** sai toda segunda, com os resultados da semana. Vencer alguém acima toma a posição dele, e quem
   estava no meio desce uma. O resto não muda nada.
@@ -79,6 +83,20 @@ A numeração do UFC e do ONE Fight Night continua a real; as demais séries com
   não defender em 540 dias, outros dois disputam. Não vale posição de campeão na divisão.
 - **Cards:** anunciados com 4 semanas de antecedência. Cada atleta descansa ao menos 8 semanas (campeão, 14) e enfrenta
   alguém próximo no ranking, sem revanche imediata.
+
+## Atleta criado (v0.3.0)
+- **Ponto de partida:** todo atleta criado começa com OVR 56 e cartel 0-0-0. Idade e guarda são só da ficha; a base muda
+  os lances e os métodos narrados, nunca a chance de vencer.
+- **Fundo de quintal:** até três noites, sempre no sábado. Uma vitória, ou a terceira noite, traz o convite da liga. Essas
+  lutas ficam fora do cartel, do ranking e do OVR.
+- **Circuito Vira-Lata:** liga regional fictícia, nas categorias do UFC, com 14 adversários inventados em cada uma. Nomes
+  iguais aos de atletas do catálogo são descartados. O perfil e o ranking avisam que é ficção.
+- **Imagens:** PNG, JPG ou WebP de até 15 MB, decodificadas e reduzidas no navegador (foto 480 px, logo 256 px) e gravadas
+  dentro do save. SVG não é aceito, e nada é enviado para fora. O arquivo exportado leva as imagens junto.
+- **Cidades:** GeoNames (CC BY 4.0), pelo pacote npm `cities.json`, um arquivo por país em `public/data/places`, baixado
+  só quando o país é escolhido. Para refazer: `npm pack cities.json`, extrair e rodar
+  `node scripts/places/build.ts <pasta>`. Sem a lista, o lugar pode ser digitado.
+- **Saves:** esquema 4. As versões 1 a 3 são convertidas na memória e gravadas só na próxima jogada.
 
 ## Limitações conhecidas
 - Só UFC, PFL e ONE têm elenco nos dados, então só eles fazem eventos.

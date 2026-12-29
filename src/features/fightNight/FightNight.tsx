@@ -1,4 +1,4 @@
-import { useCallback, useLayoutEffect, useMemo, useRef } from 'react';
+import { useCallback, useLayoutEffect, useMemo, useRef, type ReactNode } from 'react';
 import { useStillness } from '../../app/useStillness';
 import { getFighter, type Career } from '../../domain/career/career';
 import { storyOf, type CareerFight } from '../../domain/career/fights';
@@ -39,12 +39,14 @@ interface FightNightProps {
   career: Career;
   /** Luta já encerrada, do jogador ou de qualquer outro atleta. */
   bout: CareerFight;
+  /** Cenário no lugar da arena. */
+  scenery?: ReactNode;
   /** Precisa ser estável entre renderizações. */
   onClose: () => void;
 }
 
 /** A luta em tela cheia. O resultado já está gravado: fechar no meio não perde nada. */
-export function FightNight({ career, bout, onClose }: FightNightProps) {
+export function FightNight({ career, bout, scenery = <ArenaArt />, onClose }: FightNightProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const fight = useMemo<Fight>(
     () => {
@@ -76,7 +78,7 @@ export function FightNight({ career, bout, onClose }: FightNightProps) {
       }}
     >
       <div className={styles.arena} aria-hidden="true">
-        <ArenaArt />
+        {scenery}
       </div>
       <div className={styles.scene}>
         <SceneView scene={scene} fight={fight} />

@@ -1,0 +1,167 @@
+.layout {
+  display: grid;
+  grid-template-columns: minmax(17rem, 2fr) 3fr;
+  align-items: start;
+  gap: var(--space-6);
+}
+
+.form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+}
+
+.steps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.steps li {
+  padding-top: var(--space-2);
+  border-top: 4px solid var(--arena-600);
+  font-size: var(--size-small);
+  color: var(--text-soft);
+  overflow-wrap: anywhere;
+}
+
+.steps .reached {
+  border-color: var(--lime);
+  color: var(--text);
+}
+
+.heading {
+  font: italic 800 3rem/0.9 var(--font-display);
+}
+
+.field {
+  display: grid;
+  gap: var(--space-1);
+  max-width: 34rem;
+}
+
+.field > label,
+.label {
+  font-weight: 600;
+}
+
+.field > input {
+  min-height: 3rem;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--arena-400);
+  border-radius: var(--radius);
+  background: var(--arena-800);
+  color: var(--text);
+  font: inherit;
+  font-size: 1.125rem;
+}
+
+.hint {
+  color: var(--text-soft);
+}
+
+.row,
+.options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-1);
+}
+
+.framing {
+  display: grid;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+.framing label {
+  display: grid;
+  grid-template-columns: 6rem 1fr;
+  align-items: center;
+}
+
+.framing input {
+  width: 100%;
+  min-height: 2rem;
+  accent-color: var(--lime);
+}
+
+.picked {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  max-width: 34rem;
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+  border-left: 5px solid var(--lime);
+  background: var(--panel);
+}
+
+.picked span {
+  display: block;
+  font-size: var(--size-small);
+  color: var(--text-soft);
+}
+
+.picked strong {
+  font: 700 1.625rem/1 var(--font-display);
+  overflow-wrap: anywhere;
+}
+
+.change,
+.age button {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--arena-400);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--text);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.age button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.age {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.age .label {
+  margin-right: auto;
+  font-size: 1.125rem;
+}
+
+.age output {
+  min-width: 6.5rem;
+  font: 700 1.75rem/1 var(--font-display);
+  text-align: center;
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+@media (max-width: 56rem) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+  }
+}

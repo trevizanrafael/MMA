@@ -1,4 +1,6 @@
 import { CAREER_SCHEMA, type Career } from '../../domain/career/career';
+import { AGE, BASES, MAX_NAME } from '../../domain/athlete/profile';
+import { isImageData } from '../images/imageData';
 import {
   CAREER,
   FIGHT,
@@ -27,12 +29,48 @@ const isBout = matches({
   rounds: isOneOf(3, 5),
   result: isOneOf('red', 'blue', 'draw', null),
 });
+const isShortText = (value: unknown) => isText(value) && value.length > 0 && value.length <= MAX_NAME;
+const isPlaceName = (value: unknown) => isText(value) && value.length <= 120;
+const isCreated = matches({
+  firstName: isShortText,
+  lastName: isShortText,
+  nickname: isNullOr(isShortText),
+  origin: matches({
+    countryCode: (value) => isText(value) && /^[A-Z]{2}$/.test(value),
+    country: isPlaceName,
+    region: isNullOr(isPlaceName),
+    city: isPlaceName,
+  }),
+  stance: isOneOf('right', 'left'),
+  base: isOneOf(...BASES),
+  age: (value) => isNumber(value) && Number.isInteger(value) && value >= AGE.min && value <= AGE.max,
+  gym: isNullOr(matches({ name: isShortText, logo: isNullOr(isImageData) })),
+  photo: isNullOr(isImageData),
+  isPro: isFlag,
+  backyard: (value) =>
+    Array.isArray(value) &&
+    value.length > 0 &&
+    value.every(
+      matches({
+        id: isText,
+        date: isDate,
+        place: isText,
+        opponent: matches({ name: isText, nickname: isText, ovr: isNumber }),
+        winProbability: isNumber,
+        seed: isCount,
+        outcome: isOneOf('win', 'loss', 'draw', null),
+        origin: isOneOf('simulated', 'manual', null),
+      }),
+    ),
+});
+
 const isCareerShape = matches({
   ...CAREER,
+  created: isNullOr(isCreated),
   orgId: isText,
   divisionId: isText,
   rankingDate: isDate,
-  organizations: isListOf(matches({ id: isText, name: isText, eventCount: isCount, nextEventDate: isDate })),
+  organizations: isListOf(matches({ id: isText, name: isText, isFictional: isFlag, eventCount: isCount, nextEventDate: isDate })),
   divisions: isListOf(
     matches({
       id: isText,
@@ -48,6 +86,7 @@ const isCareerShape = matches({
   fighters: isMapOf(
     matches({
       ...FIGHTER,
+      kind: isOneOf('real', 'fictional', 'created'),
       lastFight: isNullOr(matches({ date: isDate, opponentId: isText, outcome: isOneOf('win', 'loss', 'draw') })),
     }),
   ),
@@ -66,7 +105,7 @@ const isCareerShape = matches({
     matches({ orgId: isText, divisionId: isText, winnerId: isText, loserId: isText, isTitleFight: isFlag }),
   ),
   nextFight: matches({ ...FIGHT, isBmf: isFlag, eventName: isText }),
-  history: isListOf(matches({ ...RESULT, isBmf: isFlag, eventName: isText })),
+  history: isListOf(matches({ ...RESULT, ovrBefore: isNumber, ovrAfter: isNumber, isBmf: isFlag, eventName: isText })),
 });
 
 /**
