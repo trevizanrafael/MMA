@@ -14,7 +14,7 @@ function describeRanking({ positionBefore, positionAfter, isTitleFight, outcome 
   if (positionAfter > positionBefore) {
     return `Você caiu do ${formatPosition(positionBefore)} para o ${formatPosition(positionAfter)} lugar.`;
   }
-  const stays = `Você continua em ${formatPosition(positionAfter)}.`;
+  const stays = `Você continua em ${formatPosition(positionAfter)} no ranking novo.`;
   return isTitleFight && outcome !== 'win' ? `O cinturão não veio desta vez. ${stays}` : stays;
 }
 
@@ -29,7 +29,8 @@ export function ResultModal({ career, fight, onClose }: { career: Career; fight:
         </Button>
       }
     >
-      {describeRanking(fight)}
+      <p>{fight.eventName}</p>
+      <p>{describeRanking(fight)}</p>
     </Modal>
   );
 }

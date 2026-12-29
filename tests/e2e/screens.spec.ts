@@ -12,6 +12,7 @@ const SCREENS = [
   '#/carreira/2/nova',
   '#/carreira/3',
   '#/carreira/1',
+  '#/carreira/1/eventos',
   '#/carreira/1/lutas',
   '#/carreira/1/ranking',
   '#/carreira/1/atleta',

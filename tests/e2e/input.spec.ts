@@ -57,7 +57,7 @@ test('teclado: cria a carreira, luta e troca de aba', async ({ page }) => {
   await page.keyboard.press('ArrowDown');
   await expect(page.getByRole('button', { name: 'Ir para a luta' })).toBeFocused();
   await page.keyboard.press('e');
-  await expect(page).toHaveURL(/lutas$/);
+  await expect(page).toHaveURL(/eventos$/);
   await page.keyboard.press('Escape');
   await expect(page).toHaveURL(/#\/carreira$/);
 });
@@ -96,7 +96,7 @@ test('controle: joga uma luta inteira', async ({ page }) => {
   await press(page, 'south');
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await press(page, 'r1');
-  await expect(page).toHaveURL(/lutas$/);
+  await expect(page).toHaveURL(/eventos$/);
   await press(page, 'l1');
   await press(page, 'east');
   await expect(page).toHaveURL(/#\/carreira$/);

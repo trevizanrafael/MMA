@@ -26,14 +26,35 @@ antes de publicar. Atrás de um proxy, use `NODE_USE_ENV_PROXY=1`. Carreiras já
 - **OVR:** campeão 92 e um ponto a menos por posição; fora do ranking, de 58 a 75 conforme o cartel. PFL e ONE têm
   desconto de 6 pontos. Fórmula em `src/domain/fighter/estimateOvr.ts`. O OVR não muda durante a carreira.
 - **Chance:** `1 / (1 + 10^((OVR do oponente - seu OVR) / 25))`.
-- **Ranking:** vencer alguém acima toma a posição dele, e quem estava no meio desce uma. O resto não muda nada.
-- **Cinturão:** disputa liberada a quem está no top 3 e vem de vitória na carreira. Empate mantém o campeão.
-- **Oponentes:** em geral acima de você, mais longe quanto pior sua posição. As lutas caem num sábado, 7 a 13 semanas depois.
+- **Ranking:** sai toda segunda, com os resultados da semana. Vencer alguém acima toma a posição dele, e quem
+  estava no meio desce uma. O resto não muda nada.
+- **Cinturão do jogador:** disputa liberada a quem está no top 3 e vem de vitória na carreira. Empate mantém o campeão.
+- **Oponentes:** em geral acima de você, mais longe quanto pior sua posição. A luta entra num
+  evento da organização 6 a 12 semanas depois; disputa de cinturão espera o próximo evento grande.
 - **Semente:** cada luta tem a sua, derivada da semente da carreira. Recarregar a página não muda o resultado.
 
+## Eventos
+| Organização | Dia | Frequência | Evento grande |
+| --- | --- | --- | --- |
+| UFC | Sábado | Toda semana | 1 a cada 4 |
+| PFL | Quinta | Toda semana | 1 a cada 4 |
+| ONE | Sexta | A cada 2 semanas (elenco de 69 atletas) | 1 a cada 3 |
+
+Dias, frequência e tamanho dos cards são do jogo e ficam em `src/domain/events/schedule.ts`.
+A numeração do UFC e do ONE Fight Night continua a real; as demais séries começam no 1.
+
+- **Fight Night:** luta principal de 5 rounds, sem cinturão.
+- **Evento grande:** card maior, com duas disputas de cinturão.
+- **Histórico:** evento grande de número múltiplo de 5 (UFC 340, 345...), com três ou quatro disputas.
+- **Cards:** anunciados com 4 semanas de antecedência. Cada atleta descansa ao menos 8 semanas (campeão, 14) e enfrenta
+  alguém próximo no ranking, sem revanche imediata.
+
 ## Limitações conhecidas
-- Os outros atletas não lutam entre si, então o ranking só muda com as suas lutas.
+- Só UFC, PFL e ONE têm elenco nos dados, então só eles fazem eventos.
+- Sem lesões, contratos nem aposentadorias: o elenco de cada organização não muda.
+- Resultados de eventos ficam guardados por um ano; os cartéis nunca se perdem.
 - A Wikipédia é editada por voluntários: erros da página passam para o catálogo. Quatro ranqueados do PFL sem cartel
   na página ficaram de fora.
 - KSW, Cage Warriors, Oktagon e Rizin só têm a lista de campeões na fonte, sem elenco.
-- O formato de save está na versão 1, então ainda não existe migração a fazer. Versões mais novas são recusadas com aviso.
+- O save está na versão 2. Saves da versão 1 são convertidos ao abrir: tudo o que foi jogado fica, a luta marcada é
+  trocada por outra e os demais atletas começam a lutar a partir daquela data. O original só é trocado na jogada seguinte.

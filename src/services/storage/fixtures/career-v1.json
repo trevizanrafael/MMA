@@ -1,0 +1,234 @@
+{
+ "schemaVersion": 1,
+ "saveId": "antigo",
+ "revision": 4,
+ "datasetVersion": "teste-1",
+ "dataDate": "2027-01-01",
+ "orgName": "Organização",
+ "division": {
+  "name": "Peso-leve",
+  "limitKg": 70
+ },
+ "realRankedCount": 5,
+ "athleteId": "org-3",
+ "seed": 1,
+ "gameDate": "2027-05-22",
+ "updatedAt": "2027-01-01T00:00:00.000Z",
+ "fighters": {
+  "org-0": {
+   "id": "org-0",
+   "name": "Atleta 0",
+   "nickname": null,
+   "country": null,
+   "age": null,
+   "heightCm": null,
+   "ovr": 90,
+   "realRecord": {
+    "wins": 10,
+    "losses": 2,
+    "draws": 0,
+    "noContests": 1
+   },
+   "gameRecord": {
+    "wins": 0,
+    "losses": 1,
+    "draws": 0,
+    "noContests": 0
+   }
+  },
+  "org-1": {
+   "id": "org-1",
+   "name": "Atleta 1",
+   "nickname": null,
+   "country": null,
+   "age": null,
+   "heightCm": null,
+   "ovr": 89,
+   "realRecord": {
+    "wins": 10,
+    "losses": 2,
+    "draws": 0,
+    "noContests": 1
+   },
+   "gameRecord": {
+    "wins": 0,
+    "losses": 0,
+    "draws": 0,
+    "noContests": 0
+   }
+  },
+  "org-2": {
+   "id": "org-2",
+   "name": "Atleta 2",
+   "nickname": null,
+   "country": null,
+   "age": null,
+   "heightCm": null,
+   "ovr": 88,
+   "realRecord": {
+    "wins": 10,
+    "losses": 2,
+    "draws": 0,
+    "noContests": 1
+   },
+   "gameRecord": {
+    "wins": 0,
+    "losses": 1,
+    "draws": 0,
+    "noContests": 0
+   }
+  },
+  "org-3": {
+   "id": "org-3",
+   "name": "Atleta 3",
+   "nickname": null,
+   "country": null,
+   "age": null,
+   "heightCm": null,
+   "ovr": 87,
+   "realRecord": {
+    "wins": 10,
+    "losses": 2,
+    "draws": 0,
+    "noContests": 1
+   },
+   "gameRecord": {
+    "wins": 2,
+    "losses": 0,
+    "draws": 0,
+    "noContests": 0
+   }
+  },
+  "org-4": {
+   "id": "org-4",
+   "name": "Atleta 4",
+   "nickname": null,
+   "country": null,
+   "age": null,
+   "heightCm": null,
+   "ovr": 86,
+   "realRecord": {
+    "wins": 10,
+    "losses": 2,
+    "draws": 0,
+    "noContests": 1
+   },
+   "gameRecord": {
+    "wins": 0,
+    "losses": 0,
+    "draws": 0,
+    "noContests": 0
+   }
+  },
+  "org-5": {
+   "id": "org-5",
+   "name": "Atleta 5",
+   "nickname": null,
+   "country": null,
+   "age": null,
+   "heightCm": null,
+   "ovr": 85,
+   "realRecord": {
+    "wins": 10,
+    "losses": 2,
+    "draws": 0,
+    "noContests": 1
+   },
+   "gameRecord": {
+    "wins": 0,
+    "losses": 0,
+    "draws": 0,
+    "noContests": 0
+   }
+  },
+  "org-6": {
+   "id": "org-6",
+   "name": "Atleta 6",
+   "nickname": null,
+   "country": null,
+   "age": null,
+   "heightCm": null,
+   "ovr": 84,
+   "realRecord": {
+    "wins": 10,
+    "losses": 2,
+    "draws": 0,
+    "noContests": 1
+   },
+   "gameRecord": {
+    "wins": 0,
+    "losses": 0,
+    "draws": 0,
+    "noContests": 0
+   }
+  },
+  "org-7": {
+   "id": "org-7",
+   "name": "Atleta 7",
+   "nickname": null,
+   "country": null,
+   "age": null,
+   "heightCm": null,
+   "ovr": 83,
+   "realRecord": {
+    "wins": 10,
+    "losses": 2,
+    "draws": 0,
+    "noContests": 1
+   },
+   "gameRecord": {
+    "wins": 0,
+    "losses": 0,
+    "draws": 0,
+    "noContests": 0
+   }
+  }
+ },
+ "ladder": {
+  "championId": "org-3",
+  "order": [
+   "org-0",
+   "org-1",
+   "org-2",
+   "org-4",
+   "org-5",
+   "org-6",
+   "org-7"
+  ]
+ },
+ "nextFight": {
+  "id": "fight-3",
+  "date": "2027-07-31",
+  "opponentId": "org-4",
+  "rounds": 5,
+  "isTitleFight": true
+ },
+ "history": [
+  {
+   "id": "fight-1",
+   "date": "2027-02-27",
+   "opponentId": "org-2",
+   "rounds": 3,
+   "isTitleFight": false,
+   "outcome": "win",
+   "origin": "manual",
+   "winProbability": 0.4769904127024377,
+   "seed": 4140531462,
+   "positionBefore": 3,
+   "positionAfter": 2
+  },
+  {
+   "id": "fight-2",
+   "date": "2027-05-22",
+   "opponentId": "org-0",
+   "rounds": 5,
+   "isTitleFight": true,
+   "outcome": "win",
+   "origin": "manual",
+   "winProbability": 0.43135860811633236,
+   "seed": 4123753843,
+   "positionBefore": 2,
+   "positionAfter": 0
+  }
+ ]
+}

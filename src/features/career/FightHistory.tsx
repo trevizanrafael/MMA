@@ -30,6 +30,7 @@ export function FightHistory({ career, limit }: { career: Career; limit?: number
                 {t.career.outcomes[fight.outcome]} contra {getFighter(career, fight.opponentId).name}
               </p>
               <p className={styles.soft}>
+                {fight.eventName && `${fight.eventName}. `}
                 {t.career.origins[fight.origin]}. Ranking: {formatPosition(fight.positionBefore)}
                 {fight.positionAfter !== fight.positionBefore && ` para ${formatPosition(fight.positionAfter)}`}
               </p>

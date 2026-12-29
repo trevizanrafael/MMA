@@ -1,7 +1,7 @@
 import { useRef } from 'react';
 import { careerPath, newCareerPath } from '../../app/routes';
 import { formatGameDate } from '../../domain/calendar/gameDate';
-import { getFighter, totalRecord } from '../../domain/career/career';
+import { getFighter, orgNameOf, ownDivision, totalRecord } from '../../domain/career/career';
 import { positionOf } from '../../domain/career/ladder';
 import { formatRecord } from '../../domain/fighter/record';
 import { formatPosition } from '../../i18n/format';
@@ -62,15 +62,16 @@ export function SlotCard({ slot, content, onImport, onRemove }: SlotCardProps) {
 
   const { career } = content;
   const athlete = getFighter(career, career.athleteId);
+  const division = ownDivision(career);
   return (
     <li className={styles.card}>
       <div>
         <h2 className={styles.name}>{athlete.name}</h2>
         <p className={styles.soft}>
-          {career.orgName}, {career.division.name.toLowerCase()}
+          {orgNameOf(career, career.orgId)}, {division.name.toLowerCase()}
         </p>
         <p>
-          {formatPosition(positionOf(career.ladder, athlete.id))}, cartel {formatRecord(totalRecord(athlete))}
+          {formatPosition(positionOf(division.ladder, athlete.id))}, cartel {formatRecord(totalRecord(athlete))}
         </p>
         <p className={styles.soft}>No jogo: {formatGameDate(career.gameDate)}</p>
       </div>

@@ -1,8 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { Catalog } from '../../domain/world/catalog';
-import { createStaticProvider } from './catalogProvider';
-
-const provider = createStaticProvider(`${import.meta.env.BASE_URL}data/catalog.json`);
+import { catalogProvider } from './catalogProvider';
 
 type CatalogState = { status: 'loading' } | { status: 'error' } | { status: 'ready'; catalog: Catalog };
 
@@ -12,7 +10,7 @@ export function useCatalog() {
 
   useEffect(() => {
     let active = true;
-    provider.load().then(
+    catalogProvider.load().then(
       (catalog) => active && setState({ status: 'ready', catalog }),
       () => active && setState({ status: 'error' }),
     );

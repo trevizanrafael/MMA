@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { daysBetween, formatGameDate } from '../../domain/calendar/gameDate';
-import { getFighter, totalRecord, type Career, type CareerFighter } from '../../domain/career/career';
+import { getFighter, ownDivision, totalRecord, type Career, type CareerFighter } from '../../domain/career/career';
 import { fightOdds } from '../../domain/career/engine';
 import { positionOf } from '../../domain/career/ladder';
 import { formatRecord } from '../../domain/fighter/record';
@@ -29,7 +29,8 @@ function whenText(days: number): string {
 }
 
 export function FightPoster({ career, children }: { career: Career; children: ReactNode }) {
-  const { nextFight, gameDate, ladder } = career;
+  const { nextFight, gameDate } = career;
+  const division = ownDivision(career);
   const athlete = getFighter(career, career.athleteId);
   const opponent = getFighter(career, nextFight.opponentId);
   const chance = Math.round(fightOdds(career) * 100) / 100;
@@ -37,22 +38,22 @@ export function FightPoster({ career, children }: { career: Career; children: Re
     ['Chance', (fighter) => formatPercent(fighter === athlete ? chance : 1 - chance)],
     ['OVR', (fighter) => fighter.ovr],
     [t.career.record, (fighter) => formatRecord(totalRecord(fighter))],
-    ['Ranking', (fighter) => formatPosition(positionOf(ladder, fighter.id))],
+    ['Ranking', (fighter) => formatPosition(positionOf(division.ladder, fighter.id))],
     ['Idade', (fighter) => fighter.age ?? UNKNOWN],
     ['Altura', (fighter) => (fighter.heightCm ? formatHeight(fighter.heightCm) : UNKNOWN)],
   ];
   return (
     <section className={styles.poster} aria-labelledby="poster-title">
       <header className={styles.header}>
-        <h2 id="poster-title">{nextFight.isTitleFight ? t.career.titleFight : t.career.nextFight}</h2>
+        <h2 id="poster-title">{nextFight.eventName}</h2>
         <p>
-          {formatGameDate(nextFight.date)}, {whenText(daysBetween(gameDate, nextFight.date))}
+          {nextFight.isTitleFight ? t.career.titleFight : t.career.nextFight}: {formatGameDate(nextFight.date)}, {whenText(daysBetween(gameDate, nextFight.date))}
         </p>
       </header>
       <Corner fighter={athlete} side="red" />
       <table className={styles.tape}>
         <caption>
-          {career.division.name} (até {String(career.division.limitKg).replace('.', ',')} kg), {nextFight.rounds} rounds
+          {division.name} (até {String(division.limitKg).replace('.', ',')} kg), {nextFight.rounds} rounds
         </caption>
         <thead className={styles.hidden}>
           <tr>

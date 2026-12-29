@@ -33,3 +33,5 @@ export function createStaticProvider(url: string): CatalogProvider {
     },
   };
 }
+
+export const catalogProvider = createStaticProvider(`${import.meta.env.BASE_URL}data/catalog.json`);

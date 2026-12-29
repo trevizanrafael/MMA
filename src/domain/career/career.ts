@@ -1,13 +1,22 @@
 import type { GameDate } from '../calendar/gameDate.ts';
+import type { FightEvent, OrgState } from '../events/event.ts';
 import type { FightRecord, Outcome } from '../fighter/record.ts';
 import type { Fighter } from '../world/catalog.ts';
 
-export const CAREER_SCHEMA = 1;
+export const CAREER_SCHEMA = 2;
+
+export interface LastFight {
+  date: GameDate;
+  opponentId: string;
+  outcome: Outcome;
+}
 
 /** Atleta dentro de uma carreira: os dados reais ficam congelados, e o jogo soma por cima. */
 export interface CareerFighter extends Omit<Fighter, 'record'> {
   realRecord: FightRecord;
   gameRecord: FightRecord;
+  /** Última luta dentro do jogo. */
+  lastFight: LastFight | null;
 }
 
 export interface Ladder {
@@ -16,12 +25,25 @@ export interface Ladder {
   order: string[];
 }
 
+export interface CareerDivision {
+  id: string;
+  orgId: string;
+  name: string;
+  limitKg: number;
+  /** Quantos atletas a organização ranqueava de verdade; zero quando não publica ranking. */
+  realRankedCount: number;
+  ladder: Ladder;
+  /** Posições ganhas (+) ou perdidas (-) no último ranking; quem não mudou não aparece. */
+  movement: Record<string, number>;
+}
+
 export interface ScheduledFight {
   id: string;
   date: GameDate;
   opponentId: string;
   rounds: 3 | 5;
   isTitleFight: boolean;
+  eventName: string;
 }
 
 /** 0 = campeão, 1 em diante = posição na divisão. */
@@ -37,6 +59,15 @@ export interface FightResult extends ScheduledFight {
   positionAfter: Position;
 }
 
+/** Resultado que ainda não entrou no ranking semanal. Empates não mudam posições. */
+export interface PendingResult {
+  orgId: string;
+  divisionId: string;
+  winnerId: string;
+  loserId: string;
+  isTitleFight: boolean;
+}
+
 export interface Career {
   schemaVersion: typeof CAREER_SCHEMA;
   saveId: string;
@@ -45,27 +76,41 @@ export interface Career {
   datasetVersion: string;
   /** Data dos dados reais que serviram de ponto de partida. */
   dataDate: GameDate;
-  orgName: string;
-  division: { name: string; limitKg: number };
-  /** Quantos atletas a organização ranqueava de verdade; zero quando não publica ranking. */
-  realRankedCount: number;
   athleteId: string;
+  orgId: string;
+  divisionId: string;
   seed: number;
   gameDate: GameDate;
   updatedAt: string;
+  rankingDate: GameDate;
+  organizations: OrgState[];
+  divisions: CareerDivision[];
   fighters: Record<string, CareerFighter>;
-  ladder: Ladder;
+  /** Calendário em ordem de data, com os eventos passados recentes. */
+  events: FightEvent[];
+  pendingResults: PendingResult[];
   nextFight: ScheduledFight;
   history: FightResult[];
 }
 
 export const RANKED_LIMIT = 15;
 
-export function getFighter(career: Career, id: string): CareerFighter {
+export function getFighter(career: Pick<Career, 'fighters'>, id: string): CareerFighter {
   const fighter = career.fighters[id];
   if (!fighter) throw new Error(`Atleta ausente na carreira: ${id}`);
   return fighter;
 }
+
+export function getDivision(career: Pick<Career, 'divisions'>, orgId: string, divisionId: string): CareerDivision {
+  const division = career.divisions.find((item) => item.orgId === orgId && item.id === divisionId);
+  if (!division) throw new Error(`Divisão ausente na carreira: ${orgId}/${divisionId}`);
+  return division;
+}
+
+export const ownDivision = (career: Career) => getDivision(career, career.orgId, career.divisionId);
+
+export const orgNameOf = (career: Career, orgId: string) =>
+  career.organizations.find(({ id }) => id === orgId)?.name ?? orgId;
 
 export const totalRecord = ({ realRecord, gameRecord }: CareerFighter): FightRecord => ({
   wins: realRecord.wins + gameRecord.wins,

@@ -1,5 +1,5 @@
 import { formatGameDate } from '../../domain/calendar/gameDate';
-import { getFighter, type Career } from '../../domain/career/career';
+import { getFighter, orgNameOf, ownDivision, type Career } from '../../domain/career/career';
 import { positionOf } from '../../domain/career/ladder';
 import { formatHeight, formatPosition } from '../../i18n/format';
 import styles from './Career.module.css';
@@ -8,10 +8,11 @@ import { RecordPanel } from './RecordPanel';
 
 export function AthleteTab({ career }: { career: Career }) {
   const athlete = getFighter(career, career.athleteId);
+  const division = ownDivision(career);
   const facts: [string, string | number | null][] = [
-    ['Organização', career.orgName],
-    ['Categoria', career.division.name],
-    ['Ranking', formatPosition(positionOf(career.ladder, athlete.id))],
+    ['Organização', orgNameOf(career, career.orgId)],
+    ['Categoria', division.name],
+    ['Ranking', formatPosition(positionOf(division.ladder, athlete.id))],
     ['País', athlete.country],
     [`Idade em ${formatGameDate(career.dataDate)}`, athlete.age],
     ['Altura', athlete.heightCm && formatHeight(athlete.heightCm)],

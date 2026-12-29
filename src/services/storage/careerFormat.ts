@@ -1,83 +1,113 @@
 import { CAREER_SCHEMA, type Career } from '../../domain/career/career';
+import {
+  CAREER,
+  FIGHT,
+  FIGHTER,
+  isCount,
+  isDate,
+  isFlag,
+  isLadder,
+  isListOf,
+  isMapOf,
+  isNullOr,
+  isNumber,
+  isObject,
+  isOneOf,
+  isText,
+  matches,
+  RESULT,
+} from './shape';
 
-const isObject = (value: unknown): value is Record<string, unknown> =>
-  typeof value === 'object' && value !== null && !Array.isArray(value);
-const isText = (value: unknown): value is string => typeof value === 'string';
-const isNullOr = (check: (value: unknown) => boolean) => (value: unknown) => value === null || check(value);
-const isCount = (value: unknown) => Number.isInteger(value) && (value as number) >= 0;
-const isNumber = (value: unknown) => typeof value === 'number' && Number.isFinite(value);
-const isOneOf = (...options: unknown[]) => (value: unknown) => options.includes(value);
-const isDate = (value: unknown) =>
-  isText(value) && /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(`${value}T00:00:00Z`));
-
-type Shape = Record<string, (value: unknown) => boolean>;
-const matches = (shape: Shape) => (value: unknown) =>
-  isObject(value) && Object.entries(shape).every(([key, check]) => check(value[key]));
-
-const isRecord = matches({ wins: isCount, losses: isCount, draws: isCount, noContests: isCount });
-const isFighter = matches({
-  id: isText,
-  name: isText,
-  nickname: isNullOr(isText),
-  country: isNullOr(isText),
-  age: isNullOr(isCount),
-  heightCm: isNullOr(isCount),
-  ovr: isNumber,
-  realRecord: isRecord,
-  gameRecord: isRecord,
-});
-const FIGHT: Shape = {
-  id: isText,
-  date: isDate,
-  opponentId: isText,
+const isBout = matches({
+  divisionId: isText,
+  redId: isText,
+  blueId: isText,
+  isTitleFight: isFlag,
   rounds: isOneOf(3, 5),
-  isTitleFight: isOneOf(true, false),
-};
-const isResult = matches({
-  ...FIGHT,
-  outcome: isOneOf('win', 'loss', 'draw'),
-  origin: isOneOf('simulated', 'manual'),
-  winProbability: isNumber,
-  seed: isCount,
-  positionBefore: isCount,
-  positionAfter: isCount,
+  result: isOneOf('red', 'blue', 'draw', null),
 });
 const isCareerShape = matches({
-  saveId: isText,
-  revision: isCount,
-  datasetVersion: isText,
-  dataDate: isDate,
-  orgName: isText,
-  division: matches({ name: isText, limitKg: isNumber }),
-  realRankedCount: isCount,
-  athleteId: isText,
-  seed: isCount,
-  gameDate: isDate,
-  updatedAt: isText,
-  fighters: (value) => isObject(value) && Object.entries(value).every(([id, f]) => isFighter(f) && (f as { id: string }).id === id),
-  ladder: matches({ championId: isNullOr(isText), order: (value) => Array.isArray(value) && value.every(isText) }),
-  nextFight: matches(FIGHT),
-  history: (value) => Array.isArray(value) && value.every(isResult),
+  ...CAREER,
+  orgId: isText,
+  divisionId: isText,
+  rankingDate: isDate,
+  organizations: isListOf(matches({ id: isText, name: isText, eventCount: isCount, nextEventDate: isDate })),
+  divisions: isListOf(
+    matches({
+      id: isText,
+      orgId: isText,
+      name: isText,
+      limitKg: isNumber,
+      realRankedCount: isCount,
+      ladder: isLadder,
+      movement: isMapOf(isNumber),
+    }),
+  ),
+  fighters: isMapOf(
+    matches({
+      ...FIGHTER,
+      lastFight: isNullOr(matches({ date: isDate, opponentId: isText, outcome: isOneOf('win', 'loss', 'draw') })),
+    }),
+  ),
+  events: isListOf(
+    matches({
+      id: isText,
+      orgId: isText,
+      name: isText,
+      tier: isOneOf('fightNight', 'main', 'historic'),
+      date: isDate,
+      isDone: isFlag,
+      bouts: isListOf(isBout),
+    }),
+  ),
+  pendingResults: isListOf(
+    matches({ orgId: isText, divisionId: isText, winnerId: isText, loserId: isText, isTitleFight: isFlag }),
+  ),
+  nextFight: matches({ ...FIGHT, eventName: isText }),
+  history: isListOf(matches({ ...RESULT, eventName: isText })),
 });
+
+/**
+ * Todo atleta está em alguma divisão (alguns, em duas), sem repetição dentro dela,
+ * e toda luta aponta para atletas da divisão em que acontece.
+ */
+function isConsistent(career: Career): boolean {
+  const { athleteId, nextFight, history, events, pendingResults, fighters, divisions } = career;
+  const keyOf = (orgId: string, divisionId: string) => `${orgId}/${divisionId}`;
+  const members = new Map<string, Set<string>>();
+  for (const { id, orgId, ladder } of divisions) {
+    const ids = ladder.championId === null ? ladder.order : [ladder.championId, ...ladder.order];
+    const unique = new Set(ids);
+    if (unique.size !== ids.length || !ids.every((fighterId) => Object.hasOwn(fighters, fighterId))) return false;
+    members.set(keyOf(orgId, id), unique);
+  }
+  const everyone = new Set([...members.values()].flatMap((ids) => [...ids]));
+  const areIn = (orgId: string, divisionId: string, ids: string[]) =>
+    ids.every((id) => members.get(keyOf(orgId, divisionId))?.has(id));
+  const opponents = [nextFight, ...history].map(({ opponentId }) => opponentId);
+  return (
+    members.size === divisions.length &&
+    Object.entries(fighters).every(([id, fighter]) => fighter.id === id && everyone.has(id)) &&
+    areIn(career.orgId, career.divisionId, [athleteId, ...opponents]) &&
+    !opponents.includes(athleteId) &&
+    pendingResults.every((item) => areIn(item.orgId, item.divisionId, [item.winnerId, item.loserId])) &&
+    events.every(({ orgId, bouts }) =>
+      bouts.every(({ divisionId, redId, blueId }) => areIn(orgId, divisionId, [redId, blueId])),
+    ) &&
+    events.some(
+      ({ isDone, date, orgId, bouts }) =>
+        !isDone && date === nextFight.date && orgId === career.orgId && bouts.some(({ redId }) => redId === athleteId),
+    )
+  );
+}
 
 export type ParsedCareer = { ok: true; career: Career } | { ok: false; reason: 'newer' | 'invalid' };
 
 /** Confere formato e referências antes de confiar num save, venha do banco ou de um arquivo. */
 export function parseCareer(data: unknown): ParsedCareer {
   if (!isObject(data)) return { ok: false, reason: 'invalid' };
-  if (isNumber(data.schemaVersion) && (data.schemaVersion as number) > CAREER_SCHEMA) {
-    return { ok: false, reason: 'newer' };
-  }
+  if (isNumber(data.schemaVersion) && data.schemaVersion > CAREER_SCHEMA) return { ok: false, reason: 'newer' };
   if (data.schemaVersion !== CAREER_SCHEMA || !isCareerShape(data)) return { ok: false, reason: 'invalid' };
   const career = data as unknown as Career;
-  const { championId, order } = career.ladder;
-  const placed = championId === null ? order : [championId, ...order];
-  const known = (id: string) => Object.hasOwn(career.fighters, id);
-  const isConsistent =
-    new Set(placed).size === placed.length &&
-    placed.length === Object.keys(career.fighters).length &&
-    placed.every(known) &&
-    known(career.athleteId) &&
-    [career.nextFight, ...career.history].every(({ opponentId }) => known(opponentId) && opponentId !== career.athleteId);
-  return isConsistent ? { ok: true, career } : { ok: false, reason: 'invalid' };
+  return isConsistent(career) ? { ok: true, career } : { ok: false, reason: 'invalid' };
 }

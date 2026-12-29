@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
 import type { Career } from '../../domain/career/career';
-import { advanceDay, advanceToFight, isFightDay, type FightChoice } from '../../domain/career/engine';
+import { advanceDay, advanceToFight, advanceToNextEvent, isFightDay, type FightChoice } from '../../domain/career/engine';
 import { t } from '../../i18n/ptBR';
 import { Button } from '../../ui/Button';
 import { Modal } from '../../ui/Modal';
@@ -24,6 +24,7 @@ export function FightActions({ career, update, onResolve }: FightActionsProps) {
         <Button variant="primary" onClick={() => void update(advanceToFight)}>
           {t.career.advanceToFight}
         </Button>
+        <Button onClick={() => void update(advanceToNextEvent)}>{t.career.advanceToEvent}</Button>
         <Button onClick={() => void update(advanceDay)}>{t.career.advanceDay}</Button>
       </>
     );

@@ -1,0 +1,26 @@
+.position {
+  white-space: nowrap;
+}
+
+.up,
+.down {
+  margin-left: var(--space-1);
+  font-size: var(--size-small);
+  font-weight: 600;
+}
+
+.up {
+  color: var(--lime);
+}
+
+.down {
+  color: #ff8a7a;
+}
+
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}

@@ -1,6 +1,6 @@
 import { SLOTS, type Slot } from '../services/storage/careerRepository';
 
-export const CAREER_TABS = ['geral', 'lutas', 'ranking', 'atleta'] as const;
+export const CAREER_TABS = ['geral', 'eventos', 'lutas', 'ranking', 'atleta'] as const;
 export type CareerTab = (typeof CAREER_TABS)[number];
 
 export type Route =

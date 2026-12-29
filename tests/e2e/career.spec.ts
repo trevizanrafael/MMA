@@ -13,7 +13,7 @@ test('carreira: avança, luta e reabre idêntica', async ({ page }) => {
   await expect(page.locator('h1')).not.toHaveText(startDate);
   await playFight(page, 'Vitória');
   await expect(page.getByRole('cell', { name: '38-12-0 (1 NC)' }).first()).toBeVisible();
-  await page.getByRole('tab', { name: 'Lutas' }).click();
+  await page.getByRole('tab', { name: 'Minhas lutas' }).click();
   await expect(historyItems(page)).toHaveCount(1);
   const before = await page.locator('main').innerText();
   await page.reload();
@@ -30,8 +30,27 @@ test('carreira: cliques repetidos contam uma luta só', async ({ page }) => {
     button.click();
   });
   await page.getByRole('button', { name: 'Continuar' }).click();
-  await page.getByRole('tab', { name: 'Lutas' }).click();
+  await page.getByRole('tab', { name: 'Minhas lutas' }).click();
   await expect(historyItems(page)).toHaveCount(1);
+});
+
+test('o mundo anda sozinho: eventos têm resultado e o ranking sai na segunda', async ({ page }) => {
+  await startCareer(page, 'Charles Oliveira');
+  await page.getByRole('button', { name: 'Próximo evento' }).click();
+  await expect(page.getByRole('heading', { name: /Último evento: ONE Fight Night 51|Último evento: PFL/ })).toBeVisible();
+  await playFight(page, 'Vitória');
+  await expect(page.getByText(/Ranking de .* Sai um novo toda segunda/)).toBeVisible();
+  await page.getByRole('tab', { name: 'Eventos' }).click();
+  await expect(page.getByText('Tem evento toda semana, sempre no sábado.')).toBeVisible();
+  const results = page.getByRole('region', { name: 'Resultados' });
+  await expect(results.getByText('venceu').first()).toBeVisible();
+  await expect(results.getByText('Charles Oliveira')).toHaveCount(1);
+  await page.getByRole('button', { name: 'PFL' }).click();
+  await expect(page.getByText('Tem evento toda semana, sempre na quinta.')).toBeVisible();
+  await expect(results.getByText('venceu').first()).toBeVisible();
+  await page.getByRole('tab', { name: 'Ranking' }).click();
+  await page.getByRole('button', { name: 'Meio-médio', exact: true }).click();
+  await expect(page.getByRole('cell', { name: 'Gabriel Bonfim' })).toBeVisible();
 });
 
 test('duas abas: a desatualizada não sobrescreve a outra', async ({ page, context }) => {

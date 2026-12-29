@@ -1,5 +1,5 @@
 import type { Career } from '../../domain/career/career';
-import { parseCareer, type ParsedCareer } from './careerFormat';
+import { openSave, type OpenedSave } from './openSave';
 
 // O prefixo evita colisão com outros projetos na mesma origem do GitHub Pages.
 const DB_NAME = 'mma:careers';
@@ -8,7 +8,7 @@ const STORE = 'slots';
 
 export const SLOTS = [1, 2, 3] as const;
 export type Slot = (typeof SLOTS)[number];
-export type SlotContent = { ok: 'empty' } | ParsedCareer;
+export type SlotContent = { ok: 'empty' } | OpenedSave;
 
 /** Outra aba gravou esta carreira, ou o espaço foi ocupado, depois que ela foi lida. */
 export class SaveConflictError extends Error {}
@@ -49,7 +49,7 @@ export async function loadCareer(slot: Slot): Promise<SlotContent> {
     const request = store.get(slot);
     request.onsuccess = () => done(request.result);
   });
-  return data === undefined ? { ok: 'empty' } : parseCareer(data);
+  return data === undefined ? { ok: 'empty' } : openSave(data);
 }
 
 /**

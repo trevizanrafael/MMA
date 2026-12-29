@@ -3,7 +3,7 @@ import type { Career } from '../../domain/career/career';
 import { loadCareer, saveCareer, SaveConflictError, type Slot } from '../../services/storage/careerRepository';
 
 type LoadState =
-  | { status: 'loading' | 'missing' | 'invalid' | 'newer' | 'storage' }
+  | { status: 'loading' | 'missing' | 'invalid' | 'newer' | 'catalog' | 'storage' }
   | { status: 'ready'; career: Career };
 export type SaveProblem = 'failed' | 'conflict' | null;
 
