@@ -1,0 +1,124 @@
+.verdict {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  height: 100%;
+  overflow: hidden auto;
+}
+
+.win {
+  --mood: rgb(200 255 46 / 34%);
+}
+
+.loss,
+.draw {
+  --mood: rgb(6 8 7 / 72%);
+}
+
+.verdict::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(circle at 28% 60%, var(--mood), rgb(6 8 7 / 82%) 60%);
+}
+
+.photo {
+  position: relative;
+  align-self: end;
+  justify-self: center;
+  width: min(92dvh, 56vw);
+  aspect-ratio: 1;
+  mask-image: var(--cutout-edges);
+  animation: enter 700ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.win .photo {
+  filter: drop-shadow(0 0 34px rgb(200 255 46 / 50%));
+}
+
+.loss .photo {
+  filter: grayscale(1) brightness(0.55);
+}
+
+.text {
+  position: relative;
+  align-self: center;
+  max-width: 40rem;
+  padding: var(--space-6) var(--space-6) 6rem 0;
+  font-size: 1.125rem;
+  animation: enter 600ms 150ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.outcome {
+  font: italic 800 clamp(4rem, 12vw, 10.5rem) / 0.85 var(--font-display);
+}
+
+.win .outcome {
+  color: var(--lime);
+}
+
+.outcome span {
+  display: block;
+  margin-top: var(--space-3);
+  font: 700 clamp(1.5rem, 3vw, 2.5rem) / 1 var(--font-display);
+  color: var(--text);
+}
+
+.how {
+  margin-top: var(--space-2);
+  font: 700 1.75rem/1.1 var(--font-display);
+}
+
+.belt {
+  display: inline-block;
+  margin-top: var(--space-4);
+  padding: var(--space-2) var(--space-5);
+  background: var(--lime);
+  color: var(--lime-ink);
+  font: italic 800 2.25rem/1 var(--font-display);
+}
+
+.changes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4) var(--space-7);
+  margin: var(--space-5) 0 var(--space-4);
+}
+
+.changes dt {
+  color: var(--text-soft);
+}
+
+.changes dd {
+  font: 700 clamp(2rem, 4vw, 3.25rem) / 1 var(--font-display);
+}
+
+.changes s {
+  margin-right: var(--space-2);
+  color: var(--arena-400);
+}
+
+@media (max-width: 48rem) and (orientation: portrait) {
+  .verdict {
+    grid-template: minmax(0, auto) auto / 1fr;
+    align-content: end;
+  }
+
+  .photo {
+    width: min(100vw, 48dvh);
+    margin-bottom: -3rem;
+  }
+
+  .text {
+    width: 100%;
+    padding: 0 var(--space-4) 6rem;
+    background: linear-gradient(transparent, rgb(6 8 7 / 88%) 4rem);
+  }
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(3rem);
+  }
+}

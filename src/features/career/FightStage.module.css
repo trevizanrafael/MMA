@@ -1,0 +1,224 @@
+.stage {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(22rem, 30rem) minmax(0, 1fr);
+  min-height: clamp(30rem, 100dvh - 19.75rem, 46rem);
+  border-bottom: 6px solid var(--arena-400);
+}
+
+.corner {
+  position: relative;
+  grid-row: 1;
+  min-width: 0;
+}
+
+.red {
+  --side: var(--corner-red);
+  --glow: rgb(201 39 27 / 70%);
+  --bust: #7d130b;
+  --enter: -4rem;
+
+  grid-column: 1;
+}
+
+.blue {
+  --side: var(--corner-blue);
+  --glow: rgb(31 95 196 / 75%);
+  --bust: #0f3a80;
+  --enter: 4rem;
+
+  grid-column: 3;
+  text-align: right;
+}
+
+/* Luz do canto subindo por trás do atleta */
+.corner::before {
+  content: '';
+  position: absolute;
+  inset: 0 -12% 0 -6%;
+  background: radial-gradient(ellipse at 50% 100%, var(--side), transparent 68%);
+  opacity: 0.75;
+}
+
+.photo {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: min(116%, 100dvh - 21rem, 44rem);
+  max-height: 100%;
+  aspect-ratio: 1;
+  translate: -50%;
+  filter: drop-shadow(0 0 22px var(--glow));
+  mask-image: var(--cutout-edges);
+  animation: enter 700ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.corner::after {
+  content: '';
+  position: absolute;
+  inset: 58% -12% 0 -6%;
+  background: linear-gradient(transparent, rgb(8 10 9 / 88%));
+}
+
+.name {
+  position: absolute;
+  z-index: 1;
+  inset: auto 0 var(--space-4);
+  font: 700 clamp(1.25rem, 1.9vw, 2rem) / 1 var(--font-display);
+}
+
+.name span,
+.name strong {
+  display: block;
+}
+
+.name strong {
+  font: italic 800 clamp(2.5rem, 5.4vw, 6.25rem) / 0.88 var(--font-display);
+  overflow-wrap: anywhere;
+}
+
+.center {
+  position: relative;
+  z-index: 2;
+  grid-column: 2;
+  grid-row: 1;
+  align-self: center;
+  padding: var(--space-2) var(--space-3) var(--space-3);
+  text-align: center;
+}
+
+.countdown {
+  font: 700 1.5rem/1 var(--font-display);
+  color: var(--lime);
+}
+
+.event {
+  margin: var(--space-1) 0 var(--space-2);
+  font: italic 800 clamp(2.75rem, 4.2vw, 4.75rem) / 0.88 var(--font-display);
+  text-wrap: balance;
+}
+
+.belt {
+  display: inline-block;
+  margin-bottom: var(--space-2);
+  padding: var(--space-1) var(--space-4);
+  background: var(--lime);
+  color: var(--lime-ink);
+  font: italic 800 1.5rem/1.1 var(--font-display);
+}
+
+.terms {
+  color: var(--text);
+}
+
+.tape {
+  width: 100%;
+  margin: var(--space-3) 0;
+  border-collapse: collapse;
+  table-layout: fixed;
+  background: var(--canvas);
+  color: var(--canvas-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.tape th,
+.tape td {
+  padding: 0.2rem var(--space-3);
+  border-top: 1px solid var(--canvas-line);
+}
+
+.tape tbody tr:first-child > * {
+  border-top: 0;
+}
+
+.tape th {
+  font-weight: 500;
+  font-size: var(--size-small);
+  color: var(--canvas-ink-soft);
+}
+
+.tape td {
+  font: 700 1.375rem/1.2 var(--font-display);
+  white-space: nowrap;
+}
+
+.tape td:first-child {
+  border-left: 6px solid var(--corner-red);
+  text-align: left;
+}
+
+.tape td:last-child {
+  border-right: 6px solid var(--corner-blue);
+  text-align: right;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+}
+
+.actions > :first-child {
+  flex: 1 0 100%;
+  min-height: 3.25rem;
+  font: italic 800 1.75rem/1 var(--font-display);
+}
+
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+@media (max-width: 60rem) {
+  .stage {
+    grid-template-columns: 1fr 1fr;
+    min-height: 0;
+  }
+
+  .corner {
+    height: clamp(13rem, 58vw, 24rem);
+  }
+
+  .photo {
+    width: min(118%, 24rem);
+  }
+
+  .red .name {
+    padding-left: var(--space-1);
+  }
+
+  .blue {
+    grid-column: 2;
+  }
+
+  .blue .name {
+    padding-right: var(--space-1);
+  }
+
+  .name {
+    bottom: var(--space-2);
+  }
+
+  .name strong {
+    font-size: clamp(1.75rem, 8.6vw, 4rem);
+  }
+
+  .center {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    width: min(100%, 32rem);
+    justify-self: center;
+    padding-inline: 0;
+  }
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateX(var(--enter));
+  }
+}

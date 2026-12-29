@@ -1,41 +1,56 @@
 import { useCallback, useState } from 'react';
+import { useStillness } from '../../app/useStillness';
 import type { Career } from '../../domain/career/career';
-import { resolveFight, type FightChoice } from '../../domain/career/engine';
+import { isFightWeek, resolveFight, type FightChoice } from '../../domain/career/engine';
+import type { FightEvent } from '../../domain/events/event';
 import type { Slot } from '../../services/storage/careerRepository';
+import { OwnEvent } from '../fightCard/OwnEvent';
+import { FightNight } from '../fightNight/FightNight';
 import type { UpdateCareer } from './CareerScreen';
 import styles from './Career.module.css';
-import { OwnEvent } from '../fightCard/OwnEvent';
-import { LastEvent } from '../events/LastEvent';
 import { FightActions } from './FightActions';
-import { FightPoster } from './FightPoster';
-import { NearbyRanking } from './NearbyRanking';
-import { RecordPanel } from './RecordPanel';
-import { ResultModal } from './ResultModal';
+import { FightStage } from './FightStage';
+import { HubTiles } from './HubTiles';
+import { eventsBetween, TimeLapse } from './TimeLapse';
 
 export function OverviewTab({ career, slot, update }: { career: Career; slot: Slot; update: UpdateCareer }) {
-  const [showsResult, setShowsResult] = useState(false);
-  const closeResult = useCallback(() => setShowsResult(false), []);
+  const isStill = useStillness();
+  const [showsFight, setShowsFight] = useState(false);
+  const [passing, setPassing] = useState<FightEvent[]>([]);
+  const closeFight = useCallback(() => setShowsFight(false), []);
+  const endPassing = useCallback(() => setPassing([]), []);
   const lastFight = career.history.at(-1);
+
+  const advance: UpdateCareer = async (change) => {
+    let passed: FightEvent[] = [];
+    const isSaved = await update((current) => {
+      const next = change(current);
+      passed = eventsBetween(next, current.gameDate);
+      return next;
+    });
+    if (isSaved && !isStill) setPassing(passed);
+    return isSaved;
+  };
 
   const resolve = async (choice: FightChoice) => {
     const fightId = career.nextFight.id;
-    if (await update((current) => resolveFight(current, fightId, choice))) setShowsResult(true);
+    if (await update((current) => resolveFight(current, fightId, choice))) setShowsFight(true);
   };
 
   return (
-    <div className={styles.stack}>
-      <FightPoster career={career}>
-        <FightActions career={career} update={update} onResolve={(choice) => void resolve(choice)} />
-      </FightPoster>
-      <OwnEvent career={career} />
-      <div className={styles.columns}>
-        <div className={styles.stack}>
-          <LastEvent career={career} slot={slot} />
-          <RecordPanel career={career} />
+    <>
+      <FightStage career={career}>
+        <FightActions career={career} update={advance} onResolve={(choice) => void resolve(choice)} />
+      </FightStage>
+      {isFightWeek(career) ? (
+        <div className={styles.ownEvent}>
+          <OwnEvent career={career} />
         </div>
-        <NearbyRanking career={career} />
-      </div>
-      {showsResult && lastFight && <ResultModal career={career} fight={lastFight} onClose={closeResult} />}
-    </div>
+      ) : (
+        <HubTiles career={career} slot={slot} />
+      )}
+      {passing.length > 0 && <TimeLapse career={career} events={passing} onEnd={endPassing} />}
+      {showsFight && lastFight && <FightNight career={career} result={lastFight} onClose={closeFight} />}
+    </>
   );
 }

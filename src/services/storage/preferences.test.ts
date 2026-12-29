@@ -8,7 +8,7 @@ describe('preferências', () => {
       getItem: (key: string) => data.get(key) ?? null,
       setItem: (key: string, value: string) => void data.set(key, value),
     };
-    const preferences = { motion: 'reduced', textSize: 'large', showPrompts: false } as const;
+    const preferences = { motion: 'reduced', textSize: 'large', showPrompts: false, sound: false } as const;
     expect(savePreferences(() => storage, preferences)).toBe(true);
     expect(loadPreferences(() => storage)).toEqual(preferences);
   });

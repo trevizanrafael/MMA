@@ -6,6 +6,11 @@
   --arena-600: #2f3834;
   --arena-400: #7b8781;
 
+  /* Painéis deixam a arena aparecer por trás */
+  /* Desfaz o corte reto na lateral das fotos grandes */
+  --cutout-edges: linear-gradient(to right, transparent, #000 14%, #000 86%, transparent);
+  --panel: rgb(16 21 19 / 90%);
+
   /* Lona: superfície clara reservada ao combate em destaque */
   --canvas: #e9ebe2;
   --canvas-line: #c3c7ba;

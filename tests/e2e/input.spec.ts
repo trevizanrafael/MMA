@@ -94,6 +94,8 @@ test('controle: joga uma luta inteira', async ({ page }) => {
   }
   await expect(simulate).toBeFocused();
   await press(page, 'south');
+  await expect(page.getByRole('button', { name: 'Pular' })).toBeFocused();
+  await press(page, 'south');
   await expect(page.getByRole('dialog')).toContainText(/Vitória|Derrota/);
   await press(page, 'south');
   await expect(page.getByRole('dialog')).toHaveCount(0);

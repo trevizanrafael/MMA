@@ -17,7 +17,7 @@ const SECTIONS = [
 export function CreditsScreen() {
   const { state } = useCatalog();
   return (
-    <Screen title={t.credits.title} backHref={PATHS.home} narrow>
+    <Screen title={t.credits.title} backHref={PATHS.home} width="narrow">
       <dl className={styles.list}>
         {SECTIONS.map(([title, text]) => (
           <div key={title}>

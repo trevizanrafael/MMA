@@ -1,0 +1,55 @@
+.banner {
+  --bust: rgb(19 26 0 / 40%);
+
+  display: grid;
+  grid-template-columns: minmax(0, 22rem) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-5);
+  height: 18rem;
+  overflow: hidden;
+  background: linear-gradient(100deg, var(--lime) 46%, #86b30f);
+  color: var(--lime-ink);
+}
+
+.photo {
+  align-self: end;
+  aspect-ratio: 1;
+  max-height: 18rem;
+  mask-image: var(--cutout-edges);
+  animation: arrive 500ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.belt {
+  margin-bottom: var(--space-3);
+  font-weight: 600;
+}
+
+.first {
+  font: 700 1.75rem/1 var(--font-display);
+}
+
+.last {
+  margin-bottom: var(--space-2);
+  font: italic 800 clamp(2.5rem, 9vw, 6.5rem) / 0.85 var(--font-display);
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 36rem) {
+  .banner {
+    grid-template-columns: 9.5rem minmax(0, 1fr);
+    gap: var(--space-2);
+    height: 12rem;
+  }
+
+  .photo {
+    width: 11rem;
+    margin-left: -0.75rem;
+  }
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateX(-3rem);
+  }
+}

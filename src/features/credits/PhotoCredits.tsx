@@ -8,7 +8,7 @@ export function PhotoCredits() {
     <div>
       <dt>Fotos</dt>
       <dd>
-        Do Wikimedia Commons, recortadas e reduzidas. As versões recortadas seguem a licença de cada original.
+        Do Wikimedia Commons, reduzidas e com o fundo removido; o jogo ajusta luz e cor. As versões alteradas seguem a licença de cada original.
         <details>
           <summary>Ver autor e licença das {photos.length} fotos</summary>
           <ul>

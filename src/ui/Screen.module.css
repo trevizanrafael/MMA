@@ -1,7 +1,16 @@
 .screen {
-  max-width: var(--page);
+  /* O brilho e a entrada dos atletas passam da borda sem criar rolagem. */
+  overflow-x: clip;
   margin: 0 auto;
   padding: var(--space-4) max(var(--space-5), env(safe-area-inset-right)) 5rem max(var(--space-5), env(safe-area-inset-left));
+}
+
+.page {
+  max-width: var(--page);
+}
+
+.full {
+  max-width: 120rem;
 }
 
 .narrow {
@@ -13,7 +22,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2) var(--space-4);
-  margin-bottom: var(--space-4);
+  margin-bottom: var(--space-2);
 }
 
 .back {
@@ -36,7 +45,7 @@
 }
 
 .title {
-  font-size: var(--size-heading);
+  font: italic 800 2.75rem/1 var(--font-display);
 }
 
 .logo {
@@ -47,6 +56,10 @@
 @media (max-width: 36rem) {
   .screen {
     padding-inline: var(--space-4);
+  }
+
+  .title {
+    font-size: 2.125rem;
   }
 
   .logo {

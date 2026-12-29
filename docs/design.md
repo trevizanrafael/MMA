@@ -8,6 +8,14 @@
 - **Logotipo:** letras em bloco inclinadas, cortadas por uma diagonal. Os desenhos ficam em `src/ui/logoPaths.ts`;
   o `public/favicon.svg` repete o M. As variantes aparecem na tela Guia visual (`#/guia`).
 
+## Sensação de jogo (v0.2.3)
+- **Uma arena só:** `ArenaBackdrop` fica atrás de todas as telas, com refletores em movimento; na capa ela aparece inteira.
+- **Atletas em pé na arena:** fotos sem fundo, com luz da cor do canto. Nada de foto em caixinha nas telas principais.
+- **Noite de luta:** `src/features/fightNight` passa anúncio, entradas, encarada, rounds narrados, fim e veredito. O
+  resultado é gravado antes, então pular ou fechar não perde nada.
+- **Som:** sintetizado em `src/services/audio/arenaAudio.ts`, sem arquivos de terceiros; desliga nas configurações.
+- **Animações desligadas:** a luta abre no veredito e o calendário não corre na tela.
+
 ## Direitos
 | Item | Origem | Licença |
 | --- | --- | --- |

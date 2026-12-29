@@ -1,4 +1,10 @@
+import styles from './Arena.module.css';
+
 const LAMPS = [250, 480, 710, 940, 1170];
+/** Câmeras da plateia, atrás do alambrado. */
+const FLASHES = [
+  [70, 520], [330, 590], [455, 500], [610, 560], [815, 510], [905, 600], [1090, 540], [1330, 575], [1400, 495],
+] as const;
 
 /** Ilustração própria: refletores da arena sobre a lona, com o alambrado ao fundo. */
 export function ArenaArt({ className }: { className?: string | undefined }) {
@@ -27,6 +33,9 @@ export function ArenaArt({ className }: { className?: string | undefined }) {
         </mask>
       </defs>
       <rect width="1440" height="900" fill="#0c0f0e" />
+      {FLASHES.map(([x, y], index) => (
+        <circle key={x} className={styles.flash} style={{ animationDelay: `${index * -1.7}s` }} cx={x} cy={y} r="5" />
+      ))}
       <ellipse cx="720" cy="800" rx="980" ry="210" fill="url(#arena-floor)" />
       <g mask="url(#arena-mesh-mask)">
         <rect y="330" width="1440" height="330" fill="url(#arena-mesh)" />
@@ -35,11 +44,16 @@ export function ArenaArt({ className }: { className?: string | undefined }) {
       <path d="M190 330V664M1250 330V664" stroke="#29312d" strokeWidth="20" />
       <path d="M0 40H1440M0 84H1440" stroke="#29312d" strokeWidth="7" />
       <path d={`M0 84${'l44 -44l44 44'.repeat(17)}`} fill="none" stroke="#29312d" strokeWidth="4" />
-      {LAMPS.map((x) => {
+      {LAMPS.map((x, index) => {
         const target = 720 + (x - 720) * 0.45;
         return (
           <g key={x}>
-            <path d={`M${x - 20} 112H${x + 20}L${target + 210} 830H${target - 210}Z`} fill="url(#arena-beam)" />
+            <path
+              className={styles.beam}
+              style={{ transformOrigin: `${x}px 112px`, animationDelay: `${index * -2.3}s` }}
+              d={`M${x - 20} 112H${x + 20}L${target + 210} 830H${target - 210}Z`}
+              fill="url(#arena-beam)"
+            />
             <rect x={x - 26} y="84" width="52" height="26" fill="#29312d" />
             <rect x={x - 20} y="106" width="40" height="7" fill="#f6ffe2" />
           </g>

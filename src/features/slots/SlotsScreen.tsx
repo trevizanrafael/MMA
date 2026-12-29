@@ -38,7 +38,7 @@ export function SlotsScreen() {
     });
 
   return (
-    <Screen title={t.slots.title} backHref={PATHS.home} narrow>
+    <Screen title={t.slots.title} backHref={PATHS.home}>
       <p className={styles.hint}>{t.slots.hint}</p>
       {problem && <StatePanel kind="error" title={t.slots.problems[problem]} />}
       {state.status === 'error' && !problem && <StatePanel kind="error" title={t.slots.problems.storage} />}

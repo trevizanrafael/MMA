@@ -6,6 +6,7 @@ import { t } from '../../i18n/ptBR';
 import { ChoiceGroup } from '../../ui/ChoiceGroup';
 import { Panel } from '../../ui/Panel';
 import styles from './Career.module.css';
+import { ChampionBanner } from './ChampionBanner';
 import { NearbyRanking } from './NearbyRanking';
 import { RankingTable } from './RankingTable';
 
@@ -44,6 +45,7 @@ export function RankingTab({ career }: { career: Career }) {
           onChange={setDivisionId}
         />
       </div>
+      {championId && <ChampionBanner career={career} championId={championId} />}
       <Panel title={`${orgNameOf(career, orgId)}: ${division.name.toLowerCase()}`}>
         <RankingTable career={career} division={division} ids={top} caption={describe(career, division)} />
       </Panel>

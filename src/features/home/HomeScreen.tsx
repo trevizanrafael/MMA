@@ -1,13 +1,11 @@
 import { PATHS } from '../../app/routes';
 import { t } from '../../i18n/ptBR';
 import { Logo } from '../../ui/Logo';
-import { ArenaArt } from './ArenaArt';
 import styles from './HomeScreen.module.css';
 
 export function HomeScreen() {
   return (
     <main className={styles.home}>
-      <ArenaArt className={styles.art} />
       <h1 className={styles.brand} tabIndex={-1}>
         <Logo className={styles.logo} />
       </h1>

@@ -1,4 +1,4 @@
-"""Recorta cada foto num quadrado em volta do rosto e grava public/photos e photos.json.
+"""Recorta cada foto num quadrado em volta do rosto; cutout.py tira o fundo depois.
 
 Uso: python3 scripts/photos/crop.py <pasta de trabalho>   (requer "opencv-python-headless<5")
 O detector só acha a posição de um rosto; quem é a pessoa vem do cadastro no Wikidata.
@@ -12,9 +12,8 @@ import cv2
 
 WORK = Path(sys.argv[1])
 ROOT = Path(__file__).resolve().parents[2]
-OUTPUT = ROOT / "public" / "photos"
+OUTPUT = WORK / "squares"
 SIZE = 480
-QUALITY = 78
 MAX_SIDE = 1600
 # Quadrado em relação à largura do rosto, e onde o centro do rosto fica na altura.
 FACE_SCALE = 2.6
@@ -70,10 +69,9 @@ def main():
             continue
         left, top, side = box
         square = cv2.resize(image[top : top + side, left : left + side], (SIZE, SIZE), interpolation=cv2.INTER_AREA)
-        file = f"{fighter_id}.webp"
-        cv2.imwrite(str(OUTPUT / file), square, [cv2.IMWRITE_WEBP_QUALITY, QUALITY])
+        cv2.imwrite(str(OUTPUT / f"{fighter_id}.png"), square)
         photos[fighter_id] = {
-            "file": file,
+            "file": f"{fighter_id}.webp",
             "name": names[fighter_id]["name"],
             **{key: info[key] for key in ("author", "license", "licenseUrl", "sourceUrl")},
         }

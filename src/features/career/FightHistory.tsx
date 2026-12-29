@@ -1,6 +1,8 @@
 import { formatGameDate } from '../../domain/calendar/gameDate';
 import { getFighter, type Career } from '../../domain/career/career';
+import { tellFight } from '../../domain/fight/story';
 import { formatPosition } from '../../i18n/format';
+import { describeEnding } from '../../i18n/narration';
 import { t } from '../../i18n/ptBR';
 import { Chip } from '../../ui/Chip';
 import { StatePanel } from '../../ui/StatePanel';
@@ -31,7 +33,7 @@ export function FightHistory({ career, limit }: { career: Career; limit?: number
               </p>
               <p className={styles.soft}>
                 {fight.eventName && `${fight.eventName}. `}
-                {t.career.origins[fight.origin]}. Ranking: {formatPosition(fight.positionBefore)}
+                {describeEnding(tellFight(fight).ending)} ({t.career.origins[fight.origin].toLowerCase()}). Ranking: {formatPosition(fight.positionBefore)}
                 {fight.positionAfter !== fight.positionBefore && ` para ${formatPosition(fight.positionAfter)}`}
               </p>
             </div>

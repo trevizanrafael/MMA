@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
-import { goToFight, playFight, startCareer } from './helpers';
+import { goToFight, playFight, skipFight, startCareer } from './helpers';
 
 const historyItems = (page: Page) => page.getByRole('tabpanel').getByRole('listitem');
 
@@ -29,6 +29,7 @@ test('carreira: cliques repetidos contam uma luta só', async ({ page }) => {
     button.click();
     button.click();
   });
+  await skipFight(page);
   await page.getByRole('button', { name: 'Continuar' }).click();
   await page.getByRole('tab', { name: 'Minhas lutas' }).click();
   await expect(historyItems(page)).toHaveCount(1);
@@ -52,7 +53,6 @@ test('o mundo anda sozinho: eventos têm resultado e o ranking sai na segunda', 
   await page.getByRole('button', { name: 'Próximo evento' }).click();
   await expect(page.getByRole('heading', { name: /Último evento: ONE Fight Night 51|Último evento: PFL/ })).toBeVisible();
   await playFight(page, 'Vitória');
-  await expect(page.getByText(/Ranking de .* Sai um novo toda segunda/)).toBeVisible();
   await page.getByRole('tab', { name: 'Eventos' }).click();
   await expect(page.getByText('Tem evento toda semana, sempre no sábado.')).toBeVisible();
   const results = page.getByRole('region', { name: 'Resultados' });
@@ -62,6 +62,7 @@ test('o mundo anda sozinho: eventos têm resultado e o ranking sai na segunda', 
   await expect(page.getByText('Tem evento toda semana, sempre na quinta.')).toBeVisible();
   await expect(results.getByText('Venceu').first()).toBeVisible();
   await page.getByRole('tab', { name: 'Ranking' }).click();
+  await expect(page.getByText(/Ranking de .* Sai um novo toda segunda/)).toBeVisible();
   await page.getByRole('button', { name: 'Meio-médio', exact: true }).click();
   await expect(page.getByRole('cell', { name: 'Gabriel Bonfim' })).toBeVisible();
 });

@@ -10,6 +10,7 @@ import { formatRecord } from '../../domain/fighter/record';
 import { formatPosition } from '../../i18n/format';
 import { t } from '../../i18n/ptBR';
 import { DataTable, type Column } from '../../ui/DataTable';
+import { FighterPhoto } from '../photos/FighterPhoto';
 import styles from './Movement.module.css';
 
 function Movement({ change = 0 }: { change: number | undefined }) {
@@ -44,7 +45,15 @@ export function RankingTable({ career, division, ids, caption }: RankingTablePro
         </span>
       ),
     },
-    { header: 'Atleta', cell: ({ id, name }) => (id === career.athleteId ? `${name} (você)` : name) },
+    {
+      header: 'Atleta',
+      cell: ({ id, name }) => (
+        <span className={styles.athlete}>
+          <FighterPhoto id={id} className={styles.photo} />
+          {id === career.athleteId ? `${name} (você)` : name}
+        </span>
+      ),
+    },
     { header: 'OVR', cell: ({ ovr }) => ovr, numeric: true, optional: true },
     { header: t.career.record, cell: (fighter) => formatRecord(totalRecord(fighter)), numeric: true },
   ];

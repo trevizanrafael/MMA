@@ -1,0 +1,37 @@
+.lapse {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  place-content: center;
+  padding: var(--space-5);
+  background: rgb(6 8 7 / 90%);
+  text-align: center;
+  pointer-events: none;
+}
+
+.day {
+  animation: tick 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.date {
+  font: italic 800 clamp(4rem, 15vw, 13rem) / 0.9 var(--font-display);
+  font-variant-numeric: tabular-nums;
+}
+
+.event {
+  margin-top: var(--space-3);
+  font: 700 clamp(1.5rem, 4vw, 3rem) / 1.1 var(--font-display);
+  color: var(--lime);
+}
+
+.result {
+  font-size: clamp(1rem, 2vw, 1.5rem);
+}
+
+@keyframes tick {
+  from {
+    opacity: 0.2;
+    transform: translateY(2.5rem);
+  }
+}

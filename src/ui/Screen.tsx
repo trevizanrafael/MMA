@@ -7,14 +7,14 @@ interface ScreenProps {
   title: string;
   backHref: string;
   aside?: ReactNode;
-  narrow?: boolean;
+  width?: 'narrow' | 'page' | 'full';
   children: ReactNode;
 }
 
 /** Moldura das telas internas: voltar, título e marca. */
-export function Screen({ title, backHref, aside, narrow = false, children }: ScreenProps) {
+export function Screen({ title, backHref, aside, width = 'page', children }: ScreenProps) {
   return (
-    <div className={`${styles.screen} ${narrow ? styles.narrow : ''}`}>
+    <div className={`${styles.screen} ${styles[width]}`}>
       <header className={styles.header}>
         <a className={styles.back} href={backHref}>
           <svg viewBox="0 0 12 20" aria-hidden="true">

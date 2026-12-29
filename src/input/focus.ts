@@ -36,6 +36,12 @@ function scrollPage(direction: Direction): boolean {
   return true;
 }
 
+/** Das abas, "para baixo" cai na ação principal da tela, mesmo que ela não esteja logo abaixo. */
+function mainActionBelow(active: HTMLElement, direction: Direction, items: HTMLElement[]): HTMLElement | undefined {
+  if (direction !== 'down' || active.role !== 'tab') return undefined;
+  return items.find((el) => el.closest('[data-nav-main]'));
+}
+
 export function moveFocus(direction: Direction): boolean {
   const items = focusables();
   const active = document.activeElement;
@@ -44,6 +50,12 @@ export function moveFocus(direction: Direction): boolean {
     const start = items.find((el) => el.hasAttribute('data-nav-start')) ?? items[0];
     start?.focus();
     return start !== undefined;
+  }
+
+  const mainAction = mainActionBelow(active, direction, items);
+  if (mainAction) {
+    mainAction.focus();
+    return true;
   }
 
   const others = items.filter((el) => el !== active);

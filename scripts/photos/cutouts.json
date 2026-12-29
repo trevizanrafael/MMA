@@ -1,0 +1,178 @@
+{
+  "ufc-ramazan-temirov": {
+    "model": "isnet"
+  },
+  "ufc-jan-blachowicz": {
+    "erase": [
+      [
+        0.28,
+        0,
+        1,
+        0.18
+      ],
+      [
+        0.7,
+        0,
+        1,
+        0.5
+      ]
+    ]
+  },
+  "ufc-robert-whittaker": {
+    "model": "isnet",
+    "erase": [
+      [
+        0.62,
+        0,
+        1,
+        0.5
+      ]
+    ]
+  },
+  "ufc-neil-magny": {
+    "model": "isnet"
+  },
+  "ufc-volkan-oezdemir": {
+    "model": "isnet"
+  },
+  "ufc-michael-johnson": {
+    "model": "isnet"
+  },
+  "ufc-rafael-fiziev": {
+    "model": "isnet"
+  },
+  "ufc-joshua-van": {
+    "model": "isnet"
+  },
+  "ufc-jake-matthews": {
+    "model": "isnet"
+  },
+  "ufc-merab-dvalishvili": {
+    "model": "isnet"
+  },
+  "ufc-curtis-blaydes": {
+    "model": "isnet"
+  },
+  "ufc-manel-kape": {
+    "erase": [
+      [
+        0,
+        0,
+        1,
+        0.08
+      ]
+    ]
+  },
+  "ufc-katlyn-cerminara": {
+    "model": "isnet"
+  },
+  "ufc-sergei-pavlovich": {
+    "model": "isnet"
+  },
+  "pfl-denis-goltsov": {
+    "erase": [
+      [
+        0.62,
+        0,
+        1,
+        1
+      ],
+      [
+        0.5,
+        0,
+        1,
+        0.18
+      ]
+    ]
+  },
+  "pfl-viviane-araujo": {
+    "model": "isnet"
+  },
+  "pfl-daniel-marcos": {
+    "model": "isnet"
+  },
+  "pfl-kevin-lee": {
+    "model": "isnet"
+  },
+  "one-enkh-orgil-baatarkhuu": {
+    "model": "isnet",
+    "erase": [
+      [
+        0.72,
+        0,
+        1,
+        0.62
+      ]
+    ]
+  },
+  "ufc-magomed-ankalaev": {
+    "erase": [
+      [
+        0,
+        0,
+        1,
+        0.075
+      ]
+    ]
+  },
+  "ufc-alexander-hernandez": {
+    "erase": [
+      [
+        0.7,
+        0.72,
+        1,
+        1
+      ]
+    ]
+  },
+  "ufc-alexander-volkanovski": {
+    "erase": [
+      [
+        0,
+        0,
+        0.33,
+        0.4
+      ]
+    ]
+  },
+  "ufc-movsar-evloev": {
+    "erase": [
+      [
+        0,
+        0.6,
+        0.27,
+        1
+      ]
+    ]
+  },
+  "ufc-alexa-grasso": {
+    "erase": [
+      [
+        0.66,
+        0,
+        1,
+        1
+      ]
+    ]
+  },
+  "ufc-santiago-ponzinibbio": {
+    "erase": [
+      [
+        0,
+        0,
+        0.33,
+        0.45
+      ]
+    ]
+  },
+  "ufc-nursulton-ruziboev": {
+    "erase": [
+      [
+        0.84,
+        0.6,
+        1,
+        1
+      ]
+    ]
+  }
+}

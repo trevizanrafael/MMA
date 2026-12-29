@@ -17,7 +17,7 @@ export function SettingsScreen() {
   const close = useCallback(() => setConfirming(false), []);
 
   return (
-    <Screen title={t.settings.title} backHref={PATHS.home} narrow>
+    <Screen title={t.settings.title} backHref={PATHS.home} width="narrow">
       {!saved && <StatePanel kind="error" title={t.settings.notSaved} />}
       <ChoiceGroup
         label={t.settings.motion}
@@ -28,6 +28,16 @@ export function SettingsScreen() {
         ]}
         value={preferences.motion}
         onChange={(motion) => update({ motion })}
+      />
+      <ChoiceGroup
+        label={t.settings.sound}
+        hint={t.settings.soundHint}
+        options={[
+          { value: true, label: 'Ligado' },
+          { value: false, label: 'Desligado' },
+        ]}
+        value={preferences.sound}
+        onChange={(sound) => update({ sound })}
       />
       <ChoiceGroup
         label={t.settings.textSize}

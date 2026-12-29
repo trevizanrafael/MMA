@@ -2,9 +2,10 @@ export interface Preferences {
   motion: 'system' | 'reduced';
   textSize: 'normal' | 'large';
   showPrompts: boolean;
+  sound: boolean;
 }
 
-export const DEFAULT_PREFERENCES: Preferences = { motion: 'system', textSize: 'normal', showPrompts: true };
+export const DEFAULT_PREFERENCES: Preferences = { motion: 'system', textSize: 'normal', showPrompts: true, sound: true };
 
 // O prefixo evita colisão com outros projetos na mesma origem do GitHub Pages.
 export const PREFERENCES_KEY = 'mma:preferences';
@@ -21,11 +22,12 @@ export function parsePreferences(raw: string | null): Preferences {
     return DEFAULT_PREFERENCES;
   }
   if (typeof data !== 'object' || data === null) return DEFAULT_PREFERENCES;
-  const { motion, textSize, showPrompts } = data as Record<string, unknown>;
+  const { motion, textSize, showPrompts, sound } = data as Record<string, unknown>;
   return {
     motion: motion === 'system' || motion === 'reduced' ? motion : DEFAULT_PREFERENCES.motion,
     textSize: textSize === 'normal' || textSize === 'large' ? textSize : DEFAULT_PREFERENCES.textSize,
     showPrompts: typeof showPrompts === 'boolean' ? showPrompts : DEFAULT_PREFERENCES.showPrompts,
+    sound: typeof sound === 'boolean' ? sound : DEFAULT_PREFERENCES.sound,
   };
 }
 

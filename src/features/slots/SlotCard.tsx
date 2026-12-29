@@ -9,6 +9,7 @@ import { t } from '../../i18n/ptBR';
 import { exportCareer } from '../../services/storage/careerFile';
 import type { Slot, SlotContent } from '../../services/storage/careerRepository';
 import { Button } from '../../ui/Button';
+import { FighterPhoto } from '../photos/FighterPhoto';
 import styles from './Slots.module.css';
 
 interface SlotCardProps {
@@ -64,16 +65,17 @@ export function SlotCard({ slot, content, onImport, onRemove }: SlotCardProps) {
   const athlete = getFighter(career, career.athleteId);
   const division = ownDivision(career);
   return (
-    <li className={styles.card}>
-      <div>
+    <li className={`${styles.card} ${styles.taken}`}>
+      <FighterPhoto id={athlete.id} className={styles.photo} />
+      <div className={styles.about}>
         <h2 className={styles.name}>{athlete.name}</h2>
-        <p className={styles.soft}>
+        <p>
           {orgNameOf(career, career.orgId)}, {division.name.toLowerCase()}
         </p>
         <p>
           {formatPosition(positionOf(division.ladder, athlete.id))}, cartel {formatRecord(totalRecord(athlete))}
         </p>
-        <p className={styles.soft}>No jogo: {formatGameDate(career.gameDate)}</p>
+        <p>No jogo: {formatGameDate(career.gameDate)}</p>
       </div>
       <div className={styles.actions}>
         <Button href={careerPath(slot)} variant="primary">

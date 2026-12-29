@@ -7,12 +7,17 @@
   padding: var(--space-2) var(--space-5);
   border: 1px solid transparent;
   border-radius: var(--radius);
-  font: 600 var(--size-body) / 1.2 var(--font-body);
+  font: 700 1.25rem/1.1 var(--font-display);
   text-decoration: none;
   cursor: pointer;
   transition:
     background-color var(--fast),
-    border-color var(--fast);
+    border-color var(--fast),
+    transform var(--fast);
+}
+
+.button:active:not(:disabled) {
+  transform: scale(0.96);
 }
 
 .primary {
@@ -24,9 +29,10 @@
   background: #dcff7a;
 }
 
+
 .secondary {
   border-color: var(--arena-400);
-  background: transparent;
+  background: rgb(12 15 14 / 70%);
   color: var(--text);
 }
 

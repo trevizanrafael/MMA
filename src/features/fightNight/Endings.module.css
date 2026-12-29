@@ -1,0 +1,134 @@
+.shout {
+  position: relative;
+  display: grid;
+  place-content: center;
+  height: 100%;
+  overflow: hidden;
+  text-align: center;
+}
+
+.shout::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0.85;
+  animation: flood 500ms both;
+}
+
+.red::before {
+  background: var(--corner-red);
+}
+
+.blue::before {
+  background: var(--corner-blue);
+}
+
+.finisher {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: min(96dvh, 110vw);
+  aspect-ratio: 1;
+  translate: -50%;
+  opacity: 0.55;
+  mask-image: var(--cutout-edges);
+  animation: loom 2600ms linear both;
+}
+
+.word {
+  position: relative;
+  font: italic 800 clamp(3.75rem, 15vw, 15rem) / 0.82 var(--font-display);
+  text-wrap: balance;
+  animation: slam 380ms cubic-bezier(0.2, 1, 0.3, 1) both;
+}
+
+.how {
+  position: relative;
+  margin-top: var(--space-4);
+  font: 700 clamp(1.25rem, 3vw, 2.25rem) / 1.2 var(--font-display);
+}
+
+.judges {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  height: 100%;
+  padding: var(--space-5);
+  background: rgb(6 8 7 / 68%);
+}
+
+.judgesTitle {
+  margin-bottom: var(--space-5);
+  font: italic 800 clamp(2.25rem, 7vw, 5rem) / 1 var(--font-display);
+  text-align: center;
+}
+
+.names,
+.judges li {
+  display: grid;
+  grid-template-columns: 1fr 6rem 1fr;
+  align-items: center;
+  width: min(34rem, 100vw - 2rem);
+  text-align: center;
+}
+
+.names {
+  grid-template-columns: 1fr 1fr;
+  gap: 6rem;
+  color: #fff;
+  font: 700 1.5rem/1.2 var(--font-display);
+}
+
+.names span {
+  padding: var(--space-2);
+  background: var(--corner-red);
+}
+
+.names span:last-child {
+  background: var(--corner-blue);
+}
+
+.judges li {
+  padding: var(--space-3) 0;
+  animation: rise 400ms both;
+}
+
+.judges strong {
+  font: 700 clamp(3rem, 8vw, 5rem) / 1 var(--font-display);
+  color: var(--text-soft);
+}
+
+.judges .ahead {
+  color: var(--lime);
+}
+
+@keyframes slam {
+  from {
+    opacity: 0;
+    transform: scale(2.6);
+  }
+}
+
+@keyframes flood {
+  from {
+    opacity: 1;
+    background: #fff;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(1rem);
+  }
+}
+
+@keyframes loom {
+  from {
+    transform: scale(1);
+  }
+
+  to {
+    transform: scale(1.1);
+  }
+}

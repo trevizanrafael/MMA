@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useSyncExternalStore } from 'react';
+import { ArenaBackdrop } from '../features/arena/ArenaBackdrop';
 import { CareerScreen } from '../features/career/CareerScreen';
 import { CreditsScreen } from '../features/credits/CreditsScreen';
 import { GuideScreen } from '../features/guide/GuideScreen';
@@ -13,6 +14,7 @@ import { Button } from '../ui/Button';
 import { PromptBar } from '../ui/PromptBar';
 import { Screen } from '../ui/Screen';
 import { StatePanel } from '../ui/StatePanel';
+import { useMenuSounds } from './useMenuSounds';
 import { usePreferences } from './preferencesContext';
 import { PATHS, parentPath, parseRoute, type Route } from './routes';
 
@@ -40,7 +42,7 @@ function CurrentScreen({ route }: { route: Route }) {
       return <GuideScreen />;
     case 'notFound':
       return (
-        <Screen title={t.notFound.title} backHref={PATHS.home} narrow>
+        <Screen title={t.notFound.title} backHref={PATHS.home} width="narrow">
           <StatePanel
             kind="error"
             title={t.notFound.text}
@@ -56,6 +58,7 @@ export function App() {
   const route = useMemo(() => parseRoute(hash), [hash]);
   const { preferences } = usePreferences();
   const parent = parentPath(route);
+  useMenuSounds();
 
   const goBack = useCallback(() => {
     if (parent) window.location.hash = parent;
@@ -73,6 +76,7 @@ export function App() {
 
   return (
     <PhotosProvider>
+      <ArenaBackdrop isDimmed={route.screen !== 'home'} />
       <CurrentScreen route={route} />
       {preferences.showPrompts && <PromptBar canGoBack={parent !== null} hasTabs={route.screen === 'career'} />}
     </PhotosProvider>

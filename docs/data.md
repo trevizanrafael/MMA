@@ -26,7 +26,13 @@ livre aparece com a silhueta. Para atualizar:
 1. `npm run catalog -- --save <páginas>` baixa as páginas do catálogo.
 2. `node scripts/photos/fetch.ts <páginas> <trabalho>` lê as licenças e baixa as miniaturas, uma por vez. Pode ser retomado.
 3. `python3 scripts/photos/crop.py <trabalho>` recorta em volta do rosto (requer `opencv-python-headless<5`). Recortes
-   ruins são corrigidos em `scripts/photos/crops.json`. **Confira as imagens antes de publicar.**
+   ruins são corrigidos em `scripts/photos/crops.json`.
+4. `python3 scripts/photos/cutout.py <trabalho> <modelos>` tira o fundo. Só o fundo muda, nunca a pessoa. Exceções ficam
+   em `scripts/photos/cutouts.json`. **Confira as imagens antes de publicar.**
+
+## História da luta
+`src/domain/fight/story.ts` cria golpes, rounds, método e papeletas a partir da semente e do resultado já decidido. Não
+muda o resultado e não é gravada no save: a mesma luta conta sempre a mesma história.
 
 ## O que é real e o que é do jogo
 - **Real, na data do catálogo:** nome, apelido, país, idade, altura, cartel, categoria, cinturões e ranking.

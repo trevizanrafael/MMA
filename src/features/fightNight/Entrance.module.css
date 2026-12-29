@@ -1,0 +1,237 @@
+.intro {
+  display: grid;
+  place-content: center;
+  height: 100%;
+  padding: var(--space-5);
+  background: rgb(6 8 7 / 55%);
+  text-align: center;
+}
+
+.kicker {
+  font: 700 clamp(1.25rem, 3vw, 2rem) / 1.2 var(--font-display);
+  animation: rise 500ms 350ms both;
+}
+
+.event {
+  font: italic 800 clamp(3.5rem, 13vw, 12rem) / 0.9 var(--font-display);
+  color: var(--lime);
+  animation: slam 450ms cubic-bezier(0.2, 1, 0.3, 1) both;
+}
+
+/* Entrada: a cor do canto invade a arena e o atleta entra andando. */
+.walkout {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+}
+
+.walkout::before {
+  content: '';
+  position: absolute;
+  inset: 0 -20%;
+  background: var(--side);
+  opacity: 0.82;
+  transform: skewX(-9deg) translateX(var(--rest));
+  animation: sweep 600ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.red {
+  --side: var(--corner-red);
+  --deep: #7d130b;
+  --rest: -46%;
+  --enter: -40%;
+}
+
+.blue {
+  --side: var(--corner-blue);
+  --deep: #0f3a80;
+  --rest: 46%;
+  --enter: 40%;
+}
+
+.walker {
+  position: absolute;
+  bottom: 0;
+  left: 4%;
+  width: min(92dvh, 62vw);
+  aspect-ratio: 1;
+  mask-image: var(--cutout-edges);
+  animation: walk 2400ms cubic-bezier(0.1, 0.8, 0.3, 1) both;
+}
+
+.blue .walker {
+  right: 4%;
+  left: auto;
+}
+
+.title {
+  position: absolute;
+  bottom: 18%;
+  left: min(54%, 100% - 24rem);
+  right: var(--space-5);
+  animation: rise 500ms 300ms both;
+}
+
+.blue .title {
+  right: min(54%, 100% - 24rem);
+  left: var(--space-5);
+}
+
+.first {
+  font: 700 clamp(1.5rem, 4vw, 3.5rem) / 1 var(--font-display);
+}
+
+.last {
+  font: italic 800 clamp(3.25rem, 11vw, 10rem) / 0.85 var(--font-display);
+  overflow-wrap: anywhere;
+}
+
+.nickname {
+  margin-top: var(--space-3);
+  font: 700 clamp(1.25rem, 2.6vw, 2.25rem) / 1.1 var(--font-display);
+  color: var(--lime);
+}
+
+.country {
+  margin-top: var(--space-2);
+  font-weight: 600;
+}
+
+.faceOff {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+}
+
+.rival {
+  position: absolute;
+  inset: 0 50% 0 0;
+  overflow: hidden;
+  background: linear-gradient(var(--side), var(--deep));
+  animation: slide 500ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.rival.blue {
+  inset: 0 0 0 50%;
+  text-align: right;
+}
+
+.face {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: max(100%, 78dvh);
+  aspect-ratio: 1;
+  translate: -50%;
+  animation: loom 2600ms linear both;
+}
+
+.rival::after {
+  content: '';
+  position: absolute;
+  inset: 55% 0 0;
+  background: linear-gradient(transparent, var(--deep));
+}
+
+.rival .last {
+  position: absolute;
+  z-index: 1;
+  inset: auto var(--space-5) 14%;
+  font-size: clamp(2.25rem, 8vw, 7.5rem);
+  line-height: 0.95;
+}
+
+.stakes {
+  position: absolute;
+  top: 10%;
+  left: 50%;
+  padding: var(--space-2) var(--space-5);
+  translate: -50%;
+  background: var(--canvas);
+  color: var(--canvas-ink);
+  font: italic 800 clamp(1.25rem, 3vw, 2.25rem) / 1.1 var(--font-display);
+  text-align: center;
+  animation: slam 400ms 500ms both;
+}
+
+@media (max-width: 48rem) and (orientation: portrait) {
+  .face {
+    bottom: 22%;
+    width: 175%;
+  }
+
+  .walker {
+    bottom: 26%;
+    left: 50%;
+    width: 112vw;
+    translate: -50%;
+  }
+
+  .blue .walker {
+    right: auto;
+    left: 50%;
+  }
+
+  .title,
+  .blue .title {
+    inset: auto var(--space-4) 11%;
+  }
+
+  .walkout::after {
+    content: '';
+    position: absolute;
+    inset: 55% 0 0;
+    background: linear-gradient(transparent, var(--arena-900) 55%);
+  }
+
+  .title {
+    z-index: 1;
+  }
+}
+
+@keyframes slam {
+  from {
+    opacity: 0;
+    transform: scale(2.2);
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(1.5rem);
+  }
+}
+
+@keyframes sweep {
+  from {
+    transform: skewX(-9deg) translateX(calc(var(--rest) * 2.6));
+  }
+}
+
+@keyframes walk {
+  from {
+    opacity: 0;
+    transform: translateX(var(--enter)) scale(0.86);
+  }
+
+  30% {
+    opacity: 1;
+  }
+}
+
+@keyframes slide {
+  from {
+    transform: translateX(var(--rest));
+  }
+}
+
+@keyframes loom {
+  from {
+    transform: scale(1);
+  }
+
+  to {
+    transform: scale(1.08);
+  }
+}

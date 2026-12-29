@@ -7,7 +7,7 @@ import { formatRecord } from '../../domain/fighter/record';
 import { formatHeight, formatPercent, formatPosition, splitName } from '../../i18n/format';
 import { t } from '../../i18n/ptBR';
 import { FighterPhoto } from '../photos/FighterPhoto';
-import styles from './FightPoster.module.css';
+import styles from './FightStage.module.css';
 
 const UNKNOWN = 'Sem dado';
 
@@ -15,7 +15,7 @@ function Corner({ fighter, side }: { fighter: CareerFighter; side: 'red' | 'blue
   const { first, last } = splitName(fighter.name);
   return (
     <div className={`${styles.corner} ${styles[side]}`}>
-      <FighterPhoto id={fighter.id} className={styles.bust} mirrored={side === 'blue'} />
+      <FighterPhoto id={fighter.id} className={styles.photo} mirrored={side === 'blue'} />
       <p className={styles.name}>
         <span>{first}</span> <strong>{last}</strong>
       </p>
@@ -24,11 +24,12 @@ function Corner({ fighter, side }: { fighter: CareerFighter; side: 'red' | 'blue
 }
 
 function whenText(days: number): string {
-  if (days <= 0) return 'é hoje';
-  return days === 1 ? 'falta 1 dia' : `faltam ${days} dias`;
+  if (days <= 0) return 'É hoje';
+  return days === 1 ? 'Falta 1 dia' : `Faltam ${days} dias`;
 }
 
-export function FightPoster({ career, children }: { career: Career; children: ReactNode }) {
+/** A próxima luta como abertura do jogo: os dois atletas na arena e, no meio, o que está em jogo. */
+export function FightStage({ career, children }: { career: Career; children: ReactNode }) {
   const { nextFight, gameDate } = career;
   const division = ownDivision(career);
   const athlete = getFighter(career, career.athleteId);
@@ -42,40 +43,42 @@ export function FightPoster({ career, children }: { career: Career; children: Re
     ['Idade', (fighter) => fighter.age ?? UNKNOWN],
     ['Altura', (fighter) => (fighter.heightCm ? formatHeight(fighter.heightCm) : UNKNOWN)],
   ];
-  const regular = nextFight.isBmf ? t.career.bmfFight : t.career.nextFight;
-  const stakes = nextFight.isTitleFight ? t.career.titleFight : regular;
+  const belt = nextFight.isTitleFight ? t.career.titleFight : nextFight.isBmf && t.career.bmfFight;
   return (
-    <section className={styles.poster} aria-labelledby="poster-title">
-      <header className={styles.header}>
-        <h2 id="poster-title">{nextFight.eventName}</h2>
-        <p>
-          {stakes}: {formatGameDate(nextFight.date)}, {whenText(daysBetween(gameDate, nextFight.date))}
-        </p>
-      </header>
+    <section className={styles.stage} aria-labelledby="stage-title">
       <Corner fighter={athlete} side="red" />
-      <table className={styles.tape}>
-        <caption>
-          {division.name} (até {String(division.limitKg).replace('.', ',')} kg), {nextFight.rounds} rounds
-        </caption>
-        <thead className={styles.hidden}>
-          <tr>
-            <th scope="col">{athlete.name}</th>
-            <th scope="col">Medida</th>
-            <th scope="col">{opponent.name}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {stats.map(([label, read]) => (
-            <tr key={label}>
-              <td>{read(athlete)}</td>
-              <th scope="row">{label}</th>
-              <td>{read(opponent)}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
       <Corner fighter={opponent} side="blue" />
-      <footer className={styles.footer}>{children}</footer>
+      <div className={styles.center}>
+        <p className={styles.countdown}>{whenText(daysBetween(gameDate, nextFight.date))}</p>
+        <h2 id="stage-title" className={styles.event}>
+          {nextFight.eventName}
+        </h2>
+        {belt && <p className={styles.belt}>{belt}</p>}
+        <p className={styles.terms}>
+          {formatGameDate(nextFight.date)}, {division.name.toLowerCase()} (até {String(division.limitKg).replace('.', ',')}{' '}
+          kg), {nextFight.rounds} rounds
+        </p>
+        <table className={styles.tape}>
+          <caption className={styles.hidden}>Comparação dos atletas</caption>
+          <thead className={styles.hidden}>
+            <tr>
+              <th scope="col">{athlete.name}</th>
+              <th scope="col">Medida</th>
+              <th scope="col">{opponent.name}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {stats.map(([label, read]) => (
+              <tr key={label}>
+                <td>{read(athlete)}</td>
+                <th scope="row">{label}</th>
+                <td>{read(opponent)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <div className={styles.actions} data-nav-main="">{children}</div>
+      </div>
     </section>
   );
 }

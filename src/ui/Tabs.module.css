@@ -1,23 +1,37 @@
 .list {
   display: flex;
-  gap: var(--space-5);
-  margin-bottom: var(--space-5);
+  gap: var(--space-1);
+  margin-bottom: var(--space-3);
   padding: var(--space-2) 0 0;
   overflow-x: auto;
   scrollbar-width: none;
-  border-bottom: 1px solid var(--arena-600);
 }
 
 .tab {
   flex: none;
   min-height: 2.75rem;
-  padding: 0 var(--space-1);
+  position: relative;
+  isolation: isolate;
+  padding: 0 var(--space-5);
   border: 0;
-  border-bottom: 4px solid transparent;
   background: none;
-  font-weight: 600;
+  font: italic 800 1.375rem/1 var(--font-display);
   color: var(--text-soft);
   cursor: pointer;
+}
+
+/* A placa inclinada repete o corte do logotipo. */
+.tab::before {
+  content: '';
+  position: absolute;
+  inset: 0 var(--space-1);
+  z-index: -1;
+  transform: skewX(-10deg);
+  transition: background-color var(--fast);
+}
+
+.tab:hover::before {
+  background: var(--arena-600);
 }
 
 .tab:hover {
@@ -30,6 +44,9 @@
 }
 
 .tab[aria-selected='true'] {
-  border-bottom-color: var(--lime);
-  color: var(--text);
+  color: var(--lime-ink);
+}
+
+.tab[aria-selected='true']::before {
+  background: var(--lime);
 }

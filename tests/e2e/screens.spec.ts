@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { goToFight, startCareer } from './helpers';
+import { goToFight, skipFight, startCareer } from './helpers';
 
 const VIEWPORTS = {
   desktop: { width: 1440, height: 900 },
@@ -37,7 +37,8 @@ for (const [name, viewport] of Object.entries(VIEWPORTS)) {
       await startCareer(page, 'Usman Nurmagomedov');
       await goToFight(page);
       await page.getByRole('button', { name: 'Simular luta' }).click();
-      await expect(page.getByRole('dialog')).toBeVisible();
+      await skipFight(page);
+      await expect(page.getByRole('dialog')).toContainText(/Vitória|Derrota/);
       for (const path of SCREENS) {
         await page.goto(path);
         await page.reload();

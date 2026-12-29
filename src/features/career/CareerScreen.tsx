@@ -67,12 +67,9 @@ export function CareerScreen({ slot, tab }: { slot: Slot; tab: CareerTab }) {
     <Screen
       title={formatGameDate(career.gameDate)}
       backHref={PATHS.slots}
+      width={tab === 'geral' ? 'full' : 'page'}
       aside={<Chip tone="warning">{t.career.simulation}</Chip>}
     >
-      <p className={styles.notice}>
-        {orgNameOf(career, career.orgId)}, {ownDivision(career).name.toLowerCase()}. Dados reais até {formatGameDate(career.dataDate)}; depois
-        disso, tudo é simulado.
-      </p>
       {saveProblem && (
         <div className={styles.problem}>
           <StatePanel
@@ -85,6 +82,10 @@ export function CareerScreen({ slot, tab }: { slot: Slot; tab: CareerTab }) {
       <Tabs label={t.career.title} tabs={TABS} active={tab} onChange={changeTab}>
         <TabContent tab={tab} slot={slot} career={career} update={update} />
       </Tabs>
+      <p className={styles.notice}>
+        {orgNameOf(career, career.orgId)}, {ownDivision(career).name.toLowerCase()}. Dados reais até{' '}
+        {formatGameDate(career.dataDate)}; depois disso, tudo é simulado.
+      </p>
     </Screen>
   );
 }

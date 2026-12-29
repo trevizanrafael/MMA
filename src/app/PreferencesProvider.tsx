@@ -5,6 +5,7 @@ import {
   savePreferences,
   type Preferences,
 } from '../services/storage/preferences';
+import { setSoundEnabled } from '../services/audio/arenaAudio';
 import { PreferencesContext } from './preferencesContext';
 
 const getStorage = () => window.localStorage;
@@ -22,6 +23,7 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
     const root = document.documentElement;
     root.dataset.motion = preferences.motion;
     root.dataset.text = preferences.textSize;
+    setSoundEnabled(preferences.sound);
   }, [preferences]);
 
   const value = useMemo(
