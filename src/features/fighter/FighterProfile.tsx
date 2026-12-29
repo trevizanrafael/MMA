@@ -1,7 +1,7 @@
 import { formatGameDate } from '../../domain/calendar/gameDate';
 import { orgNameOf, totalRecord, type Career, type CareerFighter } from '../../domain/career/career';
 import { pastFights, upcomingFight } from '../../domain/career/fights';
-import { positionOf } from '../../domain/career/ladder';
+import { standingsOf } from '../../domain/career/ladder';
 import { formatRecord } from '../../domain/fighter/record';
 import { formatHeight, formatPosition, splitName } from '../../i18n/format';
 import { t } from '../../i18n/ptBR';
@@ -16,7 +16,7 @@ import { RealFights, WinsByMethod } from './RealFights';
 
 function Hero({ career, fighter }: { career: Career; fighter: CareerFighter }) {
   const { id, name, nickname, ovr } = fighter;
-  const division = career.divisions.find(({ ladder }) => ladder.championId === id || ladder.order.includes(id));
+  const standings = standingsOf(career, id);
   const { first, last } = splitName(name);
   const { wins, losses, draws } = totalRecord(fighter);
   const numbers = [
@@ -34,16 +34,15 @@ function Hero({ career, fighter }: { career: Career; fighter: CareerFighter }) {
         </h2>
         {nickname && <p className={styles.nickname}>“{nickname}”</p>}
         <p className={styles.chips}>
-          {division?.ladder.championId === id && <Chip tone="accent">Campeão da divisão</Chip>}
+          {standings[0]?.position === 0 && <Chip tone="accent">Campeão da divisão</Chip>}
           {career.bmf.championId === id && <Chip tone="accent">Dono do BMF</Chip>}
           {career.athleteId === id && <Chip tone="warning">Seu lutador</Chip>}
         </p>
-        {division && (
-          <p className={styles.rank}>
-            <strong>{formatPosition(positionOf(division.ladder, id))}</strong> {division.name},{' '}
-            {orgNameOf(career, division.orgId)}
+        {standings.map(({ division, position }) => (
+          <p key={`${division.orgId}-${division.id}`} className={styles.rank}>
+            <strong>{formatPosition(position)}</strong> {division.name}, {orgNameOf(career, division.orgId)}
           </p>
-        )}
+        ))}
         <dl className={styles.numbers}>
           {numbers.map(([label, value]) => (
             <div key={label}>

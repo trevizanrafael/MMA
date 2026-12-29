@@ -1,11 +1,22 @@
 import type { Outcome } from '../fighter/record.ts';
-import type { Ladder, Position } from './career.ts';
+import type { Career, CareerDivision, Ladder, Position } from './career.ts';
 
 export function positionOf({ championId, order }: Ladder, id: string): Position {
   if (championId === id) return 0;
   const index = order.indexOf(id);
   if (index < 0) throw new Error(`Atleta fora da divisão: ${id}`);
   return index + 1;
+}
+
+/** Categorias em que o atleta está, da melhor posição para a pior. Alguns lutam em duas. */
+export function standingsOf(
+  { divisions }: Pick<Career, 'divisions'>,
+  id: string,
+): { division: CareerDivision; position: Position }[] {
+  return divisions
+    .filter(({ ladder }) => ladder.championId === id || ladder.order.includes(id))
+    .map((division) => ({ division, position: positionOf(division.ladder, id) }))
+    .sort((a, b) => a.position - b.position);
 }
 
 function takeTitle({ championId, order }: Ladder, winnerId: string): Ladder {
