@@ -1,0 +1,50 @@
+const LAMPS = [250, 480, 710, 940, 1170];
+
+/** Ilustração própria: refletores da arena sobre a lona, com o alambrado ao fundo. */
+export function ArenaArt({ className }: { className?: string | undefined }) {
+  return (
+    <svg className={className} viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="arena-beam" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#eaf5d8" stopOpacity=".34" />
+          <stop offset="1" stopColor="#eaf5d8" stopOpacity="0" />
+        </linearGradient>
+        <radialGradient id="arena-floor">
+          <stop offset="0" stopColor="#87947f" />
+          <stop offset=".55" stopColor="#3b4540" />
+          <stop offset="1" stopColor="#0c0f0e" />
+        </radialGradient>
+        <linearGradient id="arena-fade" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#fff" stopOpacity="0" />
+          <stop offset=".5" stopColor="#fff" stopOpacity=".5" />
+          <stop offset="1" stopColor="#fff" />
+        </linearGradient>
+        <pattern id="arena-mesh" width="34" height="34" patternUnits="userSpaceOnUse">
+          <path d="M0 0L34 34M34 0L0 34" stroke="#5b6861" strokeWidth="1.6" />
+        </pattern>
+        <mask id="arena-mesh-mask">
+          <rect y="330" width="1440" height="330" fill="url(#arena-fade)" />
+        </mask>
+      </defs>
+      <rect width="1440" height="900" fill="#0c0f0e" />
+      <ellipse cx="720" cy="800" rx="980" ry="210" fill="url(#arena-floor)" />
+      <g mask="url(#arena-mesh-mask)">
+        <rect y="330" width="1440" height="330" fill="url(#arena-mesh)" />
+      </g>
+      <path d="M0 660H1440" stroke="#7b8781" strokeWidth="10" />
+      <path d="M190 330V664M1250 330V664" stroke="#29312d" strokeWidth="20" />
+      <path d="M0 40H1440M0 84H1440" stroke="#29312d" strokeWidth="7" />
+      <path d={`M0 84${'l44 -44l44 44'.repeat(17)}`} fill="none" stroke="#29312d" strokeWidth="4" />
+      {LAMPS.map((x) => {
+        const target = 720 + (x - 720) * 0.45;
+        return (
+          <g key={x}>
+            <path d={`M${x - 20} 112H${x + 20}L${target + 210} 830H${target - 210}Z`} fill="url(#arena-beam)" />
+            <rect x={x - 26} y="84" width="52" height="26" fill="#29312d" />
+            <rect x={x - 20} y="106" width="40" height="7" fill="#f6ffe2" />
+          </g>
+        );
+      })}
+    </svg>
+  );
+}

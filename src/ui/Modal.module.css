@@ -1,0 +1,26 @@
+.modal {
+  width: min(28rem, calc(100vw - 2rem));
+  max-height: calc(100dvh - 2rem);
+  padding: var(--space-5);
+  border: 0;
+  border-top: 4px solid var(--lime);
+  border-radius: var(--radius);
+  background: var(--arena-700);
+  color: var(--text);
+}
+
+.modal::backdrop {
+  background: rgb(4 6 5 / 80%);
+}
+
+.body {
+  margin: var(--space-3) 0 var(--space-5);
+  color: var(--text-soft);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-3);
+}

@@ -1,0 +1,95 @@
+.home {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  gap: var(--space-6);
+  min-height: 100dvh;
+  padding: clamp(1.5rem, 5vw, 4.5rem);
+  padding-bottom: max(clamp(3.5rem, 7vw, 5rem), env(safe-area-inset-bottom));
+  overflow: hidden;
+}
+
+.art {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+}
+
+.brand {
+  align-self: center;
+}
+
+.logo {
+  display: block;
+  width: min(100%, 52rem, 150dvh);
+}
+
+.menu {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4) var(--space-6);
+}
+
+.career {
+  display: grid;
+  flex: 0 1 24rem;
+  padding: var(--space-4) var(--space-5);
+  border-radius: var(--radius);
+  background: var(--lime);
+  color: var(--lime-ink);
+  font-weight: 500;
+  text-decoration: none;
+  transition: background-color var(--fast);
+}
+
+.career:hover {
+  background: #dcff7a;
+}
+
+.careerTitle {
+  font: italic 800 2.25rem/1 var(--font-display);
+}
+
+.secondary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+}
+
+.secondary a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  font-weight: 600;
+  text-decoration-color: var(--arena-400);
+  text-underline-offset: 0.35em;
+}
+
+.secondary a:hover {
+  text-decoration-color: var(--lime);
+}
+
+@media (max-width: 36rem) {
+  .career {
+    flex-basis: 100%;
+  }
+}
+
+@media (max-height: 30rem) {
+  .home {
+    gap: var(--space-4);
+    padding-block: var(--space-4) 3rem;
+  }
+
+  .logo {
+    width: min(100%, 110dvh);
+  }
+
+  .career {
+    padding-block: var(--space-3);
+  }
+}

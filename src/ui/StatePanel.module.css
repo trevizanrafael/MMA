@@ -1,0 +1,56 @@
+.state {
+  display: grid;
+  justify-items: start;
+  align-content: start;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border: 1px dashed var(--arena-400);
+  border-radius: var(--radius);
+}
+
+.title {
+  font-weight: 600;
+}
+
+.text {
+  color: var(--text-soft);
+}
+
+.loading {
+  border-style: solid;
+  border-color: var(--arena-600);
+}
+
+.bar {
+  position: relative;
+  width: 100%;
+  height: 4px;
+  overflow: hidden;
+  background: var(--arena-600);
+}
+
+.bar::after {
+  content: '';
+  position: absolute;
+  inset: 0 60% 0 0;
+  background: var(--lime);
+  animation: slide 1.1s ease-in-out infinite alternate;
+}
+
+@keyframes slide {
+  to {
+    transform: translateX(150%);
+  }
+}
+
+.error {
+  border: 1px solid var(--danger);
+}
+
+.error .title {
+  color: var(--danger);
+}
+
+.unavailable {
+  background: var(--arena-900);
+}

@@ -1,0 +1,50 @@
+:root {
+  /* Arena */
+  --arena-900: #0c0f0e;
+  --arena-800: #141917;
+  --arena-700: #1e2522;
+  --arena-600: #2f3834;
+  --arena-400: #7b8781;
+
+  /* Lona: superfície clara reservada ao combate em destaque */
+  --canvas: #e9ebe2;
+  --canvas-line: #c3c7ba;
+  --canvas-ink: #12160f;
+  --canvas-ink-soft: #4a5146;
+
+  --text: #f1f4ee;
+  --text-soft: #a9b4ae;
+
+  /* Acento e corners */
+  --lime: #c8ff2e;
+  --lime-ink: #131a00;
+  --corner-red: #c9271b;
+  --corner-blue: #1f5fc4;
+
+  --danger: #ff8a7a;
+  --warning: #ffc861;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+
+  --radius: 3px;
+  --page: 72rem;
+
+  --font-display: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  --font-body: 'Barlow', system-ui, sans-serif;
+  --size-small: 0.875rem;
+  --size-body: 1rem;
+  --size-title: 1.5rem;
+  --size-heading: 2.25rem;
+
+  --fast: 120ms;
+}
+
+:root[data-text='large'] {
+  font-size: 118.75%;
+}

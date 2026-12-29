@@ -1,0 +1,12 @@
+.gamepad {
+  padding: var(--space-4) 0 var(--space-5);
+}
+
+.gamepad h2 {
+  font: 600 1.125rem/1.4 var(--font-body);
+}
+
+.gamepad p {
+  overflow-wrap: anywhere;
+  color: var(--text-soft);
+}

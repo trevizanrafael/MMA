@@ -1,0 +1,14 @@
+.list {
+  display: grid;
+  gap: var(--space-5);
+  margin-bottom: var(--space-6);
+}
+
+.list dt {
+  font: 700 var(--size-title) / 1.3 var(--font-display);
+}
+
+.list dd {
+  max-width: 38rem;
+  color: var(--text-soft);
+}
