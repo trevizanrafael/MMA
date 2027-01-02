@@ -142,6 +142,7 @@ Autorizada pelo proprietário em 01/01/2027, junto com a modelagem 3D dos lutado
 
 - **v0.4.0:** opção "Lutar" no dia da luta e no quintal. Golpes, defesa, quedas, chão, finalização por setas, três juízes,
   três dificuldades e três durações de round. Teclado, controle e toque. Arena e quintal em 3D. Ver [docs/combat.md](docs/combat.md).
+- **v0.4.1:** acabamento dos corpos, luvas e luz; luta cobrindo a janela inteira; 36 históricos de atletas do KSW.
 - **Depois:** mais golpes e transições, árbitro em cena, entradas em 3D e replay do nocaute.
 
 Treino, fama, fãs, multiplayer, loja e contas continuam fora até nova autorização.

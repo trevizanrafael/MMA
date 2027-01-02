@@ -1,9 +1,12 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { isValidEnding } from '../fight/ending.ts';
 import { createRandom } from '../random/random.ts';
 import { createBrain, EDGES, type Level } from './ai.ts';
 import { stepCombat, STEP } from './combat.ts';
 import { createCombat, IDLE, skillsFrom, startRound, type Combat, type Intent } from './state.ts';
+
+// Centenas de lutas simuladas: numa máquina ocupada passam dos 5 segundos padrão.
+vi.setConfig({ testTimeout: 30_000 });
 
 const corner = (ovr: number, seed: number) => ({ skills: skillsFrom(ovr, null, createRandom(seed)), isSouthpaw: false });
 

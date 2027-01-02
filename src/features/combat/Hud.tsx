@@ -44,7 +44,7 @@ interface HudProps {
   onPause: () => void;
 }
 
-/** Placar por cima da luta: só o que muda a próxima decisão do jogador. */
+/** Placar por cima da luta: só o que muda a próxima decisão. Em pé, a cola dos comandos some depois do primeiro round. */
 export function Hud({ fight, snapshot, callout, isFighting, onPause }: HudProps) {
   const { preferences } = usePreferences();
   const { device } = useInput();
@@ -78,7 +78,7 @@ export function Hud({ fight, snapshot, callout, isFighting, onPause }: HudProps)
         )}
       </div>
       {submission && isFighting && <SubmissionDuel submission={submission} />}
-      {isFighting && !submission && preferences.showPrompts && device !== 'pointer' && (
+      {isFighting && !submission && preferences.showPrompts && device !== 'pointer' && (snapshot.round === 1 || position) && (
         <ul className={styles.prompts}>
           {SLOTS.map((slot) => {
             const move = moveFor(stance, slot, false);

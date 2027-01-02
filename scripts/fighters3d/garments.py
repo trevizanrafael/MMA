@@ -54,6 +54,18 @@ def normals_of(coords, faces):
     return normals / np.maximum(np.linalg.norm(normals, axis=1, keepdims=True), 1e-9)
 
 
+def soften(field, faces, times):
+    """Média com os vizinhos, para a borda do tecido não sair serrilhada."""
+    for _ in range(times):
+        total, count = np.zeros(len(field)), np.zeros(len(field))
+        average = field[faces].mean(1)
+        for i in range(4):
+            np.add.at(total, faces[:, i], average)
+            np.add.at(count, faces[:, i], 1)
+        field = np.where(count > 0, total / np.maximum(count, 1), field)
+    return field
+
+
 def dress(sex, body, tights, texco, joints, rest, skin, fingers):
     """Pele, shorts, top e luvas de um corpo."""
     at = {name: joints[NAMES.index(name)] for name in NAMES}
@@ -84,7 +96,8 @@ def dress(sex, body, tights, texco, joints, rest, skin, fingers):
         top = np.minimum.reduce([y - under, np.maximum(scoop - y, strap), 0.42 - arm, side])
         parts.append(cut('top', *tights, texco, top, shell(tights[0], np.full(len(rest), 0.05))))
         flat_uv(parts[-1], rest, under, line + 1.2)
-    parts.append(cut('gloves', faces, uvs, texco, np.minimum(hands - 0.3, 0.45 - fingers), shell(faces, 0.07 + 0.07 * hands)))
+    bare = soften(fingers, faces, 6)
+    parts.append(cut('gloves', faces, uvs, texco, np.minimum(hands - 0.3, 0.42 - bare), shell(faces, 0.06 + 0.08 * hands * (1 - bare))))
     return parts
 
 

@@ -71,6 +71,7 @@ export function FightNight({ career, bout, scenery = <ArenaArt />, onClose }: Fi
     <dialog
       ref={ref}
       className={styles.night}
+      data-cover=""
       aria-label={`${bout.eventName}: ${fight.red.name} contra ${fight.blue.name}`}
       onCancel={(event) => {
         event.preventDefault();

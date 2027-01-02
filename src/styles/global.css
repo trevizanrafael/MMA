@@ -12,8 +12,9 @@ html {
   -webkit-text-size-adjust: 100%;
 }
 
-/* A capa ocupa a janela inteira e não rola: sem faixa reservada na lateral. */
+/* A capa e as lutas ocupam a janela inteira e não rolam: sem faixa reservada na lateral. */
 html:has([data-cover]) {
+  overflow: hidden;
   scrollbar-gutter: auto;
 }
 

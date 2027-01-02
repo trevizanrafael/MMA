@@ -19,7 +19,7 @@ function spot(color: string, power: number, [x, y, z]: readonly [number, number,
     light.shadow.mapSize.set(2048, 2048);
     light.shadow.camera.near = 3;
     light.shadow.camera.far = 16;
-    light.shadow.normalBias = 0.03;
+    light.shadow.normalBias = 0.055;
     light.shadow.bias = -0.0002;
     light.shadow.radius = 5;
   }
@@ -74,7 +74,7 @@ export function buildArenaLights(): LightRig {
   const group = new Group();
   const { group: truss, beams } = buildTruss();
   const key = spot('#fff1de', 330, [1.6, 8.2, 3.4], 0.72, true);
-  const rims = [spot('#a8c6ff', 230, [-6.5, 5.6, -5.5], 0.5), spot('#d8ff9a', 120, [6.8, 5.2, -5], 0.5), spot('#ffffff', 60, [-4, 7.5, 6], 0.55)];
+  const rims = [spot('#a8c6ff', 230, [-6.5, 5.6, -5.5], 0.5), spot('#ffe9c4', 130, [6.8, 5.2, -5], 0.5), spot('#ffffff', 60, [-4, 7.5, 6], 0.55)];
   const fill = new HemisphereLight('#9db4d6', '#4a4e4a', 0.85);
   for (const light of [key, ...rims]) group.add(light, light.target);
   group.add(fill, truss);

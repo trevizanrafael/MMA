@@ -139,6 +139,7 @@ export default function CombatScreen({ fight, onLeave, onFinish }: CombatScreenP
     <dialog
       ref={dialog}
       className={styles.screen}
+      data-cover=""
       aria-label={`${fight.red.name} contra ${fight.blue.name}`}
       onCancel={(event) => {
         event.preventDefault();
