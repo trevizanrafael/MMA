@@ -1,0 +1,92 @@
+.duel {
+  position: absolute;
+  right: 0;
+  bottom: max(3%, env(safe-area-inset-bottom));
+  left: 0;
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  padding: 0 var(--space-3);
+  text-align: center;
+  text-shadow: 0 2px 10px #000;
+}
+
+.name {
+  font: italic 800 clamp(1.75rem, 4vw, 3rem) / 1 var(--font-display);
+}
+
+.name::first-letter {
+  text-transform: uppercase;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-3);
+  width: min(44rem, 100%);
+}
+
+.bar {
+  position: relative;
+  height: 1.75rem;
+  overflow: hidden;
+  background: rgb(8 11 10 / 80%);
+}
+
+.bar span {
+  position: absolute;
+  inset: 0;
+  background: var(--corner-blue);
+  transform-origin: 100% 50%;
+  transition: transform 100ms linear;
+}
+
+.bar:last-child span {
+  transform-origin: 0 50%;
+}
+
+.bar[data-mine] span {
+  background: var(--corner-red);
+}
+
+.bar em {
+  position: relative;
+  font: 700 1.15rem/1.75rem var(--font-display);
+}
+
+.arrow {
+  width: clamp(4.5rem, 11vw, 7rem);
+  fill: var(--lime);
+  stroke: var(--arena-900);
+  stroke-width: 2;
+  animation: pop 160ms ease-out;
+}
+
+.arrow[data-done] {
+  opacity: 0.35;
+}
+
+.order {
+  font: 800 1.5rem/1 var(--font-display);
+}
+
+@keyframes pop {
+  from {
+    scale: 1.45;
+  }
+}
+
+/* No toque, as setas ocupam o canto de baixo: a disputa sobe ou vai para o lado. */
+@media (pointer: coarse) {
+  .duel {
+    bottom: 15.5rem;
+  }
+}
+
+@media (pointer: coarse) and (orientation: landscape) {
+  .duel {
+    right: 15rem;
+    bottom: 1rem;
+  }
+}

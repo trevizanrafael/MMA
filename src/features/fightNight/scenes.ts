@@ -6,9 +6,10 @@ export type Scene =
   | { type: 'bell'; round: number }
   | { type: 'beat'; round: number; beat: Beat; /** Lances do round até este. */ soFar: Beat[] };
 
-/** A noite inteira em ordem: abertura, entradas, encarada, rounds, fim e veredito. */
-export function buildScenes({ rounds, ending }: FightStory): Scene[] {
+/** A noite inteira em ordem: abertura, entradas, encarada, rounds, fim e veredito. A luta jogada já foi vista: fica o que falta. */
+export function buildScenes({ rounds, ending }: FightStory, isPlayed = false): Scene[] {
   const isFinish = ending.method !== 'decision' && ending.method !== 'draw';
+  if (isPlayed) return [...(isFinish ? [] : [{ type: 'cards' } as const]), { type: 'verdict' }];
   return [
     { type: 'intro' },
     { type: 'walkout', side: 'blue' },

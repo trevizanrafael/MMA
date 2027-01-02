@@ -1,0 +1,278 @@
+.hud {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.hud p {
+  margin: 0;
+}
+
+.top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-4);
+  width: min(84rem, 100%);
+  margin: 0 auto;
+  padding: max(var(--space-3), env(safe-area-inset-top)) max(var(--space-4), env(safe-area-inset-right)) 0 max(var(--space-4), env(safe-area-inset-left));
+}
+
+.corner {
+  --side: var(--corner-red);
+
+  display: flex;
+  align-items: end;
+  background: linear-gradient(90deg, rgb(8 11 10 / 82%), rgb(8 11 10 / 30%));
+  border-bottom: 3px solid var(--side);
+}
+
+.corner.blue {
+  --side: var(--corner-blue);
+
+  flex-direction: row-reverse;
+  background: linear-gradient(270deg, rgb(8 11 10 / 82%), rgb(8 11 10 / 30%));
+}
+
+.photo {
+  flex: none;
+  width: clamp(3.5rem, 7vw, 6rem);
+  aspect-ratio: 1;
+  background: linear-gradient(transparent, var(--side));
+}
+
+.bars {
+  display: grid;
+  flex: 1;
+  gap: 0.3rem;
+  min-width: 0;
+  padding: var(--space-2) var(--space-3) var(--space-3);
+}
+
+.name {
+  overflow: hidden;
+  font: italic 800 clamp(1.25rem, 2.6vw, 2.25rem) / 1 var(--font-display);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.blue .name {
+  text-align: right;
+}
+
+.meter {
+  position: relative;
+  height: 0.5rem;
+  overflow: hidden;
+  background: rgb(255 255 255 / 16%);
+}
+
+.meter span {
+  position: absolute;
+  inset: 0;
+  background: var(--canvas);
+  transform-origin: 0 50%;
+  transition: transform 160ms ease-out;
+}
+
+/* As barras do canto azul esvaziam para o lado de fora, como num espelho. */
+.blue .meter span {
+  transform-origin: 100% 50%;
+}
+
+.meter span[data-low] {
+  background: var(--danger);
+}
+
+.head {
+  height: 1rem;
+}
+
+.small {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.3rem;
+}
+
+.stamina {
+  height: 0.35rem;
+}
+
+.stamina span,
+.stamina span[data-low] {
+  background: var(--lime);
+}
+
+.limit {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  background: rgb(0 0 0 / 65%);
+}
+
+.blue .limit {
+  right: auto;
+  left: 0;
+}
+
+.corner[data-rocked] .bars {
+  animation: rattle 160ms linear infinite;
+}
+
+.time {
+  display: grid;
+  justify-items: center;
+  padding: var(--space-2) var(--space-3);
+  background: rgb(8 11 10 / 82%);
+  font: 600 1.05rem/1.2 var(--font-display);
+  white-space: nowrap;
+}
+
+.clock {
+  font: 800 clamp(1.75rem, 3.6vw, 3rem) / 0.95 var(--font-display);
+  font-variant-numeric: tabular-nums;
+}
+
+.pause {
+  min-width: 4.5rem;
+  min-height: 2rem;
+  margin-top: var(--space-1);
+  border: 0;
+  background: transparent;
+  color: var(--text-soft);
+  font: 600 1rem var(--font-display);
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.middle {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+  text-align: center;
+}
+
+.position {
+  padding: 0 var(--space-3);
+  background: rgb(8 11 10 / 75%);
+  font: 700 1.25rem/1.75rem var(--font-display);
+}
+
+.callout {
+  --side: var(--lime);
+
+  padding: 0 var(--space-3);
+  border-bottom: 4px solid var(--side);
+  font: italic 800 clamp(1.75rem, 4vw, 3.25rem) / 1.05 var(--font-display);
+  text-shadow: 0 2px 12px rgb(0 0 0 / 70%);
+  opacity: 0;
+  animation: call 1500ms both;
+}
+
+.callout.red {
+  --side: var(--corner-red);
+}
+
+.callout.blue {
+  --side: var(--corner-blue);
+}
+
+.big {
+  font-size: clamp(3rem, 9vw, 7rem);
+}
+
+.prompts {
+  position: absolute;
+  right: 0;
+  bottom: max(var(--space-4), env(safe-area-inset-bottom));
+  left: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2) var(--space-4);
+  margin: 0;
+  padding: var(--space-2) var(--space-4);
+  background: linear-gradient(90deg, transparent, rgb(8 11 10 / 72%) 20% 80%, transparent);
+  list-style: none;
+  font: 600 1.05rem/1.5 var(--font-display);
+  text-shadow: 0 1px 4px #000;
+}
+
+.prompts kbd {
+  display: inline-block;
+  min-width: 1.6rem;
+  padding: 0 0.35rem;
+  border-radius: var(--radius);
+  background: var(--canvas);
+  color: var(--canvas-ink);
+  font: 700 1rem/1.5 var(--font-display);
+  text-align: center;
+  text-shadow: none;
+}
+
+@keyframes call {
+  0% {
+    opacity: 0;
+    scale: 1.5;
+  }
+
+  12%,
+  75% {
+    opacity: 1;
+    scale: 1;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes rattle {
+  25% {
+    translate: 2px 1px;
+  }
+
+  75% {
+    translate: -2px -1px;
+  }
+}
+
+@media (max-width: 40rem) {
+  .top {
+    gap: var(--space-1);
+    padding-inline: var(--space-2);
+  }
+
+  .photo {
+    display: none;
+  }
+
+  .bars {
+    padding-inline: var(--space-2);
+  }
+
+  .time {
+    padding-inline: var(--space-2);
+  }
+}
+
+/* Celular deitado: placar baixo para sobrar luta. */
+@media (max-height: 30rem) {
+  .photo {
+    width: 3.25rem;
+  }
+
+  .head {
+    height: 0.6rem;
+  }
+
+  .middle {
+    margin-top: var(--space-1);
+  }
+
+  .big {
+    font-size: 2.25rem;
+  }
+}

@@ -8,9 +8,9 @@ import styles from './CreditsScreen.module.css';
 
 const SECTIONS = [
   ['Projeto', 'MMA é um projeto independente, sem vínculo com UFC, PFL, ONE, KSW ou qualquer atleta citado.'],
-  ['Marca e ilustrações', 'Logotipo, ícone, arena, quintal e silhuetas foram desenhados em SVG para este jogo.'],
+  ['Marca e ilustrações', 'Logotipo, ícone, arena, quintal e silhuetas foram desenhados em SVG para este jogo. A arena 3D, as lonas e os calções também são próprios.'],
   ['Fontes', 'Barlow e Barlow Condensed, de Jeremy Tribby, sob a licença SIL Open Font License 1.1.'],
-  ['Software', 'React e React DOM, sob a licença MIT.'],
+  ['Software', 'React, React DOM e Three.js, sob a licença MIT.'],
   ['Ficção', 'OVR, chances, resultados e rankings dentro de uma carreira são do jogo, e não previsões ou fatos. O Circuito Vira-Lata, seus lutadores e o pessoal do quintal são inventados.'],
 ] as const;
 
@@ -41,6 +41,15 @@ export function CreditsScreen() {
                 ))}
               </ul>
             )}
+          </dd>
+        </div>
+        <div>
+          <dt>Corpos em 3D</dt>
+          <dd>
+            Gerados para este jogo com a malha, as formas, as peles e os cabelos do{' '}
+            <a href="http://www.makehumancommunity.org/">MakeHuman</a>, que hoje os distribui como{' '}
+            <a href="https://creativecommons.org/publicdomain/zero/1.0/deed.pt-br">CC0 1.0</a>. Os rostos na luta são genéricos e
+            não representam os atletas.
           </dd>
         </div>
         <div>

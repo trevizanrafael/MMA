@@ -1,0 +1,98 @@
+import { PerspectiveCamera, Vector3 } from 'three';
+import type { Combat } from '../../../domain/combat/state';
+
+export type Shot = 'intro' | 'fight' | 'corner' | 'finish';
+
+/** Abertura vertical normal e a horizontal mínima, em graus. */
+const LENS = 34;
+const MIN_WIDTH = 32;
+
+/** Câmera de transmissão: de lado para os dois, chegando perto quando a luta esquenta. */
+export class FightCamera {
+  readonly camera = new PerspectiveCamera(LENS, 16 / 9, 0.1, 80);
+  private stretch = 1;
+  private angle = 0;
+  private readonly target = new Vector3(0, 1.1, 0);
+  private distance = 5;
+  private height = 1.6;
+  private shake = 0;
+  private time = 0;
+  /** Direita da tela, no tatame: o que o controle chama de direita. */
+  readonly right = new Vector3(1, 0, 0);
+
+  /** `limit` é onde começa a plateia, em metros do centro. */
+  constructor(private readonly limit: number) {}
+
+  /** Em tela em pé, abre a lente e recua um pouco para os dois caberem. */
+  setAspect(aspect: number) {
+    const wide = Math.tan((MIN_WIDTH / 2) * (Math.PI / 180)) / aspect;
+    this.camera.aspect = aspect;
+    this.camera.fov = Math.max(LENS, (Math.atan(wide) * 360) / Math.PI);
+    this.stretch = aspect < 1 ? 1.15 : 1;
+    this.camera.updateProjectionMatrix();
+  }
+
+  kick(force: number) {
+    this.shake = Math.min(0.09, this.shake + force);
+  }
+
+  update(combat: Combat, shot: Shot, dt: number, focus: Vector3 | null, isStill: boolean) {
+    const { red, blue, ground, submission, finish } = combat;
+    this.time += dt;
+    const ease = (rate: number) => 1 - Math.exp(-dt * rate);
+    const middle = new Vector3((red.x + blue.x) / 2, 1.12, (red.z + blue.z) / 2);
+    const gap = Math.hypot(red.x - blue.x, red.z - blue.z);
+    let distance = 3.35 + gap * 0.95;
+    let height = 1.5;
+    if (gap > 0.3) {
+      // Perpendicular à linha dos dois, do lado em que a câmera já está.
+      const line = Math.atan2(blue.x - red.x, blue.z - red.z);
+      const wanted = [line - Math.PI / 2, line + Math.PI / 2].map((angle) => Math.atan2(Math.sin(angle - this.angle), Math.cos(angle - this.angle)));
+      const turn = wanted.reduce((best, angle) => (Math.abs(angle) < Math.abs(best) ? angle : best));
+      if (shot !== 'finish') this.angle += turn * ease(1.5);
+    }
+    if (ground && shot === 'fight') {
+      middle.y = submission ? 0.45 : 0.66;
+      distance = submission ? 2.7 : 3.4;
+      height = submission ? 1.0 : 1.45;
+      this.angle += dt * (submission ? 0.16 : 0.07);
+    }
+    if (shot === 'intro') {
+      distance = 5.4 - Math.min(1.4, this.time * 0.4);
+      height = 2.5 - Math.min(0.9, this.time * 0.3);
+    } else if (shot === 'corner') {
+      distance = 5.6;
+      height = 2.1;
+      this.angle += dt * 0.12;
+    } else if (shot === 'finish' && focus) {
+      middle.lerp(focus, 0.6).setY(1.12);
+      distance = 5;
+      height = 1.35;
+      // Procura o rosto do vencedor, com o adversário ainda no quadro.
+      const wanted = finish?.winner ? combat[finish.winner].facing + 0.85 : this.angle;
+      const turn = Math.atan2(Math.sin(wanted - this.angle), Math.cos(wanted - this.angle));
+      this.angle += turn * ease(isStill ? 60 : 0.9);
+    }
+    distance *= this.stretch;
+    this.target.lerp(middle, ease(5));
+    this.distance += (distance - this.distance) * ease(2.6);
+    this.height += (height - this.height) * ease(2.4);
+    this.camera.position.set(
+      this.target.x + Math.sin(this.angle) * this.distance,
+      this.height,
+      this.target.z + Math.cos(this.angle) * this.distance,
+    );
+    const radius = Math.hypot(this.camera.position.x, this.camera.position.z);
+    if (radius > this.limit) {
+      this.camera.position.x *= this.limit / radius;
+      this.camera.position.z *= this.limit / radius;
+    }
+    this.camera.lookAt(this.target);
+    this.right.set(Math.cos(this.angle), 0, -Math.sin(this.angle));
+    this.shake *= Math.exp(-dt * 9);
+    if (!isStill) {
+      this.camera.position.x += Math.sin(this.time * 71) * this.shake;
+      this.camera.position.y += Math.sin(this.time * 97) * this.shake + Math.sin(this.time * 0.9) * 0.008;
+    }
+  }
+}

@@ -3,8 +3,8 @@
 Jogo de carreira de atleta de MMA que roda inteiro no navegador, publicado no GitHub Pages:
 https://trevizanrafael.github.io/MMA/
 
-**Estado:** carreira completa (v0.3.2): criação do lutador, fundo de quintal, liga regional, contratos, troca de liga
-e resultado detalhado. A próxima entrega é a luta jogável (fase 4).
+**Estado:** carreira completa e luta jogável em 3D (v0.4.0): criação do lutador, fundo de quintal, liga regional, contratos, troca de liga,
+resultado detalhado e a opção de lutar você mesmo ([como funciona](docs/combat.md)).
 O plano completo está em [ROADMAP.md](ROADMAP.md) e as regras do projeto em [AGENTS.md](AGENTS.md).
 
 ## Desenvolvimento
@@ -41,3 +41,22 @@ Em **Settings → Pages**, a origem precisa ser **GitHub Actions**.
 | Confirmar | Enter | Botão sul |
 | Voltar | Escape | Botão leste |
 | Trocar de aba | Q e E | L1 e R1 |
+
+### Na luta
+
+| Ação | Teclado | Controle |
+| --- | --- | --- |
+| Andar | WASD ou setas | Analógico esquerdo |
+| Jab, direto, cruzado | J, K, L | X, Y, RB |
+| Jab no corpo, uppercut, gancho no corpo | Shift + J, K, L | LB + X, Y, RB |
+| Chute baixo, no corpo, alto | U, I, O | A, B, R3 |
+| Joelhada | P | L3 |
+| Defender | Espaço | RT |
+| Esquivar | Q | LT |
+| Derrubar, avançar posição, levantar | E | Direcional para cima |
+| Finalizar no chão | U | A |
+| Raspar por baixo | I | B |
+| Disputa de finalização | A seta mostrada | Analógico na direção mostrada |
+| Pausar | Escape | Start |
+
+No celular, os comandos aparecem na tela.

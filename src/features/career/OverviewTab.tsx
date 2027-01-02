@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
 import { useStillness } from '../../app/useStillness';
-import { getFighter, type Career } from '../../domain/career/career';
+import type { Career } from '../../domain/career/career';
 import { findFight } from '../../domain/career/fights';
 import { isFightWeek, resolveFight } from '../../domain/career/engine';
 import type { FightChoice } from '../../domain/fight/choice';
@@ -52,8 +52,7 @@ export function OverviewTab({ career, slot, update }: { career: Career; slot: Sl
           <FightActions
             career={career}
             rounds={nextFight.rounds}
-            red={getFighter(career, career.athleteId)}
-            blue={getFighter(career, nextFight.opponentId)}
+            opponentId={nextFight.opponentId}
             update={advance}
             onResolve={(choice) => void resolve(choice)}
           />

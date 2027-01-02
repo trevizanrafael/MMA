@@ -1,0 +1,109 @@
+.touch {
+  position: absolute;
+  right: max(var(--space-3), env(safe-area-inset-right));
+  bottom: max(var(--space-3), env(safe-area-inset-bottom));
+  left: max(var(--space-3), env(safe-area-inset-left));
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: var(--space-3);
+  pointer-events: none;
+}
+
+.touch button,
+.arrows button {
+  border: 1px solid rgb(255 255 255 / 45%);
+  background: rgb(8 11 10 / 62%);
+  color: var(--text);
+  font: 700 0.95rem/1.05 var(--font-display);
+  pointer-events: auto;
+  touch-action: none;
+}
+
+.touch button:active,
+.arrows button:active,
+.shift[aria-pressed='true'] {
+  border-color: var(--lime);
+  background: var(--lime);
+  color: var(--lime-ink);
+}
+
+.left {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.left .block {
+  width: 8rem;
+  height: 3rem;
+  border-radius: var(--radius);
+  font-size: 1.15rem;
+}
+
+.stick {
+  display: grid;
+  place-items: center;
+  width: 8rem;
+  aspect-ratio: 1;
+  border: 2px solid rgb(255 255 255 / 40%);
+  border-radius: 50%;
+  background: rgb(8 11 10 / 45%);
+  pointer-events: auto;
+  touch-action: none;
+}
+
+.stick span {
+  width: 3.25rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--canvas);
+  pointer-events: none;
+}
+
+.buttons {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(3.5rem, 4.25rem));
+  gap: var(--space-2);
+}
+
+.buttons button {
+  min-height: 3.4rem;
+  padding: 0 0.2rem;
+  border-radius: var(--radius);
+}
+
+.buttons [data-slot='grapple'] {
+  grid-column: 1 / -1;
+}
+
+.arrows {
+  position: absolute;
+  right: max(var(--space-5), env(safe-area-inset-right));
+  bottom: max(var(--space-5), env(safe-area-inset-bottom));
+  display: grid;
+  grid-template-areas: '. up .' 'left . right' '. down .';
+  gap: var(--space-1);
+}
+
+.arrows button {
+  width: 4rem;
+  aspect-ratio: 1;
+  border-radius: var(--radius);
+  font-size: 1.5rem;
+}
+
+.arrows [data-to='up'] {
+  grid-area: up;
+}
+
+.arrows [data-to='left'] {
+  grid-area: left;
+}
+
+.arrows [data-to='right'] {
+  grid-area: right;
+}
+
+.arrows [data-to='down'] {
+  grid-area: down;
+}

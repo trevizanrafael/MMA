@@ -1,0 +1,36 @@
+# Luta jogável
+
+## Partes
+
+| Pasta | Papel |
+| --- | --- |
+| `src/domain/combat/` | Regras puras: golpes, distância, energia, chão, finalização, juízes e o canto do computador |
+| `src/features/combat/render/` | Cena em Three.js: corpos, poses, arena, luz, torcida, câmera. Só lê o estado, nunca decide nada |
+| `src/features/combat/session.ts` | Laço da luta: comandos → motor → cena → som |
+| `src/features/combat/*.tsx` | Placar, intervalo, pausa, toque e resultado |
+
+- O motor anda em passos fixos de 1/60 s. O mesmo começo com os mesmos comandos dá sempre o mesmo fim.
+- O OVR define o nível dos dois lutadores. A arte marcial de origem só redistribui pontos. O estilo dos atletas
+  reais é uma variação sorteada pelo jogo, sempre igual para o mesmo atleta; não é dado da fonte.
+- O resultado entra na carreira como `origin: 'played'`, com método, round, tempo e papeletas. Sair no meio não grava nada.
+- O Three.js e os modelos só são baixados quando o jogador escolhe "Lutar".
+- Se o aparelho não acompanha, a cena desliga brilhos e baixa a resolução. Sem WebGL 2, a tela avisa e oferece voltar.
+
+## Corpos
+
+`public/models/` é gerado por `scripts/fighters3d/bake.py` (Python com NumPy e Pillow) a partir dos dados do
+[MakeHuman](http://www.makehumancommunity.org/): malha base, formas, peles e cabelos.
+
+```bash
+python3 -I scripts/fighters3d/bake.py <pasta makehuman/data> public/models
+```
+
+Licença: a comunidade MakeHuman distribui esses recursos hoje como CC0 1.0. A cópia usada veio do pacote
+`makehuman-data` 1.1.1 do Ubuntu, de quando o projeto ainda os rotulava como AGPL 3.
+
+Os rostos são genéricos e sorteados. Nenhum imita uma pessoa real. Da foto do atleta sai apenas o tom da pele;
+altura e porte vêm da altura e da divisão dele.
+
+## Som
+
+Tudo é sintetizado em `src/services/audio/arenaAudio.ts`. Não há arquivo de áudio.

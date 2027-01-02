@@ -94,6 +94,8 @@ test('controle: joga uma luta inteira', async ({ page }) => {
     await press(page, 'down');
     await press(page, 'down');
   }
+  await expect(page.getByRole('button', { name: 'Lutar', exact: true })).toBeFocused();
+  await press(page, 'down');
   await expect(simulate).toBeFocused();
   await press(page, 'south');
   await expect(page.getByRole('button', { name: 'Pular' })).toBeFocused();

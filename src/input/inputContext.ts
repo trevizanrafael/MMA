@@ -13,6 +13,8 @@ export interface InputState {
   /** Nome do controle conectado, ou null. */
   padName: string | null;
   register: RegisterHandler;
+  /** Enquanto uma tela usa o controle por conta própria, os menus param de ouvi-lo. Devolve a função que solta. */
+  claimPad: () => () => void;
 }
 
 export const InputContext = createContext<InputState | null>(null);

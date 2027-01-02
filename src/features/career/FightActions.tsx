@@ -1,4 +1,4 @@
-import type { Career, CareerFighter } from '../../domain/career/career';
+import type { Career } from '../../domain/career/career';
 import { advanceDay, advanceToFight, advanceToFightWeek, advanceToNextEvent, isFightDay, isFightWeek } from '../../domain/career/engine';
 import type { FightChoice } from '../../domain/fight/choice';
 import { t } from '../../i18n/ptBR';
@@ -9,13 +9,12 @@ import type { UpdateCareer } from './CareerScreen';
 interface FightActionsProps {
   career: Career;
   rounds: 3 | 5;
-  red: CareerFighter;
-  blue: CareerFighter;
+  opponentId: string;
   update: UpdateCareer;
   onResolve: (choice: FightChoice) => void;
 }
 
-export function FightActions({ career, rounds, red, blue, update, onResolve }: FightActionsProps) {
+export function FightActions({ career, rounds, opponentId, update, onResolve }: FightActionsProps) {
   if (!isFightDay(career)) {
     const isClose = isFightWeek(career);
     return (
@@ -28,5 +27,5 @@ export function FightActions({ career, rounds, red, blue, update, onResolve }: F
       </>
     );
   }
-  return <OutcomeActions rounds={rounds} red={red} blue={blue} onResolve={onResolve} />;
+  return <OutcomeActions career={career} opponentId={opponentId} rounds={rounds} venue="arena" onResolve={onResolve} />;
 }

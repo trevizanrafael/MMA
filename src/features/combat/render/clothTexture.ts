@@ -1,0 +1,63 @@
+function draw(width: number, height: number, paint: (context: CanvasRenderingContext2D) => void): HTMLCanvasElement {
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  const context = canvas.getContext('2d');
+  if (context) paint(context);
+  return canvas;
+}
+
+/** Olho: esclera, íris castanha e pupila. */
+export const eyeTexture = () =>
+  draw(256, 128, (context) => {
+    context.fillStyle = '#e9e2da';
+    context.fillRect(0, 0, 256, 128);
+    const iris = context.createRadialGradient(128, 64, 4, 128, 64, 19);
+    iris.addColorStop(0, '#6b4526');
+    iris.addColorStop(0.8, '#3a2312');
+    iris.addColorStop(1, '#1c110a');
+    context.fillStyle = iris;
+    context.beginPath();
+    context.arc(128, 64, 19, 0, Math.PI * 2);
+    context.fill();
+    context.fillStyle = '#050505';
+    context.beginPath();
+    context.arc(128, 64, 8.5, 0, Math.PI * 2);
+    context.fill();
+  });
+
+/** Estampa do shorts: frente à esquerda, costas à direita. Só a marca do próprio jogo. */
+export const shortsTexture = (color: string, trim: string) =>
+  draw(2048, 1024, (context) => {
+    context.fillStyle = color;
+    context.fillRect(0, 0, 2048, 1024);
+    for (const middle of [512, 1536]) {
+      const shade = context.createLinearGradient(middle - 340, 0, middle + 340, 0);
+      shade.addColorStop(0, 'rgb(0 0 0 / 55%)');
+      shade.addColorStop(0.5, 'rgb(0 0 0 / 0%)');
+      shade.addColorStop(1, 'rgb(0 0 0 / 55%)');
+      context.fillStyle = shade;
+      context.fillRect(middle - 512, 0, 1024, 1024);
+      context.fillStyle = trim;
+      for (const side of [-1, 1]) {
+        context.beginPath();
+        context.moveTo(middle + side * 300, 1024);
+        context.lineTo(middle + side * 250, 1024);
+        context.lineTo(middle + side * 330, 130);
+        context.lineTo(middle + side * 360, 130);
+        context.fill();
+      }
+      context.fillStyle = '#0b0d0c';
+      context.fillRect(middle - 512, 0, 1024, 130);
+      context.fillStyle = '#f2f5ef';
+      context.font = 'italic 800 104px "Barlow Condensed", sans-serif';
+      context.textAlign = 'center';
+      context.textBaseline = 'middle';
+      context.fillText('MMA', middle, 70);
+    }
+    context.globalAlpha = 0.05;
+    for (let line = 0; line < 1024; line += 6) {
+      context.fillStyle = line % 12 === 0 ? '#ffffff' : '#000000';
+      context.fillRect(0, line, 2048, 3);
+    }
+  });

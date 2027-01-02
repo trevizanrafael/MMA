@@ -139,6 +139,11 @@ entram na criação; o jogador pode usar uma foto própria, que fica só no nave
 
 ## Fase 4 — A luta jogável (v0.4)
 Autorizada pelo proprietário em 01/01/2027, junto com a modelagem 3D dos lutadores.
+
+- **v0.4.0:** opção "Lutar" no dia da luta e no quintal. Golpes, defesa, quedas, chão, finalização por setas, três juízes,
+  três dificuldades e três durações de round. Teclado, controle e toque. Arena e quintal em 3D. Ver [docs/combat.md](docs/combat.md).
+- **Depois:** mais golpes e transições, árbitro em cena, entradas em 3D e replay do nocaute.
+
 Treino, fama, fãs, multiplayer, loja e contas continuam fora até nova autorização.
 
 ## Arquitetura de dados

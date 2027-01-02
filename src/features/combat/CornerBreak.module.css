@@ -1,0 +1,77 @@
+.corner {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: grid;
+  justify-items: center;
+  gap: var(--space-4);
+  padding: var(--space-5) var(--space-4) max(var(--space-5), env(safe-area-inset-bottom));
+  background: linear-gradient(transparent, rgb(8 11 10 / 92%) 18%);
+  text-align: center;
+}
+
+.corner h2 {
+  font: italic 800 clamp(2.25rem, 6vw, 4.5rem) / 0.95 var(--font-display);
+}
+
+.corner table {
+  width: min(40rem, 100%);
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.corner thead th {
+  border-bottom: 4px solid var(--corner-red);
+  font: italic 800 1.5rem/1.4 var(--font-display);
+}
+
+.corner thead th:last-child {
+  border-color: var(--corner-blue);
+}
+
+.corner tbody td {
+  font: 700 1.5rem/1.5 var(--font-display);
+  font-variant-numeric: tabular-nums;
+}
+
+.corner tbody th {
+  color: var(--text-soft);
+  font-weight: 500;
+}
+
+.advice {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  max-width: 36rem;
+  font-size: 1.125rem;
+  text-align: left;
+}
+
+.coach {
+  flex: none;
+  width: 3.5rem;
+}
+
+/* Celular deitado: números de um lado, treinador e botão do outro. */
+@media (max-height: 30rem) {
+  .corner {
+    top: 0;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    align-content: center;
+    align-items: center;
+    column-gap: var(--space-5);
+    padding-block: var(--space-3);
+    background: rgb(8 11 10 / 88%);
+  }
+
+  .corner h2 {
+    grid-column: 1 / -1;
+    font-size: 2rem;
+  }
+
+  .corner table {
+    grid-row: 2 / span 2;
+  }
+}

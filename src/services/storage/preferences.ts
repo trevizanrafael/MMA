@@ -1,11 +1,26 @@
+import { LEVELS, type Level } from '../../domain/combat/ai';
+
+export const ROUND_LENGTHS = ['short', 'medium', 'long'] as const;
+export type RoundLength = (typeof ROUND_LENGTHS)[number];
+
 export interface Preferences {
   motion: 'system' | 'reduced';
   textSize: 'normal' | 'large';
   showPrompts: boolean;
   sound: boolean;
+  /** Últimas escolhas da luta jogada. */
+  fightLevel: Level;
+  roundLength: RoundLength;
 }
 
-export const DEFAULT_PREFERENCES: Preferences = { motion: 'system', textSize: 'normal', showPrompts: true, sound: true };
+export const DEFAULT_PREFERENCES: Preferences = {
+  motion: 'system',
+  textSize: 'normal',
+  showPrompts: true,
+  sound: true,
+  fightLevel: 'normal',
+  roundLength: 'medium',
+};
 
 // O prefixo evita colisão com outros projetos na mesma origem do GitHub Pages.
 export const PREFERENCES_KEY = 'mma:preferences';
@@ -22,12 +37,14 @@ export function parsePreferences(raw: string | null): Preferences {
     return DEFAULT_PREFERENCES;
   }
   if (typeof data !== 'object' || data === null) return DEFAULT_PREFERENCES;
-  const { motion, textSize, showPrompts, sound } = data as Record<string, unknown>;
+  const { motion, textSize, showPrompts, sound, fightLevel, roundLength } = data as Record<string, unknown>;
   return {
     motion: motion === 'system' || motion === 'reduced' ? motion : DEFAULT_PREFERENCES.motion,
     textSize: textSize === 'normal' || textSize === 'large' ? textSize : DEFAULT_PREFERENCES.textSize,
     showPrompts: typeof showPrompts === 'boolean' ? showPrompts : DEFAULT_PREFERENCES.showPrompts,
     sound: typeof sound === 'boolean' ? sound : DEFAULT_PREFERENCES.sound,
+    fightLevel: LEVELS.find((level) => level === fightLevel) ?? DEFAULT_PREFERENCES.fightLevel,
+    roundLength: ROUND_LENGTHS.find((length) => length === roundLength) ?? DEFAULT_PREFERENCES.roundLength,
   };
 }
 

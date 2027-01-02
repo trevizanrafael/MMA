@@ -1,0 +1,99 @@
+import { describe, expect, it } from 'vitest';
+import { isValidEnding } from '../fight/ending.ts';
+import { createRandom } from '../random/random.ts';
+import { createBrain, EDGES, type Level } from './ai.ts';
+import { stepCombat, STEP } from './combat.ts';
+import { createCombat, IDLE, skillsFrom, startRound, type Combat, type Intent } from './state.ts';
+
+const corner = (ovr: number, seed: number) => ({ skills: skillsFrom(ovr, null, createRandom(seed)), isSouthpaw: false });
+
+function fightOut(seed: number, red: number, blue: number, rounds: 3 | 5 = 3, level: Level = 'normal', edge = 1): Combat {
+  const random = createRandom(seed);
+  const combat = createCombat(corner(red, seed + 1), { ...corner(blue, seed + 2), edge }, rounds, 60);
+  const brains = { red: createBrain('red', level, random), blue: createBrain('blue', level, random) };
+  for (let step = 0; step < rounds * 60 * 61 && !combat.finish; step += 1) {
+    if (combat.isResting) startRound(combat);
+    stepCombat(combat, { red: brains.red(combat, STEP), blue: brains.blue(combat, STEP) }, random);
+  }
+  return combat;
+}
+const outcomeOf = ({ finish }: Combat) => (finish?.winner === 'red' ? 'win' : finish?.winner === 'blue' ? 'loss' : 'draw');
+
+describe('luta', () => {
+  it('sempre termina, com um final que o save aceita', () => {
+    const methods = new Map<string, number>();
+    for (let seed = 0; seed < 120; seed += 1) {
+      const combat = fightOut(seed * 7, 80, 80);
+      if (!combat.finish) throw new Error('luta sem fim');
+      expect(isValidEnding(combat.finish.ending, outcomeOf(combat), 3)).toBe(true);
+      methods.set(combat.finish.ending.method, (methods.get(combat.finish.ending.method) ?? 0) + 1);
+    }
+    if (process.env.SHOW) console.log(Object.fromEntries(methods));
+    // Variedade: nenhum jeito de acabar domina nem some.
+    for (const method of ['ko', 'tko', 'submission', 'decision']) expect(methods.get(method) ?? 0, method).toBeGreaterThan(5);
+  });
+
+  it('a mesma semente dá a mesma luta', () => {
+    expect(fightOut(42, 80, 84)).toEqual(fightOut(42, 80, 84));
+  });
+
+  it('os cantos são justos, e o OVR maior vence mais', () => {
+    const wins = (red: number, blue: number) =>
+      Array.from({ length: 120 }, (_, seed) => outcomeOf(fightOut(seed * 13 + 5, red, blue))).filter((outcome) => outcome === 'win').length;
+    const even = wins(80, 80);
+    const better = wins(90, 78);
+    if (process.env.SHOW) console.log({ even, better });
+    expect(even).toBeGreaterThan(42);
+    expect(even).toBeLessThan(78);
+    expect(better).toBeGreaterThan(80);
+  });
+});
+
+it('a dificuldade muda de verdade a chance do jogador', () => {
+  const wins = (level: Level) =>
+    Array.from({ length: 60 }, (_, seed) => outcomeOf(fightOut(seed * 11 + 3, 80, 80, 3, 'normal', EDGES[level]))).filter((outcome) => outcome === 'win').length;
+  expect(wins('easy')).toBeGreaterThan(wins('hard') + 15);
+});
+
+describe('golpes', () => {
+  const close = () => {
+    const combat = createCombat(corner(80, 1), corner(80, 2), 3, 60);
+    combat.red.x = -0.5;
+    combat.blue.x = 0.5;
+    return combat;
+  };
+  const run = (combat: Combat, red: Partial<Intent>, blue: Partial<Intent>, seconds: number, seed = 3) => {
+    const random = createRandom(seed);
+    let first = true;
+    for (let time = 0; time < seconds; time += STEP) {
+      stepCombat(combat, { red: { ...IDLE, ...red, move: first ? (red.move ?? null) : null }, blue: { ...IDLE, ...blue } }, random);
+      first = false;
+    }
+  };
+
+  it('guarda alta reduz o dano do mesmo golpe', () => {
+    const open = close();
+    const blocked = close();
+    run(open, { move: 'cross' }, {}, 0.5);
+    run(blocked, { move: 'cross' }, { isBlocking: true }, 0.5);
+    expect(open.blue.health.head).toBeLessThan(100);
+    expect(blocked.blue.health.head).toBeGreaterThan(open.blue.health.head);
+  });
+
+  it('de longe ninguém acerta, e os dois nunca se atravessam nem saem da grade', () => {
+    const combat = createCombat(corner(80, 1), corner(80, 2), 3, 60);
+    run(combat, { move: 'hook' }, {}, 0.6);
+    expect(combat.blue.health.head).toBe(100);
+    run(combat, { x: 1 }, { x: 1 }, 8);
+    expect(Math.hypot(combat.blue.x, combat.blue.z)).toBeLessThan(4.35);
+    expect(combat.red.x).toBeLessThan(combat.blue.x - 0.6);
+  });
+
+  it('chão parado volta em pé', () => {
+    const combat = close();
+    combat.ground = { top: 'red', position: 'mount', idle: 0 };
+    run(combat, {}, {}, 9.2);
+    expect(combat.ground).toBeNull();
+    expect(combat.red.stats.control).toBeGreaterThan(20);
+  });
+});

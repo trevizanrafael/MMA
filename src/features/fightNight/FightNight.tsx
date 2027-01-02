@@ -56,7 +56,7 @@ export function FightNight({ career, bout, scenery = <ArenaArt />, onClose }: Fi
     },
     [career, bout],
   );
-  const scenes = useMemo(() => buildScenes(fight.story), [fight.story]);
+  const scenes = useMemo(() => buildScenes(fight.story, bout.own?.origin === 'played'), [fight.story, bout]);
   const { scene, isOver, skip } = useShow(scenes, useStillness());
   const proceed = useCallback(() => (isOver ? onClose() : skip()), [isOver, onClose, skip]);
   useActionHandler('back', proceed);

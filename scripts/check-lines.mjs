@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 
 const MAX_LINES = 300;
 // Exceções: somente arquivos gerados ou binários (ver AGENTS.md, seção 3).
-const EXCLUDED = [/^package-lock\.json$/, /^public\/data\//, /\.(png|jpe?g|webp|woff2?|ico)$/];
+const EXCLUDED = [/^package-lock\.json$/, /^public\/data\//, /\.(png|jpe?g|webp|woff2?|ico|bin)$/];
 
 const files = execFileSync('git', ['ls-files', '-z', '--cached', '--others', '--exclude-standard', '--deduplicate'], {
   encoding: 'utf8',

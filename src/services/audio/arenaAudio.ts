@@ -1,6 +1,6 @@
 // Todo som é sintetizado aqui, com a Web Audio API: não há arquivo de áudio de terceiros.
 
-export type Sound = 'move' | 'confirm' | 'hit' | 'heavy' | 'boom' | 'bell';
+export type Sound = 'move' | 'confirm' | 'hit' | 'block' | 'swing' | 'heavy' | 'boom' | 'bell';
 
 const NOISE_SECONDS = 3;
 const MASTER_GAIN = 0.5;
@@ -94,6 +94,11 @@ const SOUNDS: Record<Sound, (mixer: Mixer) => void> = {
     tone(m, { from: 150, to: 55, seconds: 0.14, gain: 0.55 });
     burst(m, 1500, 0.09, 0.5);
   },
+  block: (m) => {
+    tone(m, { from: 120, to: 70, seconds: 0.08, gain: 0.3 });
+    burst(m, 700, 0.07, 0.32);
+  },
+  swing: (m) => burst(m, 900, 0.11, 0.09),
   heavy: (m) => {
     tone(m, { from: 170, to: 36, seconds: 0.4, gain: 0.9 });
     burst(m, 2400, 0.16, 0.8);

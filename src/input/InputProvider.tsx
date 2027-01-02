@@ -11,6 +11,14 @@ export function InputProvider({ children }: { children: ReactNode }) {
   const [device, setDevice] = useState<InputDevice>('pointer');
   const stacks = useRef<HandlerStacks>({ back: [], section: [] });
 
+  const claims = useRef(0);
+  const claimPad = useCallback(() => {
+    claims.current += 1;
+    return () => {
+      claims.current -= 1;
+    };
+  }, []);
+
   const register = useCallback<RegisterHandler>((kind, handler) => {
     const stack = stacks.current[kind] as (typeof handler)[];
     stack.push(handler);
@@ -43,6 +51,7 @@ export function InputProvider({ children }: { children: ReactNode }) {
   const onPadAction = useCallback(
     (action: Action) => {
       setDevice('gamepad');
+      if (claims.current > 0) return;
       perform(action);
     },
     [perform],
@@ -51,8 +60,10 @@ export function InputProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.defaultPrevented || event.isComposing) return;
+      if (event.isComposing) return;
       setDevice('keyboard');
+      // Na luta, as teclas já foram usadas como golpes.
+      if (event.defaultPrevented) return;
       const action = actionFromKey(event);
       if (!action || (isTextEntry(event.target) && !leavesTextEntry(event))) return;
       if (event.repeat && action.type !== 'navigate') return;
@@ -71,6 +82,6 @@ export function InputProvider({ children }: { children: ReactNode }) {
     document.documentElement.dataset.input = device;
   }, [device]);
 
-  const value = useMemo(() => ({ device, padName, register }), [device, padName, register]);
+  const value = useMemo(() => ({ device, padName, register, claimPad }), [device, padName, register, claimPad]);
   return <InputContext value={value}>{children}</InputContext>;
 }
