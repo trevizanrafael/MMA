@@ -1,0 +1,49 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Estúdio</title>
+<canvas id="photo"></canvas>
+<script type="module">
+  // Estúdio de retratos: um fundo vazio, três luzes e o atleta da cintura para cima. Usado só por render.mjs.
+  import { ACESFilmicToneMapping, DirectionalLight, HemisphereLight, PerspectiveCamera, Scene, Vector3, WebGLRenderer } from 'three';
+  import { lookOf } from '/src/features/combat/look.ts';
+  import { createFighter } from '/src/features/combat/render/fighterModel.ts';
+
+  const SIZE = 960;
+  const canvas = document.getElementById('photo');
+  const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
+  renderer.toneMapping = ACESFilmicToneMapping;
+  renderer.setClearColor('#000000', 0);
+  renderer.setSize(SIZE, SIZE);
+
+  function lights() {
+    const list = [
+      [new DirectionalLight('#fff2e2', 2.1), [1.4, 2.9, 2.8]],
+      [new DirectionalLight('#dbe6ff', 0.7), [-2.8, 1.7, 2]],
+      // Contraluz dos dois lados, para recortar o cabelo e os ombros.
+      [new DirectionalLight('#ffffff', 2.4), [-2.4, 2.4, -2.2]],
+      [new DirectionalLight('#ffffff', 1.7), [2.6, 2.2, -2.2]],
+    ];
+    for (const [light, place] of list) light.position.set(...place);
+    return [...list.map(([light]) => light), new HemisphereLight('#ffffff', '#5b4a40', 0.65)];
+  }
+
+  /** Devolve o retrato em PNG transparente, com o dobro do tamanho final. */
+  window.portraitOf = async (fighter, athlete) => {
+    const model = await createFighter({ ...lookOf(fighter, 'red', athlete), shorts: '#15181a', trim: '#8d9599' });
+    const scene = new Scene();
+    scene.add(model.root, ...lights());
+    model.root.rotation.y = 0.22;
+    model.bones.upperarm_l.rotation.z = -0.64;
+    model.bones.upperarm_r.rotation.z = 0.64;
+    model.bones.head.rotation.y = -0.1;
+    model.root.updateMatrixWorld(true);
+    const head = model.bones.head.getWorldPosition(new Vector3());
+    const camera = new PerspectiveCamera(9.6, 1, 0.1, 20);
+    camera.position.set(0, head.y - 0.02, 3.4);
+    camera.lookAt(0, head.y - 0.048, 0);
+    renderer.render(scene, camera);
+    model.dispose();
+    return canvas.toDataURL('image/png');
+  };
+  document.title = 'pronto';
+</script>

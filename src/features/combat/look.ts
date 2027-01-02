@@ -23,8 +23,16 @@ const FACE = ['jaw', 'chin', 'nose', 'bridge', 'brow', 'skull', 'cheeks', 'mouth
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 
+/** Pálpebra um pouco baixa: o olhar de quem está concentrado, e não assustado. */
+const FOCUS = 0.35;
+
 /** Atleta com modelagem própria usa a dele; os outros, um rosto genérico. */
 export function lookOf(source: LookSource, side: Side, special: AthleteLook | null = null): FighterLook {
+  const look = ownLook(source, side, special);
+  return { ...look, morphs: { ...look.morphs, eyeOpen: (look.morphs.eyeOpen ?? 0) - FOCUS } };
+}
+
+function ownLook(source: LookSource, side: Side, special: AthleteLook | null): FighterLook {
   const look = genericLook(source, side);
   if (!special) return look;
   const { morphs, ...own } = special;

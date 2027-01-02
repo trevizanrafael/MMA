@@ -1,9 +1,8 @@
 import { useState } from 'react';
-import { photoUrl } from '../../services/providers/photoProvider';
 import { FighterBust } from './FighterBust';
 import styles from './FighterPhoto.module.css';
 import { useOwnPhoto } from './ownPhotoContext';
-import { usePhotos } from './photosContext';
+import { useFighterImage } from './photosContext';
 
 interface FighterPhotoProps {
   id: string;
@@ -11,11 +10,11 @@ interface FighterPhotoProps {
   mirrored?: boolean;
 }
 
-/** Retrato licenciado ou, na falta dele, a silhueta. O nome sempre aparece em texto ao lado. */
+/** Foto licenciada, retrato do modelo 3D ou, na falta dos dois, a silhueta. O nome sempre aparece em texto ao lado. */
 export function FighterPhoto({ id, className = '', mirrored = false }: FighterPhotoProps) {
-  const photo = usePhotos()[id];
+  const image = useFighterImage(id);
   const own = useOwnPhoto();
-  const [failedFile, setFailedFile] = useState<string | null>(null);
+  const [failed, setFailed] = useState<string | null>(null);
   if (own?.id === id) {
     return (
       <span className={`${styles.frame} ${styles.own} ${className}`} data-photo="">
@@ -24,9 +23,9 @@ export function FighterPhoto({ id, className = '', mirrored = false }: FighterPh
     );
   }
   return (
-    <span className={`${styles.frame} ${className}`} data-photo={photo ? '' : undefined}>
-      {photo && failedFile !== photo.file ? (
-        <img src={photoUrl(photo)} alt="" loading="lazy" decoding="async" onError={() => setFailedFile(photo.file)} />
+    <span className={`${styles.frame} ${className}`} data-photo={image ? '' : undefined}>
+      {image && failed !== image ? (
+        <img src={image} alt="" loading="lazy" decoding="async" onError={() => setFailed(image)} />
       ) : (
         <FighterBust className={styles.bust} mirrored={mirrored} />
       )}

@@ -42,6 +42,42 @@ export const eyeTexture = (color = BROWN) =>
     context.fill();
   });
 
+/** Estampa do top: barra preta, recortes nas laterais e a marca do jogo no peito. */
+export const topTexture = (color: string, trim: string) =>
+  draw(2048, 1024, (context) => {
+    context.fillStyle = color;
+    context.fillRect(0, 0, 2048, 1024);
+    for (const middle of [512, 1536]) {
+      const shade = context.createLinearGradient(middle - 320, 0, middle + 320, 0);
+      shade.addColorStop(0, 'rgb(0 0 0 / 50%)');
+      shade.addColorStop(0.5, 'rgb(0 0 0 / 0%)');
+      shade.addColorStop(1, 'rgb(0 0 0 / 50%)');
+      context.fillStyle = shade;
+      context.fillRect(middle - 512, 0, 1024, 1024);
+      context.fillStyle = trim;
+      for (const side of [-1, 1]) {
+        context.beginPath();
+        context.moveTo(middle + side * 120, 900);
+        context.lineTo(middle + side * 150, 900);
+        context.lineTo(middle + side * 330, 520);
+        context.lineTo(middle + side * 330, 440);
+        context.fill();
+      }
+      context.fillStyle = '#0b0d0c';
+      context.fillRect(middle - 512, 900, 1024, 124);
+      // A textura é mais esticada na largura do que na altura do tecido.
+      context.save();
+      context.translate(middle, 610);
+      context.scale(1, 2.4);
+      context.fillStyle = '#f2f5ef';
+      context.font = 'italic 800 54px "Barlow Condensed", sans-serif';
+      context.textAlign = 'center';
+      context.textBaseline = 'middle';
+      context.fillText('MMA', 0, 0);
+      context.restore();
+    }
+  });
+
 /** Estampa do shorts: frente à esquerda, costas à direita. Só a marca do próprio jogo. */
 export const shortsTexture = (color: string, trim: string) =>
   draw(2048, 1024, (context) => {

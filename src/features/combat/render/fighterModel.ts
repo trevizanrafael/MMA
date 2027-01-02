@@ -25,7 +25,7 @@ import { createFur, type FurStyle } from './furShell';
 import { createHair, type HairHeader } from './hairModel';
 import { loadModel } from './modelFile';
 import { smoothNormals } from './normals';
-import { eyeTexture, shortsTexture, uniformTexture } from './clothTexture';
+import { eyeTexture, shortsTexture, topTexture, uniformTexture } from './clothTexture';
 import { Wounds } from './wounds';
 import { loadImage, paintSkin, type Grooming } from './skinTexture';
 
@@ -143,7 +143,7 @@ export async function createFighter(look: FighterLook): Promise<FighterModel> {
     sheenColor: new Color('#ff9a7a'),
   });
   const shorts = new MeshStandardMaterial({ map: textureOf(shortsTexture(look.shorts, look.trim)), roughness: 0.72, side: DoubleSide });
-  const top = new MeshStandardMaterial(look.outfit ? { map: textureOf(uniformTexture()), roughness: 0.8, side: DoubleSide } : { color: look.shorts, roughness: 0.7, side: DoubleSide });
+  const top = new MeshStandardMaterial({ map: textureOf(look.outfit ? uniformTexture() : topTexture(look.shorts, look.trim)), roughness: 0.75, side: DoubleSide });
   const gloves = new MeshPhysicalMaterial({ color: look.gloves, roughness: 0.38, clearcoat: 0.35 });
   const materials: Material[] = [skin, shorts, gloves, top];
   for (const { name, start, count } of shape.groups) {

@@ -8,7 +8,7 @@ import styles from './CreditsScreen.module.css';
 
 const SECTIONS = [
   ['Projeto', 'MMA é um projeto independente, sem vínculo com UFC, PFL, ONE, KSW ou qualquer atleta citado.'],
-  ['Marca e ilustrações', 'Logotipo, ícone, arena, quintal e silhuetas foram desenhados em SVG para este jogo. A arena 3D, as lonas e os calções também são próprios.'],
+  ['Marca e ilustrações', 'Logotipo, ícone, arena, quintal e silhuetas foram desenhados em SVG para este jogo. A arena 3D, as lonas e os calções também são próprios. Atleta sem foto de licença livre aparece num retrato do modelo 3D do jogo, que é uma interpretação e não uma fotografia.'],
   ['Fontes', 'Barlow e Barlow Condensed, de Jeremy Tribby, sob a licença SIL Open Font License 1.1.'],
   ['Software', 'React, React DOM e Three.js, sob a licença MIT.'],
   ['Ficção', 'OVR, chances, resultados e rankings dentro de uma carreira são do jogo, e não previsões ou fatos. O Circuito Vira-Lata, seus lutadores e o pessoal do quintal são inventados.'],

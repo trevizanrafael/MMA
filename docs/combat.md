@@ -51,9 +51,10 @@ tremida, zoom, câmera lenta nem clarão.
 
 ### Atletas com modelagem própria (v0.9.0)
 
-Os campeões e o top 5 de cada divisão do UFC, pelo ranking da data do catálogo, e parte do top 15 têm rosto, cabelo, barba, físico e tatuagens
+Os campeões e o top 5 de cada divisão do UFC, pelo ranking da data do catálogo, e o resto do top 15 (menos Regina Tarin, sem foto oficial para medir) têm rosto, cabelo, barba, físico e tatuagens
 feitos um a um em `scripts/fighters3d`:
 
+- Quem não tem foto de licença livre aparece nas telas num retrato do modelo: `scripts/portraits/render.mjs` e `pack.py`.
 - `faces.json`: proporções do rosto, em pesos das formas do MakeHuman, e tom de pele. Foram medidos com um detector de pontos
   do rosto em fotos públicas; nenhuma foto, recorte ou textura de foto vai para o jogo.
 - `looks_*.py`: corte, barba, sobrancelha, físico e tatuagens descritos à mão. `motifs.py` tem os desenhos das tatuagens, todos

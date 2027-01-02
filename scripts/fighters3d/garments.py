@@ -103,15 +103,17 @@ def dress(sex, body, tights, texco, joints, rest, skin, fingers):
     ] + [
         cut('shorts', *tights, texco, shorts, shell(tights[0], loose)),
     ]
-    flat_uv(parts[-1], rest, hem, waist + 0.12)
+    # Na malha feminina o cós desce mais na frente; a estampa desce junto para a marca não sair cortada.
+    flat_uv(parts[-1], rest, hem, waist + (0.12 if sex == 'male' else -0.02))
     if sex == 'male':
         parts.append(cut('uniform', *tights, texco, uniform, shell(tights[0], baggy)))
         flat_uv(parts[-1], rest, 0 if rest[:, 1].min() >= 0 else rest[:, 1].min(), waist)
     if sex == 'female':
         under, line = at['spine2'][1] + 0.62, at['chest'][1] + 0.95
         scoop = line + 0.55 + 0.5 * np.clip(x / 0.95, 0, 1.2) ** 2
-        strap = 0.2 - np.abs(x - 0.8)
-        side = np.maximum(line - 0.1 - y, 1.5 - x)
+        strap = 0.24 - np.abs(x - 0.82)
+        # Cava em curva: aperta na alça e abre aos poucos até a lateral.
+        side = 1.08 + 1.5 * np.clip((line + 0.75 - y) / 0.95, 0, 2) ** 2.4 - x
         top = np.minimum.reduce([y - under, np.maximum(scoop - y, strap), 0.42 - arm, side])
         parts.append(cut('top', *tights, texco, top, shell(tights[0], np.full(len(rest), 0.05))))
         flat_uv(parts[-1], rest, under, line + 1.2)

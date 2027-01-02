@@ -82,4 +82,16 @@ CONTENDERS_MIDDLE = {
         'tone': (210, 148, 116), 'hairColor': DARK, 'hair': {'line': 0.66, 'fade': 0.5, 'recede': 0.05}, 'fur': fur(1.4, 0.2, 0.25, 0.7), 'eyes': HAZEL, 'beard': {'full': 0.55, 'goatee': 0.8, 'moustache': 0.7}, 'brow': {'thick': 0.9},
         'body': {'muscle': 0.75, 'belly': -0.7}, 'ink': [ink('front', 'script', (-1.1, 0.6, 1.3, 1.7)), ink('front', 'scene', (0.3, 1.0, 1.7, 2.3), ink=0.7), *full_arm('r', 'sleeve', (1, 1)), *full_arm('l', 'sleeve', (1, 1)), ink('neck', 'scene', (0.1, 1.3, 0.8, 2.2))],
     },
+    'ufc-muhammad-saidov': {
+        'tone': (232, 182, 160), 'hairColor': DARK, 'beardColor': (92, 62, 42), 'hair': {'line': 0.5}, 'fur': fur(2.6, 1.6, 0.7, 1.4), 'eyes': HAZEL, 'beard': {'full': 0.9}, 'brow': {'thick': 1.0}, 'body': {'muscle': 0.7, 'heavy': 0.2, 'belly': -0.3},
+    },
+    'ufc-abdul-rakhman-yakhyaev': {
+        'tone': (230, 176, 152), 'hairColor': DARK, 'beardColor': (70, 46, 34), 'hair': {'line': 0.52, 'fade': 0.2}, 'fur': fur(2.2, 1.1, 0.7, 1.5), 'beard': {'full': 0.95, 'moustache': 0.5}, 'brow': {'thick': 1.15}, 'body': {'muscle': 0.9, 'heavy': 0.2, 'belly': -0.5}, 'ink': [CHEST_HAIR],
+    },
+    'ufc-abusupiyan-magomedov': {
+        'tone': (226, 170, 134), 'hairColor': DARK, 'hair': {'line': 0.6, 'fade': 0.25}, 'fur': fur(1.0, 0.5, 0.3, 1.3), 'beard': {'full': 0.6, 'goatee': 1, 'moustache': 0.3}, 'brow': {'thick': 0.9}, 'body': {'muscle': 0.95, 'lean': 0.3, 'belly': -0.9},
+    },
+    'ufc-sharabutdin-magomedov': {
+        'tone': (228, 172, 150), 'hairColor': (88, 44, 26), 'beardColor': (150, 62, 24), 'hair': {'line': 0.56}, 'fur': fur(4.8, 3.8, 2.2, 5.5, 0.8), 'eyes': BLUE_EYES, 'beard': {'full': 1, 'moustache': 0.35}, 'brow': {'thick': 0.7}, 'body': {'muscle': 0.9, 'belly': -0.8}, 'ink': [BELLY_HAIR],
+    },
 }
