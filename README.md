@@ -3,7 +3,7 @@
 Jogo de carreira de atleta de MMA que roda inteiro no navegador, publicado no GitHub Pages:
 https://trevizanrafael.github.io/MMA/
 
-**Estado:** carreira completa e luta jogável em 3D (v0.6.1): criação do lutador, fundo de quintal, liga regional, contratos, troca de liga,
+**Estado:** carreira completa e luta jogável em 3D (v0.7.0): criação do lutador, fundo de quintal, liga regional, contratos, troca de liga,
 resultado detalhado e a opção de lutar você mesmo ([como funciona](docs/combat.md)).
 O plano completo está em [ROADMAP.md](ROADMAP.md) e as regras do projeto em [AGENTS.md](AGENTS.md).
 
@@ -51,11 +51,15 @@ Em **Settings → Pages**, a origem precisa ser **GitHub Actions**.
 | Jab no corpo, uppercut, gancho no corpo | Shift + J, K, L | LB + X, Y, RB |
 | Chute baixo, no corpo, alto | U, I, O | A, B, R3 |
 | Joelhada | P | L3 |
+| Chute frontal, chute rodado, rodado alto | Shift + U, I, O | LB + A, B, R3 |
+| Cotovelada, soco giratório, arremesso | Shift + P, Q, E | LB + L3, LT, direcional para cima |
 | Defender | Espaço | RT |
 | Esquivar | Q | LT |
 | Derrubar, avançar posição, levantar | E | Direcional para cima |
 | Finalizar no chão | U | A |
 | Raspar por baixo | I | B |
+| Joelhada e voltar em pé, por cima | P, Q | L3, LT |
+| Cotovelada e pedalada, por baixo | J, K | X, Y |
 | Disputa de finalização | A seta mostrada | Analógico na direção mostrada |
 | Pausar | Escape | Start |
 

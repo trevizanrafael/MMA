@@ -4,8 +4,9 @@ import type { Position } from '../domain/combat/state';
 export const moveNames: Record<MoveId, string> = {
   jab: 'Jab', cross: 'Direto', hook: 'Cruzado', uppercut: 'Uppercut', bodyJab: 'Jab no corpo', bodyHook: 'Gancho no corpo',
   lowKick: 'Chute baixo', bodyKick: 'Chute no corpo', highKick: 'Chute alto', knee: 'Joelhada', takedown: 'Queda', slip: 'Esquiva',
-  gPunch: 'Soco', gElbow: 'Cotovelada', gHammer: 'Martelada', pass: 'Avançar posição', topSub: 'Finalizar',
-  getUp: 'Levantar', sweep: 'Raspar', bottomSub: 'Finalizar',
+  frontKick: 'Chute frontal', spinKick: 'Chute rodado', wheelKick: 'Rodado alto', backFist: 'Soco giratório', elbow: 'Cotovelada', throw: 'Arremesso',
+  gPunch: 'Soco', gElbow: 'Cotovelada', gHammer: 'Martelada', gKnee: 'Joelhada', backOut: 'Voltar em pé', pass: 'Avançar posição', topSub: 'Finalizar',
+  getUp: 'Levantar', sweep: 'Raspar', bottomSub: 'Finalizar', bElbow: 'Cotovelada', upKick: 'Pedalada',
 };
 
 export const positionNames: Record<Position, string> = { guard: 'Guarda', half: 'Meia-guarda', mount: 'Montada', back: 'Costas' };
@@ -29,9 +30,11 @@ export const combatText = {
   controls: 'Comandos',
   walk: 'Andar',
   block: 'Defender',
-  shift: 'Socos no corpo e uppercut',
-  shiftShort: 'Corpo',
-  ground: 'No chão',
+  shiftShort: 'Mais',
+  shifted: (key: string) => `Segurando ${key}`,
+  standing: 'Em pé',
+  onTop: 'No chão, por cima',
+  onBottom: 'No chão, por baixo',
   prompt: 'Aperte a seta que aparecer',
   attack: 'Aperta!',
   defend: 'Escapa!',
@@ -53,6 +56,8 @@ export const combatText = {
     rocked: 'Sentiu!',
     knockdown: 'Knockdown!',
     takedown: 'Derrubou!',
+    thrown: 'Arremessou!',
+    standUp: 'Mandou levantar',
     stuffed: 'Defendeu a queda',
     reversal: 'Raspou!',
     passed: 'Avançou a posição',

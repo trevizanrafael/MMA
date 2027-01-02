@@ -168,7 +168,7 @@ export default function CombatScreen({ fight, onLeave, onFinish }: CombatScreenP
           {snapshot && phase !== 'ready' && phase !== 'entrance' && phase !== 'replay' && phase !== 'over' && (
             <Hud fight={fight} snapshot={snapshot} callout={callout} onPause={pause} isFighting={isFighting} />
           )}
-          {isFighting && <TouchControls controls={controls} stance={snapshot.stance} submission={snapshot.submission} />}
+          {isFighting && <TouchControls controls={controls} stance={snapshot.stance} position={snapshot.position} submission={snapshot.submission} />}
           {phase === 'ready' && <SetupPanel fight={fight} isReady={isReady} onBegin={begin} onLeave={onLeave} />}
           {phase === 'entrance' && <EntranceBanner fight={fight} cue={cue} onSkip={() => session.current?.endEntrance()} />}
           {phase === 'corner' && snapshot && !isPaused && (

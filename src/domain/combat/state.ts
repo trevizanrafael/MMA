@@ -78,7 +78,7 @@ export interface SubmissionFight {
 export type CombatEvent =
   | { type: 'hit'; by: Side; move: MoveId; part: Part; damage: number; isBlocked: boolean; isHeavy: boolean }
   | { type: 'miss'; by: Side; move: MoveId }
-  | { type: 'rocked' | 'knockdown' | 'stuffed' | 'takedown' | 'reversal' | 'standUp' | 'passed' | 'escaped' | 'subStart'; by: Side }
+  | { type: 'rocked' | 'knockdown' | 'stuffed' | 'takedown' | 'thrown' | 'standUp' | 'reversal' | 'standUp' | 'passed' | 'escaped' | 'subStart'; by: Side }
   | { type: 'prompt'; by: Side; isRight: boolean }
   | { type: 'roundEnd' | 'refereeStand' }
   | { type: 'finish'; by: Side };

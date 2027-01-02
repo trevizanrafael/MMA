@@ -46,7 +46,7 @@ test('a luta começa, responde ao teclado, pausa e sai sem gravar nada', async (
   await expect(clock).not.toHaveText('5:00');
   const stamina = page.getByRole('meter', { name: 'Fôlego' }).first();
   await expect(stamina).toHaveAttribute('aria-valuenow', '100');
-  for (const key of ['j', 'k', 'u']) {
+  for (const key of ['j', 'Shift+U', 'Shift+Q']) {
     await page.keyboard.press(key);
     await page.waitForTimeout(250);
   }

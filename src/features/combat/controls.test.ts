@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { FightControls, moveFor } from './controls';
+import { MOVES } from '../../domain/combat/moves';
+import { FightControls, moveFor, SLOTS } from './controls';
 
 const key = (code: string, extra: object = {}) =>
   ({ code, key: code, repeat: false, shiftKey: false, ctrlKey: false, altKey: false, metaKey: false, preventDefault: () => undefined, ...extra }) as KeyboardEvent;
@@ -12,10 +13,18 @@ describe('moveFor', () => {
   it('troca o golpe conforme a posição e o modificador', () => {
     expect(moveFor('standing', 'two', false)).toBe('cross');
     expect(moveFor('standing', 'two', true)).toBe('uppercut');
+    expect(moveFor('standing', 'low', true)).toBe('frontKick');
     expect(moveFor('top', 'two', true)).toBe('gElbow');
     expect(moveFor('bottom', 'grapple', false)).toBe('getUp');
     expect(moveFor('bottom', 'high', false)).toBeNull();
   });
+});
+
+it('todo golpe do jogo tem um botão', () => {
+  const reachable = (['standing', 'top', 'bottom'] as const).flatMap((stance) =>
+    SLOTS.flatMap((slot) => [moveFor(stance, slot, false), moveFor(stance, slot, true)]),
+  );
+  for (const move of Object.keys(MOVES)) expect(reachable, move).toContain(move);
 });
 
 describe('FightControls', () => {

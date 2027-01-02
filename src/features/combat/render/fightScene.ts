@@ -130,7 +130,7 @@ export class FightScene {
     if (event.type === 'knockdown' || event.type === 'finish') {
       this.excitement = 1;
       this.view.kick(0.06);
-    } else if (event.type === 'takedown' || event.type === 'reversal' || event.type === 'rocked') {
+    } else if (event.type === 'takedown' || event.type === 'thrown' || event.type === 'reversal' || event.type === 'rocked') {
       this.excitement = Math.max(this.excitement, 0.75);
       this.view.kick(0.03);
     }

@@ -16,8 +16,12 @@ const TUNING: Record<Level, { react: number; read: number; rest: number; prompt:
 export const EDGES: Record<Level, number> = { easy: 0.66, normal: 0.92, hard: 1.1 };
 const COMBOS: readonly (readonly MoveId[])[] = [
   ['jab'], ['jab', 'jab'], ['jab', 'cross'], ['jab', 'cross', 'hook'], ['cross', 'hook'], ['jab', 'lowKick'], ['lowKick'],
-  ['jab', 'cross', 'lowKick'], ['bodyKick'], ['highKick'], ['bodyJab', 'hook'], ['jab', 'bodyHook', 'hook'], ['uppercut', 'hook'],
+  ['jab', 'frontKick'], ['jab', 'cross', 'lowKick'], ['bodyKick'], ['highKick'], ['bodyJab', 'hook'], ['jab', 'bodyHook', 'hook'], ['uppercut', 'hook'],
 ];
+
+const CLOSE: readonly (readonly MoveId[])[] = [['knee'], ['elbow'], ['elbow', 'knee'], ['knee', 'elbow'], ['throw']];
+/** Só quem bate bem arrisca, e raramente. */
+const FLASHY: readonly (readonly MoveId[])[] = [['spinKick'], ['wheelKick'], ['backFist'], ['jab', 'backFist'], ['lowKick', 'spinKick']];
 
 /** O canto do computador. Guarda o plano do momento e reage com atraso humano. */
 export function createBrain(side: Side, level: Level, random: Random): (combat: Combat, dt: number) => Intent {
@@ -53,9 +57,11 @@ export function createBrain(side: Side, level: Level, random: Random): (combat: 
     }
     if (wait <= 0 && queue.length === 0 && guard <= 0 && me.stamina > 18) {
       const grappling = me.skills.wrestling * 0.6 + me.skills.jiujitsu * 0.4 - me.skills.striking;
-      if (gap < 1.7 && random() < 0.07 + grappling * 0.5 + (isHurt ? 0.12 : 0)) queue = ['takedown'];
+      if (random() < (me.skills.striking - 0.3) * 0.26 && me.stamina > 45) queue = [...(FLASHY[randomInt(random, 0, FLASHY.length - 1)] ?? [])];
+      else if (gap < 1.7 && random() < 0.07 + grappling * 0.5 + (isHurt ? 0.12 : 0)) queue = [gap < 1 ? 'throw' : 'takedown'];
       else queue = [...(COMBOS[randomInt(random, 0, COMBOS.length - 1)] ?? ['jab'])];
-      if (gap < 0.9 && random() < 0.3) queue = ['knee'];
+      // Às vezes encurta de propósito, para trabalhar colado.
+      if (random() < (gap < 0.9 ? 0.4 : 0.05)) queue = [...(CLOSE[randomInt(random, 0, CLOSE.length - 1)] ?? [])];
       wait = (isHunting ? 0.12 : tuning.rest) * (0.6 + random() * 1.1) * (me.stamina < 40 ? 1.7 : 1);
     }
     const next = queue[0];
@@ -103,10 +109,14 @@ export function createBrain(side: Side, level: Level, random: Random): (combat: 
       const wantsSub = ground.position !== 'guard' && roll < 0.02 + me.skills.jiujitsu * 0.08;
       if (wantsSub) return { ...IDLE, move: 'topSub' };
       if (ground.position !== 'back' && roll < 0.42) return { ...IDLE, move: 'pass' };
+      // Quem é de trocação prefere voltar em pé a ficar preso na guarda.
+      if (ground.position === 'guard' && roll > 0.97 - Math.max(0, me.skills.striking - me.skills.jiujitsu) * 0.3) return { ...IDLE, move: 'backOut' };
+      if (random() < 0.16) return { ...IDLE, move: 'gKnee' };
       return { ...IDLE, move: random() < 0.5 ? 'gPunch' : random() < 0.6 ? 'gElbow' : 'gHammer' };
     }
     if (ground.position === 'guard' && roll < me.skills.jiujitsu * 0.09) return { ...IDLE, move: 'bottomSub' };
-    return { ...IDLE, move: roll < 0.7 ? 'getUp' : 'sweep' };
+    if (roll > 0.84) return { ...IDLE, move: ground.position === 'guard' && random() < 0.5 ? 'upKick' : 'bElbow' };
+    return { ...IDLE, move: roll < 0.62 ? 'getUp' : 'sweep' };
   }
 
   return (combat, dt) => {

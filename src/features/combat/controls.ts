@@ -1,5 +1,5 @@
 import type { MoveId } from '../../domain/combat/moves';
-import type { Direction } from '../../domain/combat/state';
+import type { Direction, Position } from '../../domain/combat/state';
 
 /** Botões do jogo. O golpe que cada um solta depende de onde a luta está. */
 export const SLOTS = ['one', 'two', 'three', 'low', 'middle', 'high', 'knee', 'slip', 'grapple'] as const;
@@ -10,14 +10,20 @@ const MOVES_BY_SLOT: Record<Stance, Partial<Record<Slot, MoveId>>> = {
   standing: {
     one: 'jab', two: 'cross', three: 'hook', low: 'lowKick', middle: 'bodyKick', high: 'highKick', knee: 'knee', slip: 'slip', grapple: 'takedown',
   },
-  top: { one: 'gPunch', two: 'gElbow', three: 'gHammer', low: 'topSub', grapple: 'pass' },
-  bottom: { low: 'bottomSub', middle: 'sweep', grapple: 'getUp' },
+  top: { one: 'gPunch', two: 'gElbow', three: 'gHammer', low: 'topSub', knee: 'gKnee', slip: 'backOut', grapple: 'pass' },
+  bottom: { one: 'bElbow', two: 'upKick', low: 'bottomSub', middle: 'sweep', grapple: 'getUp' },
 };
-/** Com o modificador, as mãos descem para o corpo ou sobem de baixo. */
-const SHIFTED: Partial<Record<Slot, MoveId>> = { one: 'bodyJab', two: 'uppercut', three: 'bodyHook' };
+/** Com o modificador, cada botão vira o parente menos comum do golpe. */
+const SHIFTED: Record<Slot, MoveId> = {
+  one: 'bodyJab', two: 'uppercut', three: 'bodyHook', low: 'frontKick', middle: 'spinKick', high: 'wheelKick', knee: 'elbow', slip: 'backFist', grapple: 'throw',
+};
 
 export const moveFor = (stance: Stance, slot: Slot, isShifted: boolean): MoveId | null =>
   (stance === 'standing' && isShifted ? SHIFTED[slot] : undefined) ?? MOVES_BY_SLOT[stance][slot] ?? null;
+
+/** Golpes que o botão oferece, mas que esta posição não deixa sair. */
+export const isOutOfPlace = (move: MoveId, position: Position | null) =>
+  ((move === 'bottomSub' || move === 'upKick') && position !== 'guard') || (move === 'pass' && position === 'back');
 
 export const KEY_LABELS: Record<Slot, string> = {
   one: 'J', two: 'K', three: 'L', low: 'U', middle: 'I', high: 'O', knee: 'P', slip: 'Q', grapple: 'E',
@@ -121,6 +127,11 @@ export class FightControls {
     const y = this.isWalking('up') - this.isWalking('down') + this.padStick.y + this.touch.y;
     const size = Math.max(1, Math.hypot(x, y));
     return { x: x / size, y: y / size };
+  }
+
+  /** O modificador está seguro no teclado ou no controle. */
+  get isShifted() {
+    return this.held.has('ShiftLeft') || this.held.has('ShiftRight') || this.padStick.isShifted;
   }
 
   get isBlocking() {

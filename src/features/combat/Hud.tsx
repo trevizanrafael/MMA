@@ -5,7 +5,7 @@ import { splitName } from '../../i18n/format';
 import { useInput } from '../../input/inputContext';
 import { FighterPhoto } from '../photos/FighterPhoto';
 import type { PlayedFight } from './CombatScreen';
-import { KEY_LABELS, moveFor, PAD_LABELS, SLOTS } from './controls';
+import { isOutOfPlace, KEY_LABELS, moveFor, PAD_LABELS, SLOTS } from './controls';
 import styles from './Hud.module.css';
 import type { Callout, CornerStatus, Snapshot } from './snapshot';
 import { SubmissionDuel } from './SubmissionDuel';
@@ -81,14 +81,19 @@ export function Hud({ fight, snapshot, callout, isFighting, onPause }: HudProps)
       {isFighting && !submission && preferences.showPrompts && device !== 'pointer' && (snapshot.round === 1 || position) && (
         <ul className={styles.prompts}>
           {SLOTS.map((slot) => {
-            const move = moveFor(stance, slot, false);
-            if (!move || (move === 'bottomSub' && position !== 'guard') || (move === 'pass' && position === 'back')) return null;
+            const move = moveFor(stance, slot, snapshot.isShifted);
+            if (!move || isOutOfPlace(move, position)) return null;
             return (
               <li key={slot}>
                 <kbd>{labels[slot]}</kbd> {moveNames[move]}
               </li>
             );
           })}
+          {stance === 'standing' && (
+            <li data-held={snapshot.isShifted || undefined}>
+              <kbd>{device === 'gamepad' ? 'LB' : 'Shift'}</kbd> {text.shiftShort}
+            </li>
+          )}
           <li>
             <kbd>{device === 'gamepad' ? 'RT' : 'Espaço'}</kbd> {text.block}
           </li>

@@ -212,6 +212,11 @@
   text-shadow: none;
 }
 
+.prompts [data-held] kbd {
+  background: var(--lime);
+  color: var(--lime-ink);
+}
+
 @keyframes call {
   0% {
     opacity: 0;

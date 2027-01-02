@@ -24,6 +24,8 @@ export interface Snapshot {
   red: CornerStatus;
   blue: CornerStatus;
   stance: Stance;
+  /** O modificador está seguro: a cola mostra os outros golpes. */
+  isShifted: boolean;
   position: Position | null;
   submission: SubmissionFight | null;
   history: readonly Record<Side, RoundStats>[];
@@ -37,10 +39,11 @@ const statusOf = ({ health, stamina, wind, rocked }: Combat[Side]): CornerStatus
   isRocked: rocked > 0,
 });
 
-export function snapshotOf(combat: Combat, phase: Phase): Snapshot {
+export function snapshotOf(combat: Combat, phase: Phase, isShifted: boolean): Snapshot {
   const { ground, submission } = combat;
   return {
     phase,
+    isShifted,
     round: combat.round,
     rounds: combat.rounds,
     clock: combat.clock,
@@ -66,6 +69,7 @@ export function calloutOf(event: CombatEvent): Callout | null {
     case 'rocked':
     case 'knockdown':
     case 'takedown':
+    case 'thrown':
     case 'reversal':
     case 'passed':
     case 'escaped':
@@ -73,6 +77,8 @@ export function calloutOf(event: CombatEvent): Callout | null {
       return { text: text.callouts[event.type], side: event.by, isBig: event.type === 'knockdown' };
     case 'stuffed':
       return { text: text.callouts.stuffed, side: other(event.by) };
+    case 'standUp':
+      return { text: text.callouts.standUp, side: event.by };
     case 'refereeStand':
     case 'roundEnd':
       return { text: text.callouts[event.type], side: null };

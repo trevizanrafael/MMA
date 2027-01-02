@@ -106,6 +106,59 @@ describe('golpes', () => {
     expect(combat.red.x).toBeLessThan(combat.blue.x - 0.6);
   });
 
+  it('o chute frontal afasta mesmo na guarda', () => {
+    const combat = close();
+    run(combat, { move: 'frontKick' }, { isBlocking: true }, 0.9);
+    expect(combat.blue.x - combat.red.x).toBeGreaterThan(1.3);
+  });
+
+  it('errar um golpe rodado deixa aberto; errar um jab, não', () => {
+    const miss = (move: 'wheelKick' | 'jab') => {
+      const combat = createCombat(corner(80, 1), corner(80, 2), 3, 60);
+      let stun = 0;
+      for (let time = 0; time < 0.8; time += STEP) {
+        stepCombat(combat, { red: { ...IDLE, move: time === 0 ? move : null } }, createRandom(3));
+        stun = Math.max(stun, combat.red.stun);
+      }
+      return stun;
+    };
+    expect(miss('wheelKick')).toBeGreaterThan(0.3);
+    expect(miss('jab')).toBe(0);
+  });
+
+  it('o arremesso só sai colado e cai por cima, fora da guarda', () => {
+    const far = createCombat(corner(80, 1), corner(80, 2), 3, 60);
+    run(far, { move: 'throw' }, {}, 0.8);
+    expect(far.ground).toBeNull();
+    const landed = Array.from({ length: 20 }, (_, seed) => {
+      const combat = close();
+      combat.blue.x = 0.3;
+      run(combat, { move: 'throw' }, {}, 0.6, seed + 1);
+      return combat.ground;
+    }).filter((ground) => ground !== null);
+    expect(landed.length).toBeGreaterThan(5);
+    for (const ground of landed) expect(ground).toMatchObject({ top: 'red', position: expect.stringMatching(/half|mount/) as string });
+  });
+
+  it('por baixo dá para bater, e a pedalada só sai da guarda', () => {
+    const grounded = (position: 'guard' | 'mount', move: 'bElbow' | 'upKick') => {
+      const combat = close();
+      combat.ground = { top: 'blue', position, idle: 0 };
+      run(combat, { move }, {}, 0.6);
+      return combat.red.stats.landed;
+    };
+    expect(grounded('mount', 'bElbow')).toBe(1);
+    expect(grounded('guard', 'upKick')).toBe(1);
+    expect(grounded('mount', 'upKick')).toBe(0);
+  });
+
+  it('quem está por cima pode largar a posição', () => {
+    const combat = close();
+    combat.ground = { top: 'red', position: 'guard', idle: 0 };
+    run(combat, { move: 'backOut' }, {}, 0.8);
+    expect(combat.ground).toBeNull();
+  });
+
   it('chão parado volta em pé', () => {
     const combat = close();
     combat.ground = { top: 'red', position: 'mount', idle: 0 };

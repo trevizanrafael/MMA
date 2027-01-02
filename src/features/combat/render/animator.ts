@@ -1,5 +1,5 @@
 import { Quaternion, Vector3 } from 'three';
-import { isStrike, MOVES } from '../../../domain/combat/moves';
+import { isStrike, MOVES, type MoveId } from '../../../domain/combat/moves';
 import { type Combat, type CombatEvent, type Fighter } from '../../../domain/combat/state';
 import type { Side, Submission } from '../../../domain/fight/ending';
 import type { FighterModel } from './fighterModel';
@@ -7,7 +7,13 @@ import { Footwork } from './footwork';
 import { BEATEN, BLOCK, blend, BOTTOM, clamp, DAZED, GUARD, mirror, mixVec, OUT_COLD, REST, SALUTE, SLIP, STARE, TOP, VICTORY, type Pose, type Vec } from './pose';
 import { strideAt, WALK } from './stride';
 import { applyPose } from './skeletonPose';
-import { groundStrike, strikePose, type Aim } from './strikePoses';
+import { groundStrike, strikePose } from './strikePoses';
+import type { Aim } from './strikeShape';
+
+/** Duração e altura do voo de quem é arremessado. */
+const FLIGHT = { seconds: 0.32, height: 0.55 };
+/** Golpes que viram o rosto de quem leva, além de empurrar. */
+const TWISTING = new Set<MoveId>(['hook', 'highKick', 'wheelKick', 'backFist', 'elbow']);
 
 /** Mola que devolve o corpo ao lugar depois de um impacto. */
 class Spring {
@@ -34,6 +40,8 @@ export class FighterAnimator {
   private wasGrounded = false;
   /** Metros já andados na entrada: é o que move as pernas. */
   private travel = 0;
+  /** Segundos de voo que faltam depois de um arremesso. */
+  private air = 0;
   private readonly nod = new Spring();
   private readonly twist = new Spring();
   private readonly fold = new Spring();
@@ -58,11 +66,12 @@ export class FighterAnimator {
   }
 
   react(event: CombatEvent) {
+    if (event.type === 'thrown' && event.by !== this.side) this.air = FLIGHT.seconds;
     if (event.type !== 'hit' || event.by === this.side) return;
     const force = event.damage * (event.isBlocked ? 0.5 : 1);
     if (event.part === 'head') {
       this.nod.push(event.move === 'uppercut' ? -force * 1.5 : -force * 0.9);
-      this.twist.push(force * (event.move === 'hook' || event.move === 'highKick' ? 1.9 : 0.7) * (event.move === 'cross' ? -1 : 1));
+      this.twist.push(force * (TWISTING.has(event.move) ? 1.9 : 0.7) * (event.move === 'cross' || event.move === 'elbow' ? -1 : 1));
     } else if (event.part === 'body') this.fold.push(force * 1.1);
     else this.twist.push(force * 0.35);
   }
@@ -77,6 +86,8 @@ export class FighterAnimator {
     const glide = 1 - Math.exp(-seconds * (ground ? 9 : 22));
     root.position.x += (fighter.x - root.position.x) * glide;
     root.position.z += (fighter.z - root.position.z) * glide;
+    this.air = Math.max(0, this.air - seconds);
+    root.position.y = Math.sin((this.air / FLIGHT.seconds) * Math.PI) * FLIGHT.height;
     root.quaternion.slerp(new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), fighter.facing), glide);
     root.updateMatrixWorld();
     this.travel += before.distanceTo(root.position);
@@ -95,7 +106,7 @@ export class FighterAnimator {
     if (mood === 'walk') shown = { ...shown, ...strideAt(this.travel) };
     const { move } = fighter;
     if (mood === 'fight' && move) {
-      if (ground && isStrike(move.id)) shown = groundStrike(shown, move.id, move.time, aim.head);
+      if (ground && isStrike(move.id)) shown = groundStrike(shown, move.id, move.time, aim);
       else if (!ground) shown = strikePose(shown, move.id, move.time, aim, fighter.isSouthpaw);
     }
     applyPose(this.model, this.withImpact(shown, seconds));

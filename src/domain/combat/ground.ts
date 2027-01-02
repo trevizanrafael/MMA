@@ -55,6 +55,9 @@ export function landGrapple(combat: Combat, side: Side, id: MoveId, random: Rand
       ground.position = next;
       events.push({ type: 'passed', by: side });
     }
+  } else if (id === 'backOut') {
+    standUp(combat);
+    events.push({ type: 'standUp', by: side });
   } else if (id === 'getUp' && random() < 0.44 + gap * 0.5 + fuel - risk) {
     standUp(combat);
     events.push({ type: 'escaped', by: side });
@@ -78,6 +81,14 @@ export function landGrapple(combat: Combat, side: Side, id: MoveId, random: Rand
     me.move = null;
     events.push({ type: 'subStart', by: side });
   }
+}
+
+/** Pedalada que entra limpa afasta o de cima e às vezes abre espaço para levantar. */
+export function kickAway(combat: Combat, side: Side, random: Random, events: CombatEvent[]): void {
+  const last = events.at(-1);
+  if (!combat.ground || last?.type !== 'hit' || last.isBlocked || random() > 0.4) return;
+  standUp(combat);
+  events.push({ type: 'escaped', by: side });
 }
 
 /** Disputa da finalização: acertar a direção aperta ou afrouxa; errar entrega espaço. */
@@ -141,5 +152,6 @@ export function stepGround(combat: Combat, dt: number, events: CombatEvent[]): v
 
 export const isGroundMoveFor = (ground: Ground, side: Side, id: MoveId) => {
   if (roleOf(ground, side) === 'top') return isTop(id);
-  return id === 'getUp' || id === 'sweep' || (id === 'bottomSub' && canSubmit(ground, side));
+  // Da guarda, as pernas livres também finalizam e chutam.
+  return id === 'getUp' || id === 'sweep' || id === 'bElbow' || ((id === 'bottomSub' || id === 'upKick') && canSubmit(ground, side));
 };

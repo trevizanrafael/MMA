@@ -43,3 +43,10 @@ pé não patinar. Com movimento reduzido, a luta começa direto no gongo.
 ## Som
 
 Tudo é sintetizado em `src/services/audio/arenaAudio.ts`. Não há arquivo de áudio.
+
+## Golpes de risco e de espaço (v0.7.0)
+- Os giratórios são os mais fortes, mas demoram, gastam muito fôlego e, no erro, deixam o lutador aberto por 0,38 s.
+- O chute frontal machuca pouco e empurra para longe, mesmo na guarda.
+- A cotovelada e o arremesso só saem colados. O arremesso cai na meia-guarda ou na montada.
+- Por baixo, a cotovelada sai de qualquer posição e a pedalada só da guarda. Bater por baixo não zera a conta de golpes sem resposta do árbitro.
+- Cada golpe de `moves.ts` precisa de um botão em `controls.ts`; um teste confere isso.

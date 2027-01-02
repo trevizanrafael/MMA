@@ -1,6 +1,6 @@
 import type { Side } from '../fight/ending.ts';
 import type { Random } from '../random/random.ts';
-import { isStrike, MOVES, type MoveId, type Part } from './moves.ts';
+import { isSpin, isStrike, MOVES, type MoveId, type Part } from './moves.ts';
 import { distance, other, type Combat, type CombatEvent, type Fighter } from './state.ts';
 
 const ARENA_RADIUS = 4.3;
@@ -8,6 +8,10 @@ const ARENA_RADIUS = 4.3;
 export const CLOSEST = 0.72;
 const KNOCKDOWN_HEAD = 46;
 const TKO_UNANSWERED = 9;
+/** Segundos aberto depois de errar um golpe rodado. */
+const SPIN_MISS = 0.38;
+/** Velocidade que o chute frontal dá a quem leva, em m/s: pouco mais de meio metro para trás. */
+const SHOVE = 6.5;
 
 export function endFight(combat: Combat, winner: Side, method: 'ko' | 'tko' | 'submission', events: CombatEvent[]): void {
   if (combat.finish) return;
@@ -44,6 +48,7 @@ export function landStrike(combat: Combat, side: Side, id: MoveId, random: Rando
   const move = MOVES[id];
   const isGround = combat.ground !== null;
   if (!isGround && (distance(combat) > move.reach + 0.12 || isEvaded(attacker, defender, move.part, random))) {
+    if (isSpin(id)) attacker.stun = Math.max(attacker.stun, SPIN_MISS);
     events.push({ type: 'miss', by: side, move: id });
     return;
   }
@@ -64,6 +69,10 @@ export function landStrike(combat: Combat, side: Side, id: MoveId, random: Rando
   attacker.stats.damage += damage;
   const isHeavy = !isBlocked && damage > 4.4;
   events.push({ type: 'hit', by: side, move: id, part: move.part, damage, isBlocked, isHeavy });
+  if (id === 'frontKick') {
+    defender.speedX += Math.sin(attacker.facing) * SHOVE;
+    defender.speedZ += Math.cos(attacker.facing) * SHOVE;
+  }
   if (combat.ground) combat.ground.idle = 0;
   if (!isBlocked) {
     defender.unanswered += 1;
@@ -80,7 +89,7 @@ function react(combat: Combat, side: Side, id: MoveId, damage: number, random: R
   const { head, body, legs } = defender.health;
   const { part } = MOVES[id];
   if (combat.ground) {
-    if (head <= 0 || (head < 22 && defender.unanswered >= TKO_UNANSWERED)) endFight(combat, side, 'tko', events);
+    if (head <= 0 || body <= 0 || (head < 22 && defender.unanswered >= TKO_UNANSWERED)) endFight(combat, side, 'tko', events);
     return;
   }
   if (part === 'head' && head <= 0) return endFight(combat, side, 'ko', events);
@@ -100,14 +109,15 @@ function react(combat: Combat, side: Side, id: MoveId, damage: number, random: R
   }
 }
 
-/** Entrada de queda: quem defende a tempo, ou é melhor de luta agarrada, estufa. */
-export function landTakedown(combat: Combat, side: Side, random: Random, events: CombatEvent[]): void {
+/** Queda na entrada ou arremesso no corpo a corpo: quem defende a tempo, ou é melhor de luta agarrada, estufa. */
+export function landTakedown(combat: Combat, side: Side, id: 'takedown' | 'throw', random: Random, events: CombatEvent[]): void {
   const attacker = combat[side];
   const defender = combat[other(side)];
-  const isInRange = distance(combat) <= MOVES.takedown.reach;
+  const isInRange = distance(combat) <= MOVES[id].reach;
+  const isThrow = id === 'throw';
   const gap = attacker.skills.wrestling - defender.skills.wrestling + ((attacker.edge ?? 1) - (defender.edge ?? 1)) * 0.25;
   const chance =
-    0.56 + gap * 0.75 - (defender.isBlocking ? 0.3 : 0) + (defender.rocked > 0 ? 0.35 : 0) +
+    (isThrow ? 0.62 : 0.56) + gap * 0.75 - (defender.isBlocking ? 0.3 : 0) + (defender.rocked > 0 ? 0.35 : 0) +
     (defender.move && isStrike(defender.move.id) ? 0.16 : 0) + (attacker.stamina - defender.stamina) * 0.002;
   if (!isInRange || random() > chance) {
     attacker.stun = Math.max(attacker.stun, 0.35);
@@ -116,8 +126,14 @@ export function landTakedown(combat: Combat, side: Side, random: Random, events:
   }
   attacker.stats.takedowns += 1;
   defender.move = null;
-  combat.ground = { top: side, position: random() < 0.55 ? 'guard' : 'half', idle: 0 };
-  events.push({ type: 'takedown', by: side });
+  const isDeep = random() < 0.55;
+  if (isThrow) {
+    // O arremesso cai melhor colocado e tira o ar de quem bate no chão.
+    defender.health.body = Math.max(1, defender.health.body - 3.5);
+    defender.stamina = Math.max(0, defender.stamina - 6);
+  }
+  combat.ground = { top: side, position: isThrow ? (isDeep ? 'half' : 'mount') : isDeep ? 'guard' : 'half', idle: 0 };
+  events.push({ type: isThrow ? 'thrown' : 'takedown', by: side });
 }
 
 /** Mantém os dois dentro da grade e sem se atravessar. */

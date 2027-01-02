@@ -156,7 +156,7 @@ export class FightSession {
       this.freeze = 0.12;
       playSound('boom');
       setCrowd(1, 0.15);
-    } else if (event.type === 'takedown' || event.type === 'reversal') {
+    } else if (event.type === 'takedown' || event.type === 'thrown' || event.type === 'reversal') {
       playSound('heavy');
       setCrowd(0.8, 0.3);
     } else if (event.type === 'roundEnd') playSound('bell');
@@ -281,7 +281,7 @@ export class FightSession {
 
   private publish() {
     this.published = 0;
-    this.setup.onChange(snapshotOf(this.combat, this.phase));
+    this.setup.onChange(snapshotOf(this.combat, this.phase, this.setup.controls.isShifted));
   }
 
   dispose() {

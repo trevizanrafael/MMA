@@ -1,12 +1,8 @@
 import { limbOf, MOVES, type MoveId } from '../../../domain/combat/moves';
 import { clamp, mirror, mix, mixVec, smooth, type Pose, type Vec } from './pose';
+import { groundKick, SPECIAL } from './specialPoses';
+import { arc, short, type Aim, type Shape } from './strikeShape';
 
-/** Pontos do adversário no espaço de quem ataca. */
-export interface Aim {
-  head: Vec;
-  body: Vec;
-  legs: Vec;
-}
 const flip = ([x, y, z]: Vec): Vec => [-x, y, z];
 
 /** 0 em guarda, um pouco negativo ao armar, 1 no contato e de volta a 0. */
@@ -17,17 +13,6 @@ function effort(time: number, hit: number, total: number): number {
   }
   return 1 - smooth((time - hit - 0.045) / (total - hit - 0.045));
 }
-/** Curva do punho e do pé: sai da guarda, passa por `via` e chega ao alvo. */
-function arc(from: Vec, via: Vec, to: Vec, t: number): Vec {
-  return mixVec(mixVec(from, via, t), mixVec(via, to, t), t);
-}
-/** Recua o alvo para o punho encostar, não atravessar. */
-const short = ([x, y, z]: Vec, gap: number): Vec => {
-  const length = Math.hypot(x, z) || 1;
-  return [x - (x / length) * gap, y, z - (z / length) * gap];
-};
-
-type Shape = (pose: Pose, aim: Aim, p: number) => Partial<Pose>;
 const straight = (hand: 'handL' | 'handR', yaw: number, part: 'head' | 'body'): Shape => (pose, aim, p) => ({
   [hand]: arc(pose[hand], mixVec(pose[hand], aim[part], 0.5), short(aim[part], 0.17), p),
   [hand === 'handL' ? 'elbowL' : 'elbowR']: hand === 'handL' ? [0.5, -0.9, 0] : [-0.6, -0.8, 0],
@@ -60,6 +45,7 @@ const roundhouse = (part: 'head' | 'body' | 'legs'): Shape => (pose, aim, p) => 
 };
 
 const SHAPES: Partial<Record<MoveId, Shape>> = {
+  ...SPECIAL,
   jab: straight('handL', -1.15, 'head'),
   bodyJab: straight('handL', -1.1, 'body'),
   cross: straight('handR', 0.85, 'head'),
@@ -103,21 +89,26 @@ export function strikePose(base: Pose, id: MoveId, time: number, aim: Aim, isSou
   if (!shape) return base;
   const { hit, total } = MOVES[id];
   const p = effort(time, hit, total);
-  if (!isSouthpaw) return { ...base, ...shape(base, aim, p) };
+  const phase = time < hit ? time / hit : 1 + (time - hit) / (total - hit);
+  if (!isSouthpaw) return { ...base, ...shape(base, aim, p, phase) };
   const facing = mirror(base);
-  return mirror({ ...facing, ...shape(facing, { head: flip(aim.head), body: flip(aim.body), legs: flip(aim.legs) }, p) });
+  return mirror({ ...facing, ...shape(facing, { head: flip(aim.head), body: flip(aim.body), legs: flip(aim.legs) }, p, phase) });
 }
 
-/** Soco no chão: levanta a mão e desce no alvo. */
-export function groundStrike(base: Pose, id: MoveId, time: number, target: Vec): Pose {
+/** Golpe no chão: levanta a mão e desce no alvo, ou usa a perna. */
+export function groundStrike(base: Pose, id: MoveId, time: number, aim: Aim): Pose {
   const { hit, total } = MOVES[id];
+  if (MOVES[id].kind === 'kick') return groundKick(base, id, effort(time, hit, total), aim);
+  const target = aim.head;
   const t = time / hit;
   const isLead = limbOf(id) === 'lead';
   const hand = isLead ? 'handL' : 'handR';
   const sign = isLead ? 1 : -1;
-  const lift = id === 'gHammer' ? 1.35 : 1.15;
-  const raised: Vec = [0.3 * sign, lift, base.hips[2] + 0.15];
-  const contact: Vec = [target[0], target[1] + 0.1, target[2]];
+  const isBelow = id === 'bElbow';
+  const lift = isBelow ? 0.5 : id === 'gHammer' ? 1.35 : 1.15;
+  const raised: Vec = [(isBelow ? 0.42 : 0.3) * sign, lift, isBelow ? -0.4 : base.hips[2] + 0.15];
+  // Por baixo, a mão passa rente ao próprio rosto e quem acerta é o cotovelo.
+  const contact: Vec = isBelow ? [-0.16 * sign, target[1] - 0.24, target[2] - 0.2] : [target[0], target[1] + 0.1, target[2]];
   const spot = t < 0.55 ? mixVec(base[hand], raised, smooth(t / 0.55))
     : t < 1 ? mixVec(raised, contact, ((t - 0.55) / 0.45) ** 1.6)
       : mixVec(contact, base[hand], smooth((time - hit - 0.05) / (total - hit - 0.05)));
@@ -125,7 +116,7 @@ export function groundStrike(base: Pose, id: MoveId, time: number, target: Vec):
   return {
     ...base,
     [hand]: spot,
-    [isLead ? 'elbowL' : 'elbowR']: id === 'gElbow' ? [sign, 0.9, 0.3] : [sign, 0.5, -0.4],
-    spine: [base.spine[0] - sign * swing * 0.35, base.spine[1] + swing * 0.22, 0],
+    [isLead ? 'elbowL' : 'elbowR']: id === 'gElbow' || isBelow ? [sign, 0.9, 0.3] : [sign, 0.5, -0.4],
+    spine: [base.spine[0] - sign * swing * 0.35, base.spine[1] + (isBelow ? Math.max(0, swing) * 0.95 : swing * 0.22), 0],
   };
 }

@@ -1,8 +1,8 @@
 import { useRef, useState, type PointerEvent } from 'react';
-import type { Direction, SubmissionFight } from '../../domain/combat/state';
+import type { Direction, Position, SubmissionFight } from '../../domain/combat/state';
 import { combatText as text, moveNames } from '../../i18n/combat';
 import { useInput } from '../../input/inputContext';
-import { moveFor, SLOTS, type FightControls, type Stance } from './controls';
+import { isOutOfPlace, moveFor, SLOTS, type FightControls, type Stance } from './controls';
 import styles from './TouchControls.module.css';
 
 const REACH = 52;
@@ -41,11 +41,12 @@ function Stick({ controls }: { controls: FightControls }) {
 interface TouchControlsProps {
   controls: FightControls;
   stance: Stance;
+  position: Position | null;
   submission: SubmissionFight | null;
 }
 
 /** Direcional e botões para jogar na tela. Somem quando o jogador usa teclado ou controle. */
-export function TouchControls({ controls, stance, submission }: TouchControlsProps) {
+export function TouchControls({ controls, stance, position, submission }: TouchControlsProps) {
   const { device } = useInput();
   const [isShifted, setIsShifted] = useState(false);
   if (device !== 'pointer' || !window.matchMedia('(any-pointer: coarse)').matches) return null;
@@ -82,7 +83,7 @@ export function TouchControls({ controls, stance, submission }: TouchControlsPro
         {SLOTS.map((slot) => {
           const move = moveFor(stance, slot, isShifted);
           return (
-            move && (
+            move && !isOutOfPlace(move, position) && (
               <button key={slot} type="button" data-slot={slot} onPointerDown={() => controls.press(slot, isShifted)}>
                 {moveNames[move]}
               </button>

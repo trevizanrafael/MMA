@@ -1,6 +1,6 @@
 import type { Side } from '../fight/ending.ts';
 import type { Random } from '../random/random.ts';
-import { isGroundMoveFor, landGrapple, stepGround, stepSubmission } from './ground.ts';
+import { isGroundMoveFor, kickAway, landGrapple, stepGround, stepSubmission } from './ground.ts';
 import { decide, scoreRound } from './judges.ts';
 import { isStanding, isStrike, MOVES, type MoveId } from './moves.ts';
 import { distance, IDLE, other, type Combat, type CombatEvent, type Fighter, type Intent } from './state.ts';
@@ -23,7 +23,8 @@ function start(combat: Combat, side: Side, id: MoveId): void {
   spend(fighter, move.stamina);
   if (isStrike(id)) {
     fighter.stats.thrown += 1;
-    fighter.unanswered = 0;
+    // Golpear por baixo não convence o árbitro: no chão, só sair dali zera a conta.
+    if (combat.ground?.top !== other(side)) fighter.unanswered = 0;
   }
 }
 
@@ -45,8 +46,11 @@ function stepMove(combat: Combat, side: Side, intent: Intent, dt: number, random
   move.time += dt * (0.88 + fighter.skills.speed * 0.26) * (0.7 + 0.3 * freshness(fighter));
   if (!move.hasLanded && move.time >= hit) {
     move.hasLanded = true;
-    if (isStrike(move.id)) landStrike(combat, side, move.id, random, events);
-    else if (move.id === 'takedown') landTakedown(combat, side, random, events);
+    if (isStrike(move.id)) {
+      landStrike(combat, side, move.id, random, events);
+      if (move.id === 'upKick') kickAway(combat, side, random, events);
+    }
+    else if (move.id === 'takedown' || move.id === 'throw') landTakedown(combat, side, move.id, random, events);
     else if (move.id !== 'slip') landGrapple(combat, side, move.id, random, events);
   }
   // A ação pode ter mudado a posição e limpado o golpe.

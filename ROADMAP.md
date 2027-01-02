@@ -147,7 +147,8 @@ Autorizada pelo proprietário em 01/01/2027, junto com a modelagem 3D dos lutado
 - **v0.4.3:** o adversário não para mais no meio do round esperando um golpe que não alcança.
 - **v0.5.0:** árbitro em cena, que acompanha a luta, agacha no chão e encerra; luz de preenchimento nos corpos.
 - **v0.6.0:** entradas em 3D na arena e no quintal, com música própria, encarada e opção de pular. Corrige a luta jogada no quintal, que não abria.
-- **Depois:** mais golpes e transições.
+- **v0.7.0:** dez golpes novos (frontal, rodados, cotoveladas, arremesso, joelhada no chão, pedalada) e a saída para voltar em pé.
+- **Depois:** trabalho de clinch com posições próprias.
 
 Treino, fama, fãs, multiplayer, loja e contas continuam fora até nova autorização.
 

@@ -9,33 +9,35 @@ export function ControlsHelp() {
   // Na tela de toque, os botões já trazem o nome do golpe.
   if (!padName && window.matchMedia('(pointer: coarse)').matches) return null;
   const labels = padName ? PAD_LABELS : KEY_LABELS;
-  const rows = (stance: Stance) =>
+  const rows = (stance: Stance, isShifted = false) =>
     SLOTS.flatMap((slot) => {
-      const move = moveFor(stance, slot, false);
+      const move = moveFor(stance, slot, isShifted);
       return move ? [[labels[slot], moveNames[move]] as const] : [];
     });
   const general = padName
-    ? ([['L', text.walk], ['RT', text.block], ['LB +', text.shift]] as const)
-    : ([['WASD', text.walk], ['Espaço', text.block], ['Shift +', text.shift]] as const);
+    ? ([['L', text.walk], ['RT', text.block]] as const)
+    : ([['WASD', text.walk], ['Espaço', text.block]] as const);
+  const groups = [
+    { title: text.standing, commands: [...general, ...rows('standing')] },
+    { title: text.shifted(padName ? 'LB' : 'Shift'), commands: rows('standing', true) },
+    { title: text.onTop, commands: rows('top') },
+    { title: text.onBottom, commands: rows('bottom') },
+  ];
   return (
     <section className={styles.help} aria-label={text.controls}>
-      <dl>
-        {[...general, ...rows('standing')].map(([key, name]) => (
-          <div key={name}>
-            <dt>{key}</dt>
-            <dd>{name}</dd>
-          </div>
-        ))}
-      </dl>
-      <h3>{text.ground}</h3>
-      <dl>
-        {[...rows('top'), ...rows('bottom').filter(([, name]) => name !== moveNames.bottomSub)].map(([key, name]) => (
-          <div key={name}>
-            <dt>{key}</dt>
-            <dd>{name}</dd>
-          </div>
-        ))}
-      </dl>
+      {groups.map(({ title, commands }) => (
+        <div key={title}>
+          <h3>{title}</h3>
+          <dl>
+            {commands.map(([key, name]) => (
+              <div key={key}>
+                <dt>{key}</dt>
+                <dd>{name}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      ))}
     </section>
   );
 }
