@@ -1,4 +1,4 @@
-import { PerspectiveCamera, Vector3 } from 'three';
+import { DirectionalLight, PerspectiveCamera, Vector3 } from 'three';
 import type { Combat } from '../../../domain/combat/state';
 
 export type Shot = 'intro' | 'fight' | 'corner' | 'finish' | 'replay' | 'fallen';
@@ -22,7 +22,13 @@ export class FightCamera {
   readonly right = new Vector3(1, 0, 0);
 
   /** `limit` é onde começa a plateia, em metros do centro. */
-  constructor(private readonly limit: number) {}
+  constructor(private readonly limit: number) {
+    // Luz suave que anda com a câmera: clareia o lado da sombra, como na transmissão.
+    const fill = new DirectionalLight('#dfe6f2', 0.55);
+    fill.position.set(-0.6, 0.5, 0);
+    fill.target.position.set(0, 0, -4);
+    this.camera.add(fill, fill.target);
+  }
 
   /** Em tela em pé, abre a lente e recua um pouco para os dois caberem. */
   setAspect(aspect: number) {

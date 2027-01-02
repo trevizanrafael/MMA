@@ -28,6 +28,9 @@ python3 -I scripts/fighters3d/bake.py <pasta makehuman/data> public/models
 Licença: a comunidade MakeHuman distribui esses recursos hoje como CC0 1.0. A cópia usada veio do pacote
 `makehuman-data` 1.1.1 do Ubuntu, de quando o projeto ainda os rotulava como AGPL 3.
 
+O árbitro (`render/referee.ts`) usa o mesmo corpo masculino com um uniforme próprio. É só cena: quem encerra a luta é o motor.
+No quintal não há árbitro.
+
 Os rostos são genéricos e sorteados. Nenhum imita uma pessoa real. Da foto do atleta sai apenas o tom da pele;
 altura e porte vêm da altura e da divisão dele.
 

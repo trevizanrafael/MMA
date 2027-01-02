@@ -15,8 +15,8 @@ export interface LookSource {
 const TONES: readonly Rgb[] = [[222, 178, 152], [205, 158, 130], [188, 138, 108], [164, 114, 84], [132, 88, 63], [98, 64, 47]];
 const HAIR_COLORS: readonly Rgb[] = [[28, 21, 17], [44, 30, 21], [74, 49, 30], [24, 22, 22]];
 const CORNERS: Record<Side, Pick<FighterLook, 'shorts' | 'gloves' | 'trim'>> = {
-  red: { shorts: '#a51f15', gloves: '#b3241a', trim: '#f1f4ee' },
-  blue: { shorts: '#164a9c', gloves: '#1c56b4', trim: '#f1f4ee' },
+  red: { shorts: '#a51f15', gloves: '#b3241a', trim: '#d3d7d0' },
+  blue: { shorts: '#164a9c', gloves: '#1c56b4', trim: '#d3d7d0' },
 };
 const FACE = ['jaw', 'chin', 'nose', 'bridge', 'brow', 'skull', 'cheeks', 'mouth'];
 

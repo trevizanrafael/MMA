@@ -20,11 +20,13 @@ import {
   type Material,
 } from 'three';
 import { BONES, loadBody, shapeBody, type BodySex, type BodyShape, type BoneName } from './bodyData';
-import { eyeTexture, shortsTexture } from './clothTexture';
+import { eyeTexture, shortsTexture, uniformTexture } from './clothTexture';
 import { loadImage, paintSkin, type Grooming } from './skinTexture';
 
 export interface FighterLook extends Grooming {
   sex: BodySex;
+  /** Sem valor, roupa de luta. */
+  outfit?: 'referee';
   /** Formas do corpo e do rosto; ver scripts/fighters3d/bake.py. */
   morphs: Record<string, number>;
   /** Cabelo em mechas; null fica só com o cabelo rente pintado. */
@@ -139,11 +141,14 @@ export async function createFighter(look: FighterLook): Promise<FighterModel> {
     sheenColor: new Color('#ff9a7a'),
   });
   const shorts = new MeshStandardMaterial({ map: textureOf(shortsTexture(look.shorts, look.trim)), roughness: 0.72, side: DoubleSide });
-  const top = new MeshStandardMaterial({ color: look.shorts, roughness: 0.7, side: DoubleSide });
+  const top = new MeshStandardMaterial(look.outfit ? { map: textureOf(uniformTexture()), roughness: 0.8, side: DoubleSide } : { color: look.shorts, roughness: 0.7, side: DoubleSide });
   const gloves = new MeshPhysicalMaterial({ color: look.gloves, roughness: 0.38, clearcoat: 0.35 });
   const materials: Material[] = [skin, shorts, gloves, top];
   for (const { name, start, count } of shape.groups) {
-    if (name === 'skin') geometry.addGroup(start, count, 0);
+    if (name === 'skin' || (name === 'skin:under' && !look.outfit)) geometry.addGroup(start, count, 0);
+    else if (name === 'uniform') {
+      if (look.outfit === 'referee') geometry.addGroup(start, count, 3);
+    } else if (look.outfit === 'referee' && !name.startsWith('hair:')) continue;
     else if (name === 'shorts') geometry.addGroup(start, count, 1);
     else if (name === 'top') geometry.addGroup(start, count, 3);
     else if (name === 'gloves') geometry.addGroup(start, count, 2);

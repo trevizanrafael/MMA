@@ -12,6 +12,7 @@ import { FightCamera, type Shot } from './fightCamera';
 import { createFighter, type FighterLook, type FighterModel } from './fighterModel';
 import { buildArenaLights, buildDome, buildYardLights, type LightRig } from './lights';
 import { buildOctagon, type Stage } from './octagon';
+import { Referee, REFEREE_LOOK } from './referee';
 import { buildYard } from './yard';
 
 export type Venue = 'arena' | 'yard';
@@ -33,6 +34,7 @@ export class FightScene {
   readonly view: FightCamera;
   private readonly effects = new Effects();
   private readonly fighters: Record<Side, FighterAnimator>;
+  private readonly referee: Referee | null;
   private readonly models: FighterModel[];
   private readonly stage: Stage;
   private readonly crowd: Crowd;
@@ -42,11 +44,14 @@ export class FightScene {
   private excitement = 0.2;
 
   static async create(setup: SceneSetup): Promise<FightScene> {
-    const [red, blue] = await Promise.all([createFighter(setup.looks.red), createFighter(setup.looks.blue)]);
-    return new FightScene(setup, { red, blue });
+    // No quintal não tem árbitro.
+    const referee = setup.venue === 'arena' ? createFighter(REFEREE_LOOK) : null;
+    const [red, blue, third] = await Promise.all([createFighter(setup.looks.red), createFighter(setup.looks.blue), referee]);
+    return new FightScene(setup, { red, blue }, third && new Referee(third));
   }
 
-  private constructor({ canvas, combat, venue, quality, isStill }: SceneSetup, models: Record<Side, FighterModel>) {
+  private constructor({ canvas, combat, venue, quality, isStill }: SceneSetup, models: Record<Side, FighterModel>, referee: Referee | null) {
+    this.referee = referee;
     const isHigh = quality === 'high';
     this.isStill = isStill;
     this.renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
@@ -63,9 +68,10 @@ export class FightScene {
     this.lights = isArena ? buildArenaLights() : buildYardLights();
     this.scene.fog = new Fog(isArena ? '#0b1014' : '#131a33', 11, 30);
     this.scene.add(buildDome(isArena ? '#05070a' : '#0c1330', isArena ? '#0d1418' : '#2b3050'), this.stage.group, this.crowd.group, this.lights.group, this.effects.group);
-    this.models = [models.red, models.blue];
+    this.models = [models.red, models.blue, ...(referee ? [referee.model] : [])];
     this.fighters = { red: new FighterAnimator(models.red, 'red', combat.red), blue: new FighterAnimator(models.blue, 'blue', combat.blue) };
-    this.scene.add(models.red.root, models.blue.root);
+    this.scene.add(...this.models.map(({ root }) => root), this.view.camera);
+    referee?.place(combat, this.view.camera.position);
     this.composer = isHigh ? this.createComposer() : null;
   }
 
@@ -100,6 +106,7 @@ export class FightScene {
   resetPlaces(combat: Combat) {
     this.fighters.red.place(combat.red);
     this.fighters.blue.place(combat.blue);
+    this.referee?.place(combat, this.view.camera.position);
   }
 
   /** Adianta os corpos sem desenhar, para um corte de cena já começar na pose certa. */
@@ -107,6 +114,7 @@ export class FightScene {
     for (let time = 0; time < seconds; time += 1 / 30) {
       this.fighters.red.update(combat, this.fighters.blue, moods.red, 1 / 30);
       this.fighters.blue.update(combat, this.fighters.red, moods.blue, 1 / 30);
+      this.referee?.update(combat, moods, this.view.camera.position, 1 / 30);
     }
   }
 
@@ -142,6 +150,7 @@ export class FightScene {
     this.excitement += (0.18 - this.excitement) * (1 - Math.exp(-seconds * 0.5));
     this.fighters.red.update(combat, this.fighters.blue, moods.red, seconds);
     this.fighters.blue.update(combat, this.fighters.red, moods.blue, seconds);
+    this.referee?.update(combat, moods, this.view.camera.position, seconds);
     for (const side of ['red', 'blue'] as const) {
       // Suor: quanto mais cansado, mais a pele brilha.
       const { skin } = this.fighters[side].model;

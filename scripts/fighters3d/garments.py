@@ -81,13 +81,32 @@ def dress(sex, body, tights, texco, joints, rest, skin, fingers):
     loose = 0.07 + (0.22 if sex == 'male' else 0.03) * fall
     shorts = np.minimum(np.minimum(waist + 0.12 * (z < 0.3) - y, y - hem), 0.4 - arm)
     covered = np.minimum(np.minimum(waist - 0.25 - y, y - hem - 0.35), 0.3 - arm)
+    # Uniforme do árbitro: camiseta até o meio do braço, calça e sapato de uma cor só.
+    reach = np.zeros(len(rest))
+    for side in 'lr':
+        shoulder, elbow = at[f'upperarm_{side}'], at[f'forearm_{side}']
+        bone = elbow - shoulder
+        along = (rest - shoulder) @ bone / (bone @ bone)
+        reach = np.where(np.sign(rest[:, 0]) == np.sign(shoulder[0]), along, reach)
+    sleeve = np.where(arm > 0.02, 0.62 - reach, 1)
+    collar = at['neck'][1] + 0.1 + 0.35 * np.clip(-z, 0, 1) - y
+    uniform = np.minimum(np.where(arm > 0.5, 1, collar), sleeve)
+    ankle = at['foot_l'][1]
+    baggy = 0.05 + 0.13 * np.clip((waist - y) / 3, 0, 1) * np.clip((y - ankle - 0.1) / 0.5, 0.15, 1) + 0.08 * np.clip(reach, 0, 1) * (arm > 0.3)
     faces, uvs = body
     visible = covered[faces].min(1) <= 0
+    # Pele que o uniforme esconde: separada, para não vazar pelo tecido quando o árbitro levanta os braços.
+    under = (uniform[faces].min(1) > 0.15) & (sex == 'male')
     parts = [
-        cut('skin', faces[visible], uvs[visible], texco, np.ones(len(rest)), lambda coords: coords),
+        cut(name, faces[chosen], uvs[chosen], texco, np.ones(len(rest)), lambda coords: coords)
+        for name, chosen in (('skin', visible & ~under), ('skin:under', visible & under)) if chosen.any()
+    ] + [
         cut('shorts', *tights, texco, shorts, shell(tights[0], loose)),
     ]
     flat_uv(parts[-1], rest, hem, waist + 0.12)
+    if sex == 'male':
+        parts.append(cut('uniform', *tights, texco, uniform, shell(tights[0], baggy)))
+        flat_uv(parts[-1], rest, 0 if rest[:, 1].min() >= 0 else rest[:, 1].min(), waist)
     if sex == 'female':
         under, line = at['spine2'][1] + 0.62, at['chest'][1] + 0.95
         scoop = line + 0.55 + 0.5 * np.clip(x / 0.95, 0, 1.2) ** 2

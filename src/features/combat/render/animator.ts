@@ -3,18 +3,11 @@ import { isStrike, MOVES } from '../../../domain/combat/moves';
 import { type Combat, type CombatEvent, type Fighter } from '../../../domain/combat/state';
 import type { Side, Submission } from '../../../domain/fight/ending';
 import type { FighterModel } from './fighterModel';
-import { BEATEN, BLOCK, blend, BOTTOM, clamp, DAZED, GUARD, mirror, mixVec, OUT_COLD, REST, SLIP, smooth, TOP, VICTORY, type Pose, type Vec } from './pose';
+import { Footwork } from './footwork';
+import { BEATEN, BLOCK, blend, BOTTOM, clamp, DAZED, GUARD, mirror, mixVec, OUT_COLD, REST, SLIP, TOP, VICTORY, type Pose, type Vec } from './pose';
 import { applyPose } from './skeletonPose';
 import { groundStrike, strikePose, type Aim } from './strikePoses';
 
-const FEET = ['footL', 'footR'] as const;
-type Foot = (typeof FEET)[number];
-interface Step {
-  /** Onde o pé está plantado no tatame. */
-  spot: Vector3;
-  from: Vector3;
-  progress: number;
-}
 /** Mola que devolve o corpo ao lugar depois de um impacto. */
 class Spring {
   value = 0;
@@ -35,7 +28,7 @@ export class FighterAnimator {
   readonly model: FighterModel;
   private readonly side: Side;
   private pose: Pose = GUARD;
-  private readonly steps: Record<Foot, Step>;
+  private readonly feet: Footwork;
   private time: number;
   private wasGrounded = false;
   private readonly nod = new Spring();
@@ -48,8 +41,7 @@ export class FighterAnimator {
     this.model = model;
     this.side = side;
     this.time = side === 'red' ? 0 : 1.7;
-    const step = (): Step => ({ spot: new Vector3(), from: new Vector3(), progress: 1 });
-    this.steps = { footL: step(), footR: step() };
+    this.feet = new Footwork(model.root);
     this.place(fighter);
   }
 
@@ -59,10 +51,7 @@ export class FighterAnimator {
     root.position.set(x, 0, z);
     root.rotation.y = facing;
     root.updateMatrixWorld();
-    for (const foot of FEET) {
-      this.steps[foot].spot.copy(root.localToWorld(new Vector3(...GUARD[foot])));
-      this.steps[foot].progress = 1;
-    }
+    this.feet.plant(GUARD);
   }
 
   react(event: CombatEvent) {
@@ -93,7 +82,10 @@ export class FighterAnimator {
     const rate = mood === 'out' ? 6.5 : isGrounded ? 7 : fighter.isBlocking ? 20 : 13;
     this.pose = blend(this.pose, goal, 1 - Math.exp(-seconds * rate));
     let shown = this.pose;
-    if (!isGrounded) shown = this.walk(shown, seconds);
+    if (!isGrounded) {
+      if (this.wasGrounded) this.feet.plant(shown);
+      shown = this.feet.walk(shown, seconds);
+    }
     this.wasGrounded = isGrounded;
     const { move } = fighter;
     if (mood === 'fight' && move) {
@@ -182,31 +174,6 @@ export class FighterAnimator {
     };
   }
 
-  /** Pés plantados: cada um só sai do chão quando ficou para trás, e nunca os dois juntos. */
-  private walk(pose: Pose, seconds: number): Pose {
-    const { root } = this.model;
-    const out = { ...pose };
-    FEET.forEach((foot, index) => {
-      const step = this.steps[foot];
-      const rest = this.steps[FEET[1 - index] ?? 'footL'];
-      const home = root.localToWorld(new Vector3(...pose[foot]));
-      if (this.wasGrounded) step.spot.copy(home);
-      const gap = Math.hypot(home.x - step.spot.x, home.z - step.spot.z);
-      if (step.progress >= 1 && gap > 0.11 && (rest.progress >= 0.6 || gap > 0.4)) {
-        step.from.copy(step.spot);
-        step.progress = 0;
-      }
-      if (step.progress < 1) {
-        step.progress = Math.min(1, step.progress + seconds / 0.17);
-        step.spot.lerpVectors(step.from, home, smooth(step.progress));
-      }
-      const local = root.worldToLocal(step.spot.clone());
-      const lift = Math.sin(step.progress * Math.PI) * 0.055;
-      out[foot] = [local.x, pose[foot][1] + lift, local.z];
-    });
-    return out;
-  }
-
   private withImpact(pose: Pose, seconds: number): Pose {
     for (const spring of [this.nod, this.twist, this.fold]) spring.step(Math.min(seconds, 1 / 30));
     const nod = clamp(this.nod.value, -0.9, 0.9);
@@ -219,5 +186,4 @@ export class FighterAnimator {
       hips: mixVec(pose.hips, [pose.hips[0], pose.hips[1], pose.hips[2] - 0.35], clamp(Math.abs(nod) * 0.25 + fold * 0.35)),
     };
   }
-
 }

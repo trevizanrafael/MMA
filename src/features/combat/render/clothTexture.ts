@@ -7,6 +7,19 @@ function draw(width: number, height: number, paint: (context: CanvasRenderingCon
   return canvas;
 }
 
+/** Uniforme do árbitro: a cintura fica no topo da textura, e a camisa é a última linha esticada. */
+export const uniformTexture = () =>
+  draw(64, 512, (context) => {
+    context.fillStyle = '#34393d';
+    context.fillRect(0, 0, 64, 512);
+    context.fillStyle = '#0c0e10';
+    // Sapato embaixo e cinto em cima.
+    context.fillRect(0, 484, 64, 28);
+    context.fillRect(0, 5, 64, 13);
+    context.fillStyle = '#121619';
+    context.fillRect(0, 0, 64, 5);
+  });
+
 /** Olho: esclera, íris castanha e pupila. */
 export const eyeTexture = () =>
   draw(256, 128, (context) => {
