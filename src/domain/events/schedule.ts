@@ -65,6 +65,20 @@ const ONE: OrgSchedule = {
   },
 };
 
+/** O KSW faz um evento numerado por mês, sem série menor. Continua a contagem real: o 124 foi em dezembro de 2026. */
+const KSW: OrgSchedule = {
+  weekday: 6,
+  everyWeeks: 4,
+  mainEvery: 1,
+  names: { main: 'KSW', fightNight: 'KSW' },
+  firstNumbers: { main: 125, fightNight: 125 },
+  cards: {
+    fightNight: { bouts: 9, titles: NO_TITLES },
+    main: { bouts: 9, titles: [1, 1, 2] },
+    historic: { bouts: 10, titles: HISTORIC_TITLES },
+  },
+};
+
 /** Liga regional fictícia, onde começa quem cria o próprio atleta. */
 const REGIONAL: OrgSchedule = {
   weekday: 0,
@@ -79,7 +93,7 @@ const REGIONAL: OrgSchedule = {
   },
 };
 
-const SCHEDULES: Record<string, OrgSchedule> = { ufc: UFC, pfl: PFL, one: ONE, [REGIONAL_ORG]: REGIONAL };
+const SCHEDULES: Record<string, OrgSchedule> = { ufc: UFC, pfl: PFL, one: ONE, ksw: KSW, [REGIONAL_ORG]: REGIONAL };
 export const scheduleOf = (orgId: string): OrgSchedule => SCHEDULES[orgId] ?? PFL;
 
 /** Um em cada cinco eventos grandes é histórico: UFC 340, UFC 345... */

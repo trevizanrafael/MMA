@@ -1,7 +1,8 @@
 # Dados e regras da carreira
 
 ## Fonte
-O catálogo vem de quatro páginas da Wikipédia em inglês: ranking do UFC e elencos do UFC, PFL e ONE.
+O catálogo vem de páginas da Wikipédia em inglês: ranking do UFC, elencos do UFC, PFL, ONE e KSW e a página do KSW, que traz o
+ranking e os campeões.
 O texto é CC BY-SA 4.0, que permite republicar com crédito e mesma licença. O crédito está na tela Créditos
 e a revisão exata de cada página fica em `sources`, dentro do próprio catálogo. Não há logos.
 
@@ -15,7 +16,7 @@ e a revisão exata de cada página fica em `sources`, dentro do próprio catálo
 ## Atualização
 `npm run catalog` baixa as páginas uma por vez, valida tudo e só então substitui `public/data/catalog.json`.
 Se algo falhar ou o formato mudar, o último catálogo válido permanece. É manual de propósito: revise o resultado
-antes de publicar. Atrás de um proxy, use `NODE_USE_ENV_PROXY=1`. Carreiras já iniciadas não mudam.
+antes de publicar. Com `--from <páginas>`, informe em `--date` o dia em que elas foram baixadas. Atrás de um proxy, use `NODE_USE_ENV_PROXY=1`. Carreiras já iniciadas não mudam.
 
 ## Fotos
 Vêm do Wikimedia Commons, só com licença que permite adaptar e republicar (CC BY, CC BY-SA, CC0 ou domínio público).
@@ -45,11 +46,13 @@ muda o resultado e não é gravada no save: a mesma luta conta sempre a mesma hi
 ## O que é real e o que é do jogo
 - **Real, na data do catálogo:** nome, apelido, país, idade, altura, cartel, categoria, cinturões e ranking.
 - **Ranking do UFC:** o "Meta", oficial desde junho de 2026. O do PFL é o da imprensa. O ONE não tem ranking na fonte.
+- **KSW:** a fonte não dá idade nem altura. Onze ranqueados não têm cartel nela e ficam de fora; os demais sobem para
+  ocupar as posições. O campeão interino do peso-pesado entra como primeiro do ranking.
 - **Do jogo:** OVR, chances, resultados, datas das lutas e a ordem abaixo dos ranqueados.
 
 ## Regras
 - **OVR:** campeão 92 e um ponto a menos por posição; fora do ranking, de 58 a 75 conforme o cartel. PFL e ONE têm
-  desconto de 6 pontos. Fórmula em `src/domain/fighter/estimateOvr.ts`. Só o OVR do
+  desconto de 6 pontos; o KSW, de 8. Fórmula em `src/domain/fighter/estimateOvr.ts`. Só o OVR do
   atleta do jogador muda, pela regra abaixo.
 - **Evolução:** vitória vale 3 pontos contra alguém 5 ou mais acima, 2 contra alguém do mesmo nível e 1 contra alguém bem
   abaixo; a partir de 85, um ponto a menos. Derrota custa 1, ou 2 contra alguém 8 ou mais abaixo, e nada contra alguém 8
@@ -99,11 +102,12 @@ A numeração do UFC e do ONE Fight Night continua a real; as demais séries com
 - **Saves:** esquema 4. As versões 1 a 3 são convertidas na memória e gravadas só na próxima jogada.
 
 ## Limitações conhecidas
-- Só UFC, PFL e ONE têm elenco nos dados, então só eles fazem eventos.
+- Só UFC, PFL, ONE e KSW têm elenco nos dados, então só eles fazem eventos, além da liga regional fictícia.
 - Sem lesões, contratos nem aposentadorias: o elenco de cada organização não muda.
 - Resultados de eventos ficam guardados por um ano; os cartéis nunca se perdem.
 - A Wikipédia é editada por voluntários: erros da página passam para o catálogo. Quatro ranqueados do PFL sem cartel
   na página ficaram de fora.
-- KSW, Cage Warriors, Oktagon e Rizin só têm a lista de campeões na fonte, sem elenco.
+- Cage Warriors, LFA e Jungle Fight só têm a lista de campeões na fonte, sem elenco; Oktagon não tem página.
+- Carreira começada antes da entrada do KSW ainda não mostra essa liga.
 - O save está na versão 3. Saves das versões 1 e 2 são convertidos ao abrir: tudo o que foi jogado
   fica. Vindo da versão 1, a luta marcada é trocada por outra e os demais atletas começam a lutar a partir daquela data. O original só é trocado na jogada seguinte.

@@ -3,7 +3,7 @@ import { goBackOr, replaceHash } from '../../app/navigation';
 import { CAREER_TABS, careerPath, PATHS, type CareerRoute, type CareerTab } from '../../app/routes';
 import { isInBackyard } from '../../domain/athlete/backyard';
 import { formatGameDate } from '../../domain/calendar/gameDate';
-import { isFictionalOrg, orgNameOf, ownDivision, type Career } from '../../domain/career/career';
+import { isFictionalOrg, orgNameOf, ownDivision, realOrgNames, type Career } from '../../domain/career/career';
 import { t } from '../../i18n/ptBR';
 import { Button } from '../../ui/Button';
 import { Chip } from '../../ui/Chip';
@@ -118,7 +118,7 @@ export function CareerScreen({ route }: { route: CareerRoute }) {
         <p className={styles.notice}>
           {orgNameOf(career, career.orgId)}, {ownDivision(career).name.toLowerCase()}.{' '}
           {isFictionalOrg(career, career.orgId) && 'Liga fictícia. '}
-          {career.created ? 'UFC, PFL e ONE têm dados reais até' : 'Dados reais até'} {formatGameDate(career.dataDate)}; depois
+          {career.created ? `${realOrgNames(career)} têm dados reais até` : 'Dados reais até'} {formatGameDate(career.dataDate)}; depois
           disso, tudo é simulado.
         </p>
       </Screen>

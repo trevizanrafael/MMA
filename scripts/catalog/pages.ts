@@ -5,6 +5,8 @@ export const PAGES = {
   ufc: 'List_of_current_UFC_fighters',
   pfl: 'List_of_current_PFL_fighters',
   one: 'List_of_current_ONE_fighters',
+  ksw: 'List_of_current_KSW_fighters',
+  kswRanking: 'Konfrontacja_Sztuk_Walki',
 } as const;
 export type PageKey = keyof typeof PAGES;
 
@@ -12,7 +14,7 @@ const DELAY_MS = 2000;
 const urlOf = (key: PageKey) => `https://en.wikipedia.org/wiki/${PAGES[key]}`;
 
 /**
- * Baixa as quatro páginas públicas uma por vez, com intervalo. Qualquer recusa
+ * Baixa as páginas públicas uma por vez, com intervalo. Qualquer recusa
  * (inclusive limite de acesso) interrompe tudo: não há tentativa de contornar.
  */
 export async function downloadPages(saveTo: string | null): Promise<Record<PageKey, string>> {
@@ -29,7 +31,14 @@ export async function downloadPages(saveTo: string | null): Promise<Record<PageK
 
 export function readPages(folder: string): Record<PageKey, string> {
   const read = (key: PageKey) => readFileSync(`${folder}/${key}.html`, 'utf8');
-  return { ranking: read('ranking'), ufc: read('ufc'), pfl: read('pfl'), one: read('one') };
+  return {
+    ranking: read('ranking'),
+    ufc: read('ufc'),
+    pfl: read('pfl'),
+    one: read('one'),
+    ksw: read('ksw'),
+    kswRanking: read('kswRanking'),
+  };
 }
 
 export function sourceOf(key: PageKey, html: string) {

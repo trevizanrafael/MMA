@@ -126,6 +126,10 @@ export const isFictionalOrg = (career: Career, orgId: string) =>
 export const orgNameOf = (career: Career, orgId: string) =>
   career.organizations.find(({ id }) => id === orgId)?.name ?? orgId;
 
+/** "UFC, PFL e ONE Championship": as ligas da carreira que vêm de dados reais. */
+export const realOrgNames = ({ organizations }: Career) =>
+  new Intl.ListFormat('pt-BR').format(organizations.filter(({ isFictional }) => !isFictional).map(({ name }) => name));
+
 export const totalRecord = ({ realRecord, gameRecord }: CareerFighter): FightRecord => ({
   wins: realRecord.wins + gameRecord.wins,
   losses: realRecord.losses + gameRecord.losses,

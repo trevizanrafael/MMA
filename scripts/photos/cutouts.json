@@ -174,5 +174,48 @@
         1
       ]
     ]
+  },
+  "ksw-pawel-pawlak": {
+    "model": "isnet",
+    "erase": [
+      [
+        0,
+        0,
+        0.34,
+        0.72
+      ],
+      [
+        0,
+        0.72,
+        0.27,
+        0.83
+      ],
+      [
+        0,
+        0.8,
+        0.14,
+        1
+      ]
+    ]
+  },
+  "ksw-artur-szpilka": {
+    "model": "isnet",
+    "erase": [
+      [
+        0,
+        0,
+        0.2,
+        0.62
+      ],
+      [
+        0,
+        0.62,
+        0.11,
+        0.74
+      ]
+    ]
+  },
+  "ksw-ibragim-chuzhigaev": {
+    "model": "isnet"
   }
 }

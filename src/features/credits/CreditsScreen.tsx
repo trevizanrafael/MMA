@@ -7,7 +7,7 @@ import { Screen } from '../../ui/Screen';
 import styles from './CreditsScreen.module.css';
 
 const SECTIONS = [
-  ['Projeto', 'MMA é um projeto independente, sem vínculo com UFC, PFL, ONE ou qualquer atleta citado.'],
+  ['Projeto', 'MMA é um projeto independente, sem vínculo com UFC, PFL, ONE, KSW ou qualquer atleta citado.'],
   ['Marca e ilustrações', 'Logotipo, ícone, arena, quintal e silhuetas foram desenhados em SVG para este jogo.'],
   ['Fontes', 'Barlow e Barlow Condensed, de Jeremy Tribby, sob a licença SIL Open Font License 1.1.'],
   ['Software', 'React e React DOM, sob a licença MIT.'],

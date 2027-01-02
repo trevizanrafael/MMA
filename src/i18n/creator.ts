@@ -3,7 +3,7 @@ import type { Base } from '../domain/athlete/profile';
 export const creatorText = {
   chooseTitle: 'Nova carreira',
   own: { title: 'Criar meu lutador', text: 'Começa no fundo de quintal e sobe na raça.' },
-  real: { title: 'Lutador real', text: 'Assume a carreira de quem já está no UFC, na PFL ou no ONE.' },
+  real: { title: 'Lutador real', text: 'Assume a carreira de quem já está no UFC, na PFL, no ONE ou no KSW.' },
   title: 'Crie seu lutador',
   steps: ['Identidade', 'Origem', 'Luta', 'Academia'],
   next: 'Continuar',

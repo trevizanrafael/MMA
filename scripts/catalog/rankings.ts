@@ -76,6 +76,40 @@ export function readPflRankings(tables: Table[]): Rankings {
   return rankings;
 }
 
+/** Grafias do ranking do KSW que diferem do elenco. Conferidas uma a uma: mesma pessoa, mesma divisão. */
+const KSW_SPELLINGS: Record<string, string> = {
+  'Vitalii Yakymenko': 'Vitaliy Yakimenko',
+  'Marcello Morelli': 'Marcelo Morelli',
+  'Madras Fleminas': 'Madars Fleminas',
+};
+
+/** O KSW também publica várias divisões por tabela, com campeão na linha "C" e a variação de posição depois do nome. */
+export function readKswRankings(tables: Table[]): Rankings {
+  const rankings: Rankings = new Map();
+  let columns: (DivisionRanking | null)[] = [];
+  for (const { cells } of tables.filter(({ section }) => section === 'Rankings').flatMap(({ rows }) => rows)) {
+    const [rank = '', ...names] = cells;
+    if (rank === 'Rank') {
+      columns = names.map((heading) => {
+        const label = divisionLabel(heading);
+        const ranking: DivisionRanking = { champion: null, ranked: [] };
+        if (label) rankings.set(label.id, ranking);
+        return label && ranking;
+      });
+      continue;
+    }
+    names.forEach((cell, column) => {
+      const ranking = columns[column];
+      const listed = cleanName(cell).replace(/\s*\d+$/, '');
+      if (!ranking || !listed) return;
+      const entry = { name: KSW_SPELLINGS[listed] ?? listed, record: null, country: null };
+      if (rank === 'C') ranking.champion = entry;
+      else if (/^\d+$/.test(rank)) ranking.ranked.push(entry);
+    });
+  }
+  return rankings;
+}
+
 /** Id do dono do cinturão BMF, marcado no ranking peso por peso do UFC. */
 export function readBmfChampion(tables: Table[]): string | null {
   for (const { header, rows } of tables) {

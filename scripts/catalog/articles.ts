@@ -22,6 +22,7 @@ export function articleTitles(catalog: Catalog, pages: Record<PageKey, string>):
     ['ufc', articleLinks([pages.ranking, pages.ufc])],
     ['pfl', articleLinks([pages.pfl])],
     ['one', articleLinks([pages.one])],
+    ['ksw', articleLinks([pages.ksw, pages.kswRanking])],
   ]);
   return new Map(
     Object.values(catalog.fighters).flatMap(({ id, name }) => {
