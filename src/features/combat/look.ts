@@ -1,5 +1,6 @@
 import type { Side } from '../../domain/fight/ending';
 import { createRandom, deriveSeed, pick } from '../../domain/random/random';
+import type { AthleteLook } from './athleteLooks';
 import type { FighterLook } from './render/fighterModel';
 import type { Rgb } from './render/skinTexture';
 
@@ -22,8 +23,26 @@ const FACE = ['jaw', 'chin', 'nose', 'bridge', 'brow', 'skull', 'cheeks', 'mouth
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 
-/** Corpo pela categoria e altura. Rosto e cabelo são genéricos, sorteados sempre iguais para o mesmo atleta. */
-export function lookOf({ id, heightCm, divisionId, limitKg, tone }: LookSource, side: Side): FighterLook {
+/** Atleta com modelagem própria usa a dele; os outros, um rosto genérico. */
+export function lookOf(source: LookSource, side: Side, special: AthleteLook | null = null): FighterLook {
+  const look = genericLook(source, side);
+  if (!special) return look;
+  const { morphs, ...own } = special;
+  const { muscle = 0, lean = 0, heavy = 0 } = look.morphs;
+  const file = `athletes/${source.id}`;
+  return {
+    ...look,
+    ...own,
+    morphs: { muscle, lean, heavy, ...morphs },
+    scalp: 1,
+    beard: 1,
+    masks: `${file}-hair.webp`,
+    tattoo: `${file}-ink.webp`,
+  };
+}
+
+/** Corpo pela categoria e altura. Rosto e cabelo são sorteados, sempre iguais para o mesmo atleta. */
+function genericLook({ id, heightCm, divisionId, limitKg, tone }: LookSource, side: Side): FighterLook {
   const random = createRandom(deriveSeed(0, `aparência-${id}`));
   const isFemale = divisionId.startsWith('womens-');
   const height = clamp((heightCm ?? (isFemale ? 152 : 142) + limitKg * (isFemale ? 0.24 : 0.45)) / 100, 1.5, 2.08);
@@ -40,6 +59,7 @@ export function lookOf({ id, heightCm, divisionId, limitKg, tone }: LookSource, 
   for (const part of FACE) morphs[part] = spread(0.65);
   const scalp = pick(random, [0.5, 0.9, 1, 1]);
   const hair = isFemale ? 'ponytail01' : random() < 0.6 ? pick(random, ['short02', 'short04']) : null;
+  const beard = isFemale ? 0 : pick(random, [0, 0.35, 0.7, 0.9]);
   return {
     sex: isFemale ? 'female' : 'male',
     morphs,
@@ -49,6 +69,7 @@ export function lookOf({ id, heightCm, divisionId, limitKg, tone }: LookSource, 
     tone: tone ?? pick(random, TONES),
     hairColor: pick(random, HAIR_COLORS),
     scalp: hair ? 1 : scalp,
-    beard: isFemale ? 0 : pick(random, [0, 0.35, 0.7, 0.9]),
+    beard,
+    fur: { top: hair ? 0 : 0.5, side: hair ? 0 : 0.25, beard: beard * 0.7, chin: beard * 1.3, curl: 0 },
   };
 }

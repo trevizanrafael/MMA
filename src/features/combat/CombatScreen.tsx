@@ -18,6 +18,7 @@ import type { EntranceCue } from './entranceScript';
 import { EntranceBanner } from './EntranceBanner';
 import { FightControls } from './controls';
 import { Hud } from './Hud';
+import { readAthleteLook } from './athleteLooks';
 import { lookOf } from './look';
 import { PauseMenu } from './PauseMenu';
 import { readPhotoTone } from './photoTone';
@@ -81,17 +82,19 @@ export default function CombatScreen({ fight, onLeave, onFinish }: CombatScreenP
     const { fight: bout, photos: pictures, own: mine, isStill: still } = opening.current;
     const urlOf = (id: string) => (mine?.id === id ? mine.data : pictures[id] ? photoUrl(pictures[id]) : null);
     const open = async () => {
-      const [{ FightSession }, ...tones] = await Promise.all([
+      const [{ FightSession }, redLook, blueLook, ...tones] = await Promise.all([
         import('./session'),
+        readAthleteLook(bout.red.id),
+        readAthleteLook(bout.blue.id),
         readPhotoTone(urlOf(bout.red.id)),
         readPhotoTone(urlOf(bout.blue.id)),
       ]);
-      const look = (side: Side, tone: (typeof tones)[number]) =>
-        lookOf({ id: bout[side].id, heightCm: bout[side].heightCm, divisionId: bout.divisionId, limitKg: bout.limitKg, tone }, side);
+      const look = (side: Side, tone: (typeof tones)[number], special: typeof redLook) =>
+        lookOf({ id: bout[side].id, heightCm: bout[side].heightCm, divisionId: bout.divisionId, limitKg: bout.limitKg, tone }, side, special);
       const created = await FightSession.create({
         canvas: element,
         corners: bout.corners,
-        looks: { red: look('red', tones[0]), blue: look('blue', tones[1]) },
+        looks: { red: look('red', tones[0], redLook), blue: look('blue', tones[1], blueLook) },
         names: { red: splitName(bout.red.name).last, blue: splitName(bout.blue.name).last },
         rounds: bout.rounds,
         venue: bout.venue,

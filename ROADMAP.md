@@ -149,6 +149,7 @@ Autorizada pelo proprietário em 01/01/2027, junto com a modelagem 3D dos lutado
 - **v0.6.0:** entradas em 3D na arena e no quintal, com música própria, encarada e opção de pular. Corrige a luta jogada no quintal, que não abria.
 - **v0.7.0:** nove golpes novos (frontal, rodados, cotoveladas, arremesso, joelhada no chão, pedalada) e a saída para voltar em pé.
 - **v0.8.0:** clinch: agarrar, prensar na grade, bater colado, arremessar, inverter e soltar. Comandos em abas.
+- **v0.9.0:** modelagem própria dos campeões e do top 5 de cada divisão do UFC; cabelo e barba com volume para todos.
 - **Depois:** a definir com o proprietário.
 
 Treino, fama, fãs, multiplayer, loja e contas continuam fora até nova autorização.

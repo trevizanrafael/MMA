@@ -5,7 +5,6 @@ import {
   CanvasTexture,
   Color,
   DoubleSide,
-  Float32BufferAttribute,
   Group,
   Matrix4,
   Mesh,
@@ -20,6 +19,11 @@ import {
   type Material,
 } from 'three';
 import { BONES, loadBody, shapeBody, type BodySex, type BodyShape, type BoneName } from './bodyData';
+import { createBraids } from './braids';
+import { createFur, type FurStyle } from './furShell';
+import { createHair, type HairHeader } from './hairModel';
+import { loadModel } from './modelFile';
+import { smoothNormals } from './normals';
 import { eyeTexture, shortsTexture, uniformTexture } from './clothTexture';
 import { loadImage, paintSkin, type Grooming } from './skinTexture';
 
@@ -31,6 +35,16 @@ export interface FighterLook extends Grooming {
   morphs: Record<string, number>;
   /** Cabelo em mechas; null fica só com o cabelo rente pintado. */
   hair: string | null;
+  /** Altura em que as mechas são aparadas, em metros a partir da base do crânio. */
+  hairCut?: number;
+  /** Ondulação das mechas, em metros. */
+  hairWave?: number;
+  /** Tranças de luta caindo da nuca. */
+  braids?: 1 | 2;
+  /** Volume do cabelo curto e da barba. */
+  fur?: FurStyle;
+  /** Cor da íris; sem valor, castanha. */
+  eyes?: string;
   height: number;
   shorts: string;
   trim: string;
@@ -46,38 +60,16 @@ export interface FighterModel {
   dispose: () => void;
 }
 
-function geometryOf(shape: BodyShape): BufferGeometry {
-  const { position, relief, index, weld } = shape;
-  const sums = new Float32Array((Math.max(...sample(weld)) + 1) * 3);
-  const a = new Vector3();
-  const b = new Vector3();
-  const c = new Vector3();
-  for (let at = 0; at < index.length; at += 3) {
-    const corners = [index[at] ?? 0, index[at + 1] ?? 0, index[at + 2] ?? 0] as const;
-    a.fromArray(relief, corners[0] * 3);
-    b.fromArray(relief, corners[1] * 3).sub(a);
-    c.fromArray(relief, corners[2] * 3).sub(a);
-    b.cross(c);
-    for (const corner of corners) {
-      const place = (weld[corner] ?? 0) * 3;
-      sums[place] = (sums[place] ?? 0) + b.x;
-      sums[place + 1] = (sums[place + 1] ?? 0) + b.y;
-      sums[place + 2] = (sums[place + 2] ?? 0) + b.z;
-    }
-  }
-  const normals = new Float32Array(position.length);
-  weld.forEach((point, vertex) => a.fromArray(sums, point * 3).normalize().toArray(normals, vertex * 3));
+function geometryOf(shape: BodyShape, normals: Float32Array): BufferGeometry {
   const geometry = new BufferGeometry();
-  geometry.setAttribute('position', new Float32BufferAttribute(position, 3));
-  geometry.setAttribute('normal', new Float32BufferAttribute(normals, 3));
-  geometry.setAttribute('uv', new Float32BufferAttribute(shape.uv, 2));
+  geometry.setAttribute('position', new BufferAttribute(shape.position, 3));
+  geometry.setAttribute('normal', new BufferAttribute(normals, 3));
+  geometry.setAttribute('uv', new BufferAttribute(shape.uv, 2));
   geometry.setAttribute('skinIndex', new BufferAttribute(shape.skinIndex, 4));
   geometry.setAttribute('skinWeight', new BufferAttribute(shape.skinWeight, 4, true));
-  geometry.setIndex(new BufferAttribute(index, 1));
+  geometry.setIndex(new BufferAttribute(shape.index, 1));
   return geometry;
 }
-/** Maior valor sem estourar a pilha de argumentos. */
-const sample = (values: Uint32Array) => [values.reduce((top, value) => Math.max(top, value), 0)];
 
 function skeletonOf({ joints, parents }: BodyShape) {
   const rest = {} as Record<BoneName, Vector3>;
@@ -107,10 +99,10 @@ const textureOf = (source: HTMLCanvasElement | HTMLImageElement) => {
   return texture;
 };
 
-function addEyes(head: Bone, shape: BodyShape, resources: Set<{ dispose: () => void }>) {
+function addEyes(head: Bone, shape: BodyShape, color: string | undefined, resources: Set<{ dispose: () => void }>) {
   const [x, y, z, radius] = shape.eye;
   const geometry = new SphereGeometry(radius, 20, 14);
-  const material = new MeshPhysicalMaterial({ map: textureOf(eyeTexture()), roughness: 0.12, clearcoat: 1 });
+  const material = new MeshPhysicalMaterial({ map: textureOf(eyeTexture(color)), roughness: 0.12, clearcoat: 1 });
   resources.add(geometry).add(material);
   const center = new Vector3().fromArray(shape.joints, BONES.indexOf('head') * 3);
   for (const side of [-1, 1]) {
@@ -123,16 +115,18 @@ function addEyes(head: Bone, shape: BodyShape, resources: Set<{ dispose: () => v
 }
 
 export async function createFighter(look: FighterLook): Promise<FighterModel> {
-  const [buffer, skinImage, hairImage] = await Promise.all([
+  const [body, painted, hairFile, hairImage] = await Promise.all([
     loadBody(look.sex),
     paintSkin(look.sex, look),
+    look.hair ? loadModel<HairHeader>(look.hair) : null,
     look.hair ? loadImage(`${look.hair}.webp`) : null,
   ]);
-  const shape = shapeBody(buffer, look.sex, look.morphs);
-  const geometry = geometryOf(shape);
+  const shape = shapeBody(body, look.sex, look.morphs);
+  const normals = smoothNormals(shape.relief, shape.index, shape.weld);
+  const geometry = geometryOf(shape, normals);
   const resources = new Set<{ dispose: () => void }>([geometry]);
   const skin = new MeshPhysicalMaterial({
-    map: textureOf(skinImage),
+    map: textureOf(painted.skin),
     roughness: 0.52,
     clearcoat: 0.18,
     clearcoatRoughness: 0.45,
@@ -148,16 +142,10 @@ export async function createFighter(look: FighterLook): Promise<FighterModel> {
     if (name === 'skin' || (name === 'skin:under' && !look.outfit)) geometry.addGroup(start, count, 0);
     else if (name === 'uniform') {
       if (look.outfit === 'referee') geometry.addGroup(start, count, 3);
-    } else if (look.outfit === 'referee' && !name.startsWith('hair:')) continue;
+    } else if (look.outfit === 'referee') continue;
     else if (name === 'shorts') geometry.addGroup(start, count, 1);
     else if (name === 'top') geometry.addGroup(start, count, 3);
     else if (name === 'gloves') geometry.addGroup(start, count, 2);
-    else if (name === `hair:${look.hair}` && hairImage) {
-      materials.push(
-        new MeshStandardMaterial({ map: textureOf(hairImage), color: new Color(`rgb(${look.hairColor.map((value) => Math.min(255, Math.round(value * 1.7))).join(',')})`), alphaTest: 0.35, side: DoubleSide, roughness: 0.6 }),
-      );
-      geometry.addGroup(start, count, 4);
-    }
   }
   const { rest, bones, skeleton } = skeletonOf(shape);
   const mesh = new SkinnedMesh(geometry, materials);
@@ -167,7 +155,19 @@ export async function createFighter(look: FighterLook): Promise<FighterModel> {
   const root = new Group();
   root.add(bones.pelvis, mesh);
   mesh.bind(skeleton, new Matrix4());
-  addEyes(bones.head, shape, resources);
+  addEyes(bones.head, shape, look.eyes, resources);
+  const extras: Mesh[] = [];
+  if (hairFile && hairImage) extras.push(createHair(hairFile, shape, textureOf(hairImage), look));
+  if (extras[0]) bones.head.add(extras[0]);
+  if (look.braids) {
+    const { group, meshes } = createBraids(shape, rest.head, look.braids, look.hairColor);
+    bones.head.add(group);
+    extras.push(...meshes);
+  }
+  const fur = look.fur && createFur(shape, normals, painted.masks, look.fur, { hair: look.hairColor, beard: look.beardColor ?? look.hairColor }, skeleton);
+  if (fur) extras.push(fur);
+  if (fur) root.add(fur);
+  for (const { geometry: shell, material } of extras) resources.add(shell).add(material as Material);
   const natural = shape.position.reduce((top, value, place) => (place % 3 === 1 ? Math.max(top, value) : top), 0);
   root.scale.setScalar(look.height / Math.min(natural, 1.95));
   for (const material of materials) resources.add(material);

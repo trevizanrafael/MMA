@@ -127,28 +127,3 @@ def flat_uv(part, rest, low, high):
     is_back = spot[:, 2] < middle
     across = np.clip(np.where(is_back, -1, 1) * spot[:, 0] / 5 + 0.5, 0.01, 0.99) * 0.5
     part.uv = np.stack([across + 0.5 * is_back, np.clip((spot[:, 1] - low) / (high - low), 0, 1)], 1)
-
-
-def hair_part(folder, name):
-    """Cabelo do MakeHuman: cada ponto segue um triângulo da cabeça."""
-    data = np.load(folder / f'{name}.npz')
-    rows, scales = [], {}
-    for line in open(folder / f'{name}.mhclo'):
-        words = line.split()
-        if not words:
-            continue
-        if words[0] in ('x_scale', 'y_scale', 'z_scale'):
-            scales[words[0][0]] = (int(words[1]), int(words[2]), float(words[3]))
-        elif words[0].isdigit() and len(words) == 1:
-            rows.append([int(words[0])] * 3 + [1, 0, 0, 0, 0, 0])
-        elif words[0].isdigit() and len(words) == 9:
-            rows.append([float(word) for word in words])
-    table = np.array(rows)
-    refs, shares, offsets = table[:, :3].astype(int), table[:, 3:6], table[:, 6:9]
-
-    def place(coords):
-        scale = np.array([abs(coords[a][i] - coords[b][i]) / size
-                          for i, (a, b, size) in enumerate(scales[axis] for axis in 'xyz')])
-        return (coords[refs] * shares[:, :, None]).sum(1) + offsets * scale
-
-    return cut(f'hair:{name}', data['fvert'].astype(int), data['fuvs'].astype(int), data['texco'], np.ones(len(rows)), place)

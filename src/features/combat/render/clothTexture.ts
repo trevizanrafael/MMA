@@ -20,15 +20,18 @@ export const uniformTexture = () =>
     context.fillRect(0, 0, 64, 5);
   });
 
-/** Olho: esclera, íris castanha e pupila. */
-export const eyeTexture = () =>
+/** Tom claro da íris; a borda escurece sozinha. */
+const BROWN = '#6b4526';
+
+/** Olho: esclera, íris e pupila. */
+export const eyeTexture = (color = BROWN) =>
   draw(256, 128, (context) => {
     context.fillStyle = '#e9e2da';
     context.fillRect(0, 0, 256, 128);
     const iris = context.createRadialGradient(128, 64, 4, 128, 64, 19);
-    iris.addColorStop(0, '#6b4526');
-    iris.addColorStop(0.8, '#3a2312');
-    iris.addColorStop(1, '#1c110a');
+    iris.addColorStop(0, color);
+    iris.addColorStop(0.75, `color-mix(in srgb, ${color} 62%, #0a0806)`);
+    iris.addColorStop(1, `color-mix(in srgb, ${color} 25%, #0a0806)`);
     context.fillStyle = iris;
     context.beginPath();
     context.arc(128, 64, 19, 0, Math.PI * 2);

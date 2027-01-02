@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import type { AthleteLook } from './athleteLooks';
 import { lookOf, type LookSource } from './look';
 
 const fighter: LookSource = { id: 'a', heightCm: 178, divisionId: 'lightweight', limitKg: 70.3, tone: null };
@@ -22,5 +23,20 @@ describe('lookOf', () => {
     expect(woman).toMatchObject({ sex: 'female', beard: 0 });
     expect(woman.height).toBeGreaterThan(1.5);
     expect(woman.height).toBeLessThan(1.75);
+  });
+
+  it('usa a modelagem própria do atleta e mantém a cor do canto', () => {
+    const special: AthleteLook = {
+      morphs: { muscle: 0.3, jaw: 0.5 },
+      tone: [180, 120, 90],
+      hair: null,
+      hairColor: [20, 17, 16],
+      fur: { top: 1, side: 0.5, beard: 1, chin: 2, curl: 0 },
+    };
+    const look = lookOf({ ...fighter, tone: [200, 150, 120] }, 'red', special);
+    expect(look).toMatchObject({ tone: [180, 120, 90], masks: 'athletes/a-hair.webp', tattoo: 'athletes/a-ink.webp' });
+    expect(look.morphs).toMatchObject({ muscle: 0.3, jaw: 0.5 });
+    expect(look.morphs.nose).toBeUndefined();
+    expect(look.gloves).toBe(lookOf(fighter, 'red').gloves);
   });
 });

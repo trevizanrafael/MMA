@@ -31,8 +31,27 @@ Licença: a comunidade MakeHuman distribui esses recursos hoje como CC0 1.0. A c
 O árbitro (`render/referee.ts`) usa o mesmo corpo masculino com um uniforme próprio. É só cena: quem encerra a luta é o motor.
 No quintal não há árbitro.
 
-Os rostos são genéricos e sorteados. Nenhum imita uma pessoa real. Da foto do atleta sai apenas o tom da pele;
-altura e porte vêm da altura e da divisão dele.
+Quem não tem modelagem própria usa um rosto sorteado, sempre o mesmo para o mesmo atleta. Da foto dele sai apenas o tom da
+pele; altura e porte vêm da altura e da divisão.
+
+### Atletas com modelagem própria (v0.9.0)
+
+Os campeões e o top 5 de cada divisão do UFC, pelo ranking da data do catálogo, têm rosto, cabelo, barba, físico e tatuagens
+feitos um a um em `scripts/fighters3d`:
+
+- `faces.json`: proporções do rosto, em pesos das formas do MakeHuman, e tom de pele. Foram medidos com um detector de pontos
+  do rosto em fotos públicas; nenhuma foto, recorte ou textura de foto vai para o jogo.
+- `looks_*.py`: corte, barba, sobrancelha, físico e tatuagens descritos à mão. `motifs.py` tem os desenhos das tatuagens, todos
+  originais: lembram o estilo e o lugar de cada uma, sem copiar a arte.
+- `paint_athletes.py` pinta tudo e grava `public/models/athletes.json` e duas imagens por atleta. No jogo, só as dos dois que vão
+  lutar são baixadas.
+
+```bash
+python3 -I scripts/fighters3d/paint_athletes.py <pasta makehuman/data> public/models [ids...]
+```
+
+Cabelo curto e barba são cascas da pele com fios (`render/furShell.ts`); cabelo longo é a malha do MakeHuman refeita sobre o
+crânio de cada um (`render/hairModel.ts`). Quem entrar no top 5 depois usa o rosto sorteado até ganhar o seu.
 
 ## Entradas
 

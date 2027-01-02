@@ -48,8 +48,9 @@ export function CreditsScreen() {
           <dd>
             Gerados para este jogo com a malha, as formas, as peles e os cabelos do{' '}
             <a href="http://www.makehumancommunity.org/">MakeHuman</a>, que hoje os distribui como{' '}
-            <a href="https://creativecommons.org/publicdomain/zero/1.0/deed.pt-br">CC0 1.0</a>. Os rostos na luta são genéricos e
-            não representam os atletas.
+            <a href="https://creativecommons.org/publicdomain/zero/1.0/deed.pt-br">CC0 1.0</a>. Os atletas do top 5
+            do UFC têm modelo próprio, esculpido para este jogo sobre essa base: é uma interpretação, sem vínculo com eles nem com
+            o UFC. Os demais usam rostos sorteados.
           </dd>
         </div>
         <div>
