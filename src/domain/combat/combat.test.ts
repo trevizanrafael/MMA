@@ -58,6 +58,20 @@ it('a dificuldade muda de verdade a chance do jogador', () => {
   expect(wins('easy')).toBeGreaterThan(wins('hard') + 15);
 });
 
+it('o computador nunca fica parado esperando diante de um adversário imóvel', () => {
+  for (let seed = 1; seed <= 60; seed += 1) {
+    const random = createRandom(seed);
+    const combat = createCombat(corner(87, seed + 1), corner(82, seed + 2), 3, 45);
+    const brain = createBrain('blue', 'normal', random);
+    let quiet = 0;
+    while (!combat.finish && !combat.isResting) {
+      stepCombat(combat, { blue: brain(combat, STEP) }, random);
+      quiet = combat.blue.move || combat.submission ? 0 : quiet + STEP;
+      expect(quiet, `semente ${seed}`).toBeLessThan(7);
+    }
+  }
+});
+
 describe('golpes', () => {
   const close = () => {
     const combat = createCombat(corner(80, 1), corner(80, 2), 3, 60);

@@ -65,7 +65,8 @@ export function createBrain(side: Side, level: Level, random: Random): (combat: 
       move = next;
       queue.shift();
     }
-    const goal = next && !isReady ? 0.85 : range;
+    // Chega até o alcance do golpe escolhido: parar antes dele deixaria os dois se olhando para sempre.
+    const goal = next && !isReady ? MOVES[next].reach - 0.16 : range;
     const toward = gap > goal + 0.12 ? 1 : gap < goal - 0.12 ? -0.8 : 0;
     const ux = (rival.x - me.x) / Math.max(gap, 0.01);
     const uz = (rival.z - me.z) / Math.max(gap, 0.01);
