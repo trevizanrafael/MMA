@@ -1,4 +1,5 @@
 import { CatmullRomCurve3, Color, Group, Mesh, MeshStandardMaterial, SphereGeometry, TubeGeometry, Vector3 } from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { BodyShape } from './bodyData';
 import type { Rgb } from './skinTexture';
 
@@ -20,6 +21,37 @@ export function createBun({ eye }: BodyShape, head: Vector3, color: Rgb): Mesh {
   geometry.computeVertexNormals();
   const mesh = new Mesh(geometry, hairMaterial(color));
   mesh.position.set(0, eye[1] + 0.135, eye[2] - 0.135).sub(head);
+  mesh.castShadow = true;
+  return mesh;
+}
+
+/** Dreads: cordões curtos que nascem por toda a cabeça e caem para fora. */
+export function createLocks({ eye }: BodyShape, head: Vector3, length: number, color: Rgb): Mesh {
+  const center = new Vector3(0, eye[1] + 0.03, eye[2] - 0.088);
+  const count = 74;
+  const cords = Array.from({ length: count }, (_, index) => {
+    // Espiral que espalha as raízes por igual, da coroa até pouco acima das orelhas.
+    const up = 1 - ((index + 0.5) / count) * 0.72;
+    const turn = index * 2.39996;
+    const flat = Math.sqrt(1 - up * up);
+    const out = new Vector3(Math.sin(turn) * flat, up, Math.cos(turn) * flat);
+    const root = out.clone().multiply(new Vector3(0.077, 0.1, 0.098));
+    const wild = Math.sin(index * 12.9898) * 0.5 + 0.5;
+    // Na testa, o cordão é mais curto para não tampar os olhos.
+    const reach = length * (0.75 + wild * 0.4) * (out.z > 0.5 ? 0.6 : 1);
+    const side = new Vector3(out.x, 0, out.z).normalize();
+    const path = new CatmullRomCurve3([
+      root.clone().multiplyScalar(0.96),
+      root.clone().addScaledVector(out, 0.016),
+      root.clone().addScaledVector(side, 0.026).add(new Vector3(0, -reach * 0.4 + up * 0.012, 0)),
+      root.clone().addScaledVector(side, 0.024 + wild * 0.008).add(new Vector3((wild - 0.5) * 0.02, -reach, 0)),
+    ]);
+    return new TubeGeometry(path, 9, 0.0058, 6);
+  });
+  const geometry = mergeGeometries(cords);
+  for (const cord of cords) cord.dispose();
+  const mesh = new Mesh(geometry, hairMaterial(color));
+  mesh.position.copy(center).sub(head);
   mesh.castShadow = true;
   return mesh;
 }

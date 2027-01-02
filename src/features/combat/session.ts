@@ -173,10 +173,10 @@ export class FightSession {
     const { finish } = this.combat;
     if (this.phase === 'corner') return { red: 'rest', blue: 'rest' };
     if (!finish) return { red: 'fight', blue: 'fight' };
-    // Na decisão, os dois esperam as papeletas.
-    if (!finish.winner || finish.ending.method === 'decision') return { red: 'rest', blue: 'rest' };
-    const isOut = finish.ending.method === 'ko' || finish.ending.method === 'tko';
-    const lost = isOut ? 'out' : 'beaten';
+    // Na decisão, os dois esperam as papeletas; anunciado o resultado, só um comemora.
+    const { method } = finish.ending;
+    if (!finish.winner || (method === 'decision' && this.phase !== 'over')) return { red: 'rest', blue: 'rest' };
+    const lost = method === 'decision' ? 'rest' : method === 'ko' || method === 'tko' ? 'out' : 'beaten';
     return finish.winner === 'red' ? { red: 'victory', blue: lost } : { red: lost, blue: 'victory' };
   }
 

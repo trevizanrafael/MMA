@@ -154,6 +154,7 @@ Autorizada pelo proprietário em 01/01/2027, junto com a modelagem 3D dos lutado
   abafado, marcas no corpo e sangue na lona.
 - **v0.11.0:** identidade por organização: cores, palco, painel de LED, grade e lona de cada liga, e um cinturão desenhado para
   cada uma, mais o BMF. O campeão entra com ele na cintura. Modelagem própria de mais 24 atletas do top 15.
+- **v0.12.0:** mais 34 atletas do top 15 com modelagem própria (122 no total), dreads, e o vencedor comemora com o cinturão na cintura.
 - **Depois:** a definir com o proprietário.
 
 Treino, fama, fãs, multiplayer, loja e contas continuam fora até nova autorização.

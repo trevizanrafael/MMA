@@ -8,7 +8,7 @@ const { fighters } = JSON.parse(readFileSync('public/data/catalog.json', 'utf8')
 
 describe('athletes.json', () => {
   it('tem todos os arquivos que cada atleta usa', () => {
-    expect(Object.keys(looks).length).toBeGreaterThanOrEqual(88);
+    expect(Object.keys(looks).length).toBeGreaterThanOrEqual(122);
     for (const [id, { hair, morphs, tone }] of Object.entries(looks)) {
       expect(fighters, id).toHaveProperty([id]);
       const files = [`athletes/${id}-hair.webp`, `athletes/${id}-ink.webp`, ...(hair ? [`${hair}.bin`, `${hair}.webp`] : [])];

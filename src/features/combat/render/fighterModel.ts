@@ -20,7 +20,7 @@ import {
 } from 'three';
 import { createBelt } from './beltModel';
 import { BONES, loadBody, shapeBody, type BodySex, type BodyShape, type BoneName } from './bodyData';
-import { createBraids, createBun } from './braids';
+import { createBraids, createBun, createLocks } from './braids';
 import { createFur, type FurStyle } from './furShell';
 import { createHair, type HairHeader } from './hairModel';
 import { loadModel } from './modelFile';
@@ -45,6 +45,8 @@ export interface FighterLook extends Grooming {
   braids?: 1 | 2;
   /** Coque no alto da cabeça. */
   bun?: boolean;
+  /** Comprimento dos dreads, em metros. */
+  locks?: number;
   /** Volume do cabelo curto e da barba. */
   fur?: FurStyle;
   /** Cor da íris; sem valor, castanha. */
@@ -171,10 +173,10 @@ export async function createFighter(look: FighterLook): Promise<FighterModel> {
     bones.head.add(group);
     extras.push(...meshes);
   }
-  if (look.bun) {
-    const bun = createBun(shape, rest.head, look.hairColor);
-    bones.head.add(bun);
-    extras.push(bun);
+  for (const piece of [look.bun && createBun(shape, rest.head, look.hairColor), look.locks && createLocks(shape, rest.head, look.locks, look.hairColor)]) {
+    if (!piece) continue;
+    bones.head.add(piece);
+    extras.push(piece);
   }
   const fur = look.fur && createFur(shape, normals, painted.masks, look.fur, { hair: look.hairColor, beard: look.beardColor ?? look.hairColor }, skeleton);
   if (fur) extras.push(fur);

@@ -16,6 +16,7 @@ export interface AthleteLook {
   hairWave?: number;
   braids?: 1 | 2;
   bun?: boolean;
+  locks?: number;
   fur: FurStyle;
 }
 
