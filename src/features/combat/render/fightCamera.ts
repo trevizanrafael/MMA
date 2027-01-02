@@ -1,7 +1,7 @@
 import { PerspectiveCamera, Vector3 } from 'three';
 import type { Combat } from '../../../domain/combat/state';
 
-export type Shot = 'intro' | 'fight' | 'corner' | 'finish';
+export type Shot = 'intro' | 'fight' | 'corner' | 'finish' | 'replay' | 'fallen';
 
 /** Abertura vertical normal e a horizontal mínima, em graus. */
 const LENS = 34;
@@ -16,6 +16,7 @@ export class FightCamera {
   private distance = 5;
   private height = 1.6;
   private shake = 0;
+  private isCut = false;
   private time = 0;
   /** Direita da tela, no tatame: o que o controle chama de direita. */
   readonly right = new Vector3(1, 0, 0);
@@ -32,6 +33,12 @@ export class FightCamera {
     this.camera.updateProjectionMatrix();
   }
 
+  /** Corte seco: a próxima imagem já começa no enquadramento novo, girada em `turn` radianos. */
+  cut(turn = 0) {
+    this.angle += turn;
+    this.isCut = true;
+  }
+
   kick(force: number) {
     this.shake = Math.min(0.09, this.shake + force);
   }
@@ -39,7 +46,7 @@ export class FightCamera {
   update(combat: Combat, shot: Shot, dt: number, focus: Vector3 | null, isStill: boolean) {
     const { red, blue, ground, submission, finish } = combat;
     this.time += dt;
-    const ease = (rate: number) => 1 - Math.exp(-dt * rate);
+    const ease = (rate: number) => (this.isCut ? 1 : 1 - Math.exp(-dt * rate));
     const middle = new Vector3((red.x + blue.x) / 2, 1.12, (red.z + blue.z) / 2);
     const gap = Math.hypot(red.x - blue.x, red.z - blue.z);
     let distance = 3.35 + gap * 0.95;
@@ -49,7 +56,7 @@ export class FightCamera {
       const line = Math.atan2(blue.x - red.x, blue.z - red.z);
       const wanted = [line - Math.PI / 2, line + Math.PI / 2].map((angle) => Math.atan2(Math.sin(angle - this.angle), Math.cos(angle - this.angle)));
       const turn = wanted.reduce((best, angle) => (Math.abs(angle) < Math.abs(best) ? angle : best));
-      if (shot !== 'finish') this.angle += turn * ease(1.5);
+      if (shot === 'fight' || shot === 'corner' || shot === 'intro') this.angle += turn * ease(1.5);
     }
     if (ground && shot === 'fight') {
       middle.y = submission ? 0.45 : 0.66;
@@ -73,10 +80,19 @@ export class FightCamera {
       const turn = Math.atan2(Math.sin(wanted - this.angle), Math.cos(wanted - this.angle));
       this.angle += turn * ease(isStill ? 60 : 0.9);
     }
+    if (shot === 'replay' || shot === 'fallen') {
+      // Quem cai precisa continuar no quadro.
+      const isFallen = shot === 'fallen';
+      middle.y = isFallen ? 0.75 : middle.y;
+      distance = (isFallen ? 3.5 : 2.5) + gap * 0.5;
+      height = ground ? 0.9 : 1.15;
+      this.angle += isStill ? 0 : dt * 0.35;
+    }
     distance *= this.stretch;
     this.target.lerp(middle, ease(5));
     this.distance += (distance - this.distance) * ease(2.6);
     this.height += (height - this.height) * ease(2.4);
+    this.isCut = false;
     this.camera.position.set(
       this.target.x + Math.sin(this.angle) * this.distance,
       this.height,

@@ -4,7 +4,7 @@ import type { Side } from '../../domain/fight/ending';
 import { combatText as text } from '../../i18n/combat';
 import type { Stance } from './controls';
 
-export type Phase = 'ready' | 'fight' | 'corner' | 'ending' | 'over';
+export type Phase = 'ready' | 'fight' | 'corner' | 'ending' | 'replay' | 'over';
 
 export interface CornerStatus {
   head: number;

@@ -1,0 +1,25 @@
+.replay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.replay > * {
+  display: flex;
+  align-items: center;
+  min-height: 11dvh;
+  margin: 0;
+  padding: var(--space-2) max(var(--space-5), env(safe-area-inset-right)) var(--space-2) max(var(--space-5), env(safe-area-inset-left));
+  background: #000;
+}
+
+.replay > p {
+  color: var(--lime);
+  font: italic 800 clamp(1.75rem, 4vw, 3rem) / 1 var(--font-display);
+}
+
+.replay > div {
+  justify-content: end;
+}

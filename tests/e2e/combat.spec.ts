@@ -45,6 +45,38 @@ test('a luta começa, responde ao teclado, pausa e sai sem gravar nada', async (
   await expect(page.getByRole('button', { name: 'Lutar', exact: true })).toBeVisible();
 });
 
+test('nocaute: replay, resultado e veredito gravados na carreira', async ({ page }) => {
+  test.setTimeout(150_000);
+  // A gravação do replay clona a luta a cada quadro: aqui ela também deixa o rival por um fio.
+  await page.addInitScript(() => {
+    const clone = window.structuredClone;
+    window.structuredClone = (value, options) => {
+      const fight = value as { blue?: { health?: { head: number }; isBlocking: boolean }; clock?: number };
+      if (fight.blue?.health && fight.clock !== undefined) fight.blue.health.head = Math.min(fight.blue.health.head, 1);
+      return clone(value, options);
+    };
+  });
+  await enterArena(page);
+  const skip = page.getByRole('button', { name: 'Pular' });
+  await expect(async () => {
+    await page.keyboard.down('d');
+    await page.keyboard.press('j');
+    await page.keyboard.press('k');
+    await expect(skip).toBeVisible({ timeout: 300 });
+  }).toPass({ timeout: 90_000, intervals: [100] });
+  await page.keyboard.up('d');
+  await skip.click();
+  await expect(page.getByText('Nocaute', { exact: false }).first()).toBeVisible();
+  await page.getByRole('button', { name: 'Ver resultado' }).click();
+  const verdict = page.getByRole('dialog');
+  await expect(verdict).toContainText('Vitória');
+  await expect(verdict).toContainText(/Nocaute.*do round 1/);
+  await page.getByRole('button', { name: 'Continuar' }).click();
+  await page.reload();
+  await page.getByRole('tab', { name: 'Minhas lutas' }).click();
+  await expect(page.getByRole('main')).toContainText('Lutada por você');
+});
+
 test('sem WebGL, a tela explica e deixa voltar', async ({ page }) => {
   await page.addInitScript(() => {
     HTMLCanvasElement.prototype.getContext = new Proxy(HTMLCanvasElement.prototype.getContext, {

@@ -9,6 +9,7 @@ import type { Mood } from './render/animator';
 import type { Shot } from './render/fightCamera';
 import type { FighterLook } from './render/fighterModel';
 import { FightScene, type Venue } from './render/fightScene';
+import { Recorder, type Replay } from './replay';
 import { calloutOf, snapshotOf, type Callout, type Snapshot } from './snapshot';
 
 export interface SessionSetup {
@@ -28,6 +29,8 @@ const PUBLISH_EVERY = 0.07;
 const SLOW_FRAME = 1 / 32;
 /** Segundos entre o golpe final e o resultado na tela. */
 const FINISH_SECONDS = 4.2;
+/** Quando há replay, ele entra mais cedo. */
+const REPLAY_AFTER = 2.8;
 
 const APART = 1.7;
 
@@ -62,6 +65,8 @@ export class FightSession {
   private freeze = 0;
   private ended = 0;
   private slowFrames = 0;
+  private readonly recorder = new Recorder();
+  private replay: Replay | null = null;
   private readonly observer: ResizeObserver;
 
   static async create(setup: SessionSetup): Promise<FightSession> {
@@ -102,6 +107,7 @@ export class FightSession {
 
   private openRound() {
     this.setup.controls.release();
+    this.recorder.clear();
     this.phase = 'fight';
     this.setup.onCallout({ text: `Round ${this.combat.round}`, side: null, isBig: true });
     playSound('bell');
@@ -155,20 +161,30 @@ export class FightSession {
   }
 
   private step(seconds: number) {
+    const events = this.advance(seconds);
+    this.recorder.push(this.combat, events, seconds);
+  }
+
+  private advance(seconds: number): CombatEvent[] {
+    const happened: CombatEvent[] = [];
     this.pending += seconds;
     while (this.pending >= STEP) {
       this.pending -= STEP;
       const intents = { red: this.readIntent(), blue: this.brain(this.combat, STEP) };
-      for (const event of stepCombat(this.combat, intents, this.random)) this.handle(event);
+      for (const event of stepCombat(this.combat, intents, this.random)) {
+        happened.push(event);
+        this.handle(event);
+      }
       if (this.combat.finish) this.phase = 'ending';
       else if (this.combat.isResting) this.phase = 'corner';
       if (this.phase !== 'fight') {
         this.pending = 0;
         setCrowd(this.phase === 'ending' ? 1 : 0.3, 0.4);
         this.publish();
-        return;
+        break;
       }
     }
+    return happened;
   }
 
   private get moods(): Record<Side, Mood> {
@@ -205,15 +221,46 @@ export class FightSession {
       this.ended += real;
       separate(this.combat, shown);
       if (!this.setup.isStill && this.ended < 1.5) shown = real * 0.28;
-      if (this.ended > FINISH_SECONDS) {
-        this.phase = 'over';
+      const loser = this.knockedOut;
+      if (loser && this.ended > REPLAY_AFTER) {
+        this.replay = this.recorder.play(this.scene, loser);
+        this.phase = this.replay ? 'replay' : 'over';
         this.publish();
-      }
+      } else if (this.ended > FINISH_SECONDS) this.conclude();
+    }
+    if (this.replay) {
+      if (!this.replay.tick(real, (event) => this.showAgain(event))) this.conclude();
+      return;
     }
     this.scene.render(this.combat, this.moods, this.shot, shown);
     this.published += real;
     if (this.published >= PUBLISH_EVERY) this.publish();
   };
+
+  /** Canto nocauteado, quando vale a pena rever o golpe. */
+  private get knockedOut(): Side | null {
+    const { finish } = this.combat;
+    if (!finish?.winner || this.setup.isStill) return null;
+    if (finish.ending.method !== 'ko' && finish.ending.method !== 'tko') return null;
+    return finish.winner === 'red' ? 'blue' : 'red';
+  }
+
+  private showAgain(event: CombatEvent) {
+    this.scene.show(event);
+    if (event.type === 'hit') playSound(event.isHeavy ? 'heavy' : 'hit');
+  }
+
+  /** Fecha a luta: volta da repetição, se houver, para a comemoração e o resultado. */
+  conclude() {
+    this.phase = 'over';
+    if (this.replay) {
+      this.replay = null;
+      this.scene.resetPlaces(this.combat);
+      this.scene.settle(this.combat, this.moods, 2.5);
+      this.scene.view.cut();
+    }
+    this.publish();
+  }
 
   /** Aparelho que não acompanha perde os efeitos caros, nunca os quadros. */
   private watchSpeed(real: number) {

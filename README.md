@@ -3,7 +3,7 @@
 Jogo de carreira de atleta de MMA que roda inteiro no navegador, publicado no GitHub Pages:
 https://trevizanrafael.github.io/MMA/
 
-**Estado:** carreira completa e luta jogável em 3D (v0.4.1): criação do lutador, fundo de quintal, liga regional, contratos, troca de liga,
+**Estado:** carreira completa e luta jogável em 3D (v0.4.2): criação do lutador, fundo de quintal, liga regional, contratos, troca de liga,
 resultado detalhado e a opção de lutar você mesmo ([como funciona](docs/combat.md)).
 O plano completo está em [ROADMAP.md](ROADMAP.md) e as regras do projeto em [AGENTS.md](AGENTS.md).
 

@@ -102,6 +102,14 @@ export class FightScene {
     this.fighters.blue.place(combat.blue);
   }
 
+  /** Adianta os corpos sem desenhar, para um corte de cena já começar na pose certa. */
+  settle(combat: Combat, moods: Record<Side, Mood>, seconds: number) {
+    for (let time = 0; time < seconds; time += 1 / 30) {
+      this.fighters.red.update(combat, this.fighters.blue, moods.red, 1 / 30);
+      this.fighters.blue.update(combat, this.fighters.red, moods.blue, 1 / 30);
+    }
+  }
+
   show(event: CombatEvent) {
     this.fighters.red.react(event);
     this.fighters.blue.react(event);

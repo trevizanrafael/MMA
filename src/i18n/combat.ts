@@ -44,6 +44,8 @@ export const combatText = {
   cornerTitle: (round: number) => `Fim do round ${round}`,
   nextRound: (round: number) => `Ir para o round ${round}`,
   stats: { landed: 'Golpes certos', knockdowns: 'Knockdowns', takedowns: 'Quedas', control: 'Controle no chão' },
+  replay: 'Replay',
+  skip: 'Pular',
   judges: 'Vai para os juízes',
   judgesHint: 'A luta acabou no tempo. Hora de ler as papeletas.',
   seeResult: 'Ver resultado',

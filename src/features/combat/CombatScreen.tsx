@@ -18,6 +18,7 @@ import { Hud } from './Hud';
 import { lookOf } from './look';
 import { PauseMenu } from './PauseMenu';
 import { readPhotoTone } from './photoTone';
+import { ReplayBanner } from './ReplayBanner';
 import { Result } from './Result';
 import type { FightSession } from './session';
 import { SetupPanel, ROUND_SECONDS } from './SetupPanel';
@@ -158,7 +159,7 @@ export default function CombatScreen({ fight, onLeave, onFinish }: CombatScreenP
         </div>
       ) : (
         <>
-          {snapshot && phase !== 'ready' && phase !== 'over' && (
+          {snapshot && phase !== 'ready' && phase !== 'replay' && phase !== 'over' && (
             <Hud fight={fight} snapshot={snapshot} callout={callout} onPause={pause} isFighting={isFighting} />
           )}
           {isFighting && <TouchControls controls={controls} stance={snapshot.stance} submission={snapshot.submission} />}
@@ -166,6 +167,7 @@ export default function CombatScreen({ fight, onLeave, onFinish }: CombatScreenP
           {phase === 'corner' && snapshot && !isPaused && (
             <CornerBreak fight={fight} snapshot={snapshot} onNext={() => session.current?.nextRound()} />
           )}
+          {phase === 'replay' && <ReplayBanner onSkip={() => session.current?.conclude()} />}
           {phase === 'over' && snapshot?.finish && <Result fight={fight} finish={snapshot.finish} onFinish={onFinish} />}
           {isPaused && phase !== 'over' && <PauseMenu onResume={resume} onLeave={onLeave} />}
         </>
