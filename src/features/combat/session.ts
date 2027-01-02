@@ -31,6 +31,8 @@ export interface SessionSetup {
 }
 
 const MAX_FRAME = 0.1;
+/** A entrada é só cena: em aparelho lento, pula quadros em vez de arrastar. */
+const MAX_ENTRANCE_FRAME = 0.5;
 const PUBLISH_EVERY = 0.07;
 const SLOW_FRAME = 1 / 32;
 /** Segundos entre o golpe final e o resultado na tela. */
@@ -87,6 +89,8 @@ export class FightSession {
     // Com movimento reduzido, vai direto para o gongo.
     if (this.setup.isStill) return this.openRound();
     this.entrance = new Entrance(this.scene, this.combat, this.setup.venue, this.setup.onEntrance);
+    // O primeiro quadro pode demorar: o nome já aparece antes dele.
+    this.setup.onEntrance({ kind: 'walk', side: 'blue' });
     this.phase = 'entrance';
     this.publish();
   }
@@ -205,12 +209,13 @@ export class FightSession {
 
   private readonly tick = (now: number) => {
     this.frame = requestAnimationFrame(this.tick);
-    const real = Math.min(MAX_FRAME, (now - (this.last || now)) / 1000);
+    const passed = (now - (this.last || now)) / 1000;
+    const real = Math.min(MAX_FRAME, passed);
     this.last = now;
     if (this.isPaused) return;
     this.watchSpeed(real);
     if (this.entrance) {
-      if (!this.entrance.tick(real)) this.endEntrance();
+      if (!this.entrance.tick(Math.min(MAX_ENTRANCE_FRAME, passed))) this.endEntrance();
       return;
     }
     let shown = real;

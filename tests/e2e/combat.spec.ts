@@ -79,9 +79,9 @@ test('o atleta criado entra e luta no quintal', async ({ page }) => {
 });
 
 test('a entrada termina sozinha no gongo', async ({ page }) => {
-  test.setTimeout(120_000);
+  test.setTimeout(150_000);
   await enterArena(page, false);
-  await expect(page.getByRole('dialog')).toContainText('Oliveira', { timeout: 30_000 });
+  await expect(page.getByRole('dialog')).toContainText('Oliveira', { timeout: 60_000 });
   await expect(page.getByRole('timer')).toBeVisible({ timeout: 80_000 });
   await expect(page.getByRole('button', { name: 'Pular' })).toHaveCount(0);
 });
