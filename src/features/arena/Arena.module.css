@@ -16,13 +16,127 @@
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(rgb(12 15 14 / 72%), rgb(12 15 14 / 42%) 55%, rgb(12 15 14 / 74%));
+  background: linear-gradient(rgb(from var(--arena-900) r g b / 72%), rgb(from var(--arena-900) r g b / 42%) 55%, rgb(from var(--arena-900) r g b / 74%));
   opacity: 0;
   transition: opacity 500ms;
 }
 
 .dimmed::after {
   opacity: 1;
+}
+
+.dressed::after {
+  background: linear-gradient(rgb(from var(--arena-900) r g b / 58%), rgb(from var(--arena-900) r g b / 30%) 45%, rgb(from var(--arena-900) r g b / 66%));
+}
+
+.wall {
+  fill: var(--arena-900);
+}
+
+.beamColor {
+  stop-color: color-mix(in srgb, var(--accent) 12%, #f4f4ec);
+}
+
+.dressed .beamColor {
+  stop-color: color-mix(in srgb, var(--accent) 60%, #fff);
+}
+
+.floorEdge {
+  stop-color: var(--arena-900);
+}
+
+.floorGlow {
+  fill: none;
+}
+
+.dressed .floorGlow {
+  fill: var(--accent-deep);
+  mix-blend-mode: color;
+  opacity: 0.55;
+}
+
+/* Palco de cada organização */
+.set {
+  animation: dress 700ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.cloth {
+  fill: color-mix(in srgb, var(--accent-deep) 72%, var(--arena-900));
+}
+
+.clothSecond {
+  fill: color-mix(in srgb, var(--second) 62%, var(--arena-900));
+}
+
+.trim {
+  fill: none;
+  stroke: var(--second);
+  stroke-width: 5;
+}
+
+.ray {
+  fill: color-mix(in srgb, var(--accent) 24%, var(--arena-900));
+}
+
+.feather {
+  fill: color-mix(in srgb, var(--accent) 52%, var(--arena-900));
+}
+
+.neon,
+.neonSecond {
+  stroke: var(--accent);
+  stroke-width: 9;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 14px var(--accent));
+  animation: pulse 4.2s ease-in-out infinite alternate;
+}
+
+.neonSecond {
+  stroke: var(--second);
+  stroke-width: 4;
+  filter: drop-shadow(0 0 10px var(--second));
+}
+
+.bricks {
+  fill: none;
+  stroke: #4a3526;
+  stroke-width: 3;
+}
+
+.graffiti {
+  fill: var(--accent);
+  opacity: 0.85;
+}
+
+.flag0 {
+  fill: #ffb54d;
+}
+
+.flag1 {
+  fill: #35c77b;
+}
+
+.flag2 {
+  fill: #f2674a;
+}
+
+.flag3 {
+  fill: #f3e7d0;
+}
+
+.ledBoard {
+  fill: color-mix(in srgb, var(--accent-deep) 26%, #050505);
+}
+
+.ledEdge {
+  stroke: var(--second);
+  stroke-width: 3;
+}
+
+.led {
+  fill: var(--accent);
+  font: italic 800 46px var(--font-display);
+  animation: ribbon 24s linear infinite;
 }
 
 .beam {
@@ -33,6 +147,30 @@
   fill: #fff;
   opacity: 0;
   animation: flash 7s infinite;
+}
+
+@keyframes dress {
+  from {
+    opacity: 0;
+    transform: translateY(-24px);
+  }
+}
+
+@keyframes pulse {
+  from {
+    opacity: 0.55;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+/* 720 é múltiplo do passo entre os nomes: a volta não aparece. */
+@keyframes ribbon {
+  to {
+    transform: translateX(-720px);
+  }
 }
 
 @keyframes sway {

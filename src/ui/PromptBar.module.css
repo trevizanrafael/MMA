@@ -32,7 +32,7 @@
 }
 
 .lit {
-  fill: var(--lime);
+  fill: var(--accent);
 }
 
 .dim {

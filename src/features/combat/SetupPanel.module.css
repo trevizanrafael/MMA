@@ -82,6 +82,6 @@
 
 .loading {
   min-height: 2.75rem;
-  color: var(--lime);
+  color: var(--accent);
   font: 700 1.5rem/2.75rem var(--font-display);
 }

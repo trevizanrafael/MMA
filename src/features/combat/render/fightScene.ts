@@ -1,4 +1,4 @@
-import { ACESFilmicToneMapping, Fog, PCFShadowMap, Scene, Vector2, Vector3, WebGLRenderer, type Material, Mesh, Texture } from 'three';
+import { ACESFilmicToneMapping, type Object3D, Fog, PCFShadowMap, Scene, Vector2, Vector3, WebGLRenderer, type Material, Mesh, Texture } from 'three';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
@@ -13,7 +13,9 @@ import { Effects } from './effects';
 import { FightCamera, type Shot } from './fightCamera';
 import { createFighter, type FighterLook, type FighterModel } from './fighterModel';
 import { buildArenaLights, buildDome, buildYardLights, type LightRig } from './lights';
-import { buildOctagon, type Stage } from './octagon';
+import type { ArenaLook } from '../../orgs/orgTheme';
+import type { BeltAtStake } from '../sessionSetup';
+import { buildCage, type Stage } from './octagon';
 import { Referee, REFEREE_LOOK } from './referee';
 import { buildRunways, type Runway } from './runway';
 import { buildYard } from './yard';
@@ -26,6 +28,8 @@ interface SceneSetup {
   names: Record<Side, string>;
   combat: Combat;
   venue: Venue;
+  arena: ArenaLook;
+  belt: BeltAtStake | null;
   quality: Quality;
   isStill: boolean;
 }
@@ -44,6 +48,7 @@ export class FightScene {
   private readonly runways: Runway | null;
   private readonly crowd: Crowd;
   private readonly lights: LightRig;
+  private readonly belts = new Map<Side, Object3D>();
   private readonly isStill: boolean;
   private time = 0;
   private excitement = 0.2;
@@ -55,7 +60,7 @@ export class FightScene {
     return new FightScene(setup, { red, blue }, third && new Referee(third));
   }
 
-  private constructor({ canvas, names, combat, venue, quality, isStill }: SceneSetup, models: Record<Side, FighterModel>, referee: Referee | null) {
+  private constructor({ canvas, names, combat, venue, arena, belt, quality, isStill }: SceneSetup, models: Record<Side, FighterModel>, referee: Referee | null) {
     this.referee = referee;
     const isHigh = quality === 'high';
     this.isStill = isStill;
@@ -66,17 +71,19 @@ export class FightScene {
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = PCFShadowMap;
     const isArena = venue === 'arena';
-    this.stage = isArena ? buildOctagon() : buildYard();
+    this.stage = isArena ? buildCage(arena) : buildYard();
     this.runways = isArena ? buildRunways(names) : null;
     if (this.runways) this.scene.add(this.runways.group);
     const seats = isArena ? ARENA_CROWD : YARD_CROWD;
     this.crowd = buildCrowd(seats);
     this.view = new FightCamera(seats.first - 0.5);
-    this.lights = isArena ? buildArenaLights() : buildYardLights();
+    this.lights = isArena ? buildArenaLights(arena) : buildYardLights();
     this.scene.fog = new Fog(isArena ? '#0b1014' : '#131a33', 11, 30);
     this.scene.add(buildDome(isArena ? '#05070a' : '#0c1330', isArena ? '#0d1418' : '#2b3050'), this.stage.group, this.crowd.group, this.lights.group, this.effects.group);
     this.models = [models.red, models.blue, ...(referee ? [referee.model] : [])];
     this.fighters = { red: new FighterAnimator(models.red, 'red', combat.red), blue: new FighterAnimator(models.blue, 'blue', combat.blue) };
+    if (belt) for (const side of ['red', 'blue'] as const) this.belts.set(side, models[side].addBelt(belt.image));
+    this.crown(belt?.holder ?? null);
     this.scene.add(...this.models.map(({ root }) => root), this.view.camera);
     referee?.place(combat, this.view.camera.position);
     this.composer = isHigh ? this.createComposer() : null;
@@ -190,7 +197,13 @@ export class FightScene {
   }
 
   /** Devolve a arena ao estado de luta. */
+  /** Põe o cinturão na cintura de um dos dois; null guarda a peça. */
+  crown(wearer: Side | null) {
+    for (const [side, belt] of this.belts) belt.visible = side === wearer;
+  }
+
   endEntrance(combat: Combat) {
+    this.crown(null);
     for (const { root } of this.models) root.visible = true;
     this.lights.stage(null, 0);
     this.crowd.light(1);

@@ -57,7 +57,7 @@ def look_of(name):
         # Medidas descritas de 0 a 1; no corpo 3D, metade já aparece bem.
         morphs[key] = round(value * 0.62 if key == 'muscle' else morphs.get(key, 0) + value * 0.5, 2)
     look = {'morphs': morphs, 'tone': [round(value * 0.9) for value in athlete.get('tone', tone_of(face['tone']))], 'hair': athlete.get('style'), 'hairColor': athlete['hairColor'], 'fur': athlete['fur']}
-    for key in ('beardColor', 'browColor', 'eyes', 'trim', 'hairCut', 'hairWave', 'braids'):
+    for key in ('beardColor', 'browColor', 'eyes', 'trim', 'hairCut', 'hairWave', 'braids', 'bun'):
         if key in athlete:
             look[key] = athlete[key]
     return look

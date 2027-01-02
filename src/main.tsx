@@ -9,6 +9,7 @@ import '@fontsource/barlow/latin-ext-600.css';
 import '@fontsource/barlow-condensed/latin-ext-700.css';
 import '@fontsource/barlow-condensed/latin-ext-800-italic.css';
 import './styles/tokens.css';
+import './styles/orgs.css';
 import './styles/global.css';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';

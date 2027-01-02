@@ -1,3 +1,4 @@
+import { SetPiece } from './SetPiece';
 import styles from './Arena.module.css';
 
 const LAMPS = [250, 480, 710, 940, 1170];
@@ -7,18 +8,18 @@ const FLASHES = [
 ] as const;
 
 /** Ilustração própria: refletores da arena sobre a lona, com o alambrado ao fundo. */
-export function ArenaArt({ className }: { className?: string | undefined }) {
+export function ArenaArt({ className, orgId }: { className?: string | undefined; orgId?: string | null }) {
   return (
     <svg className={className} viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
       <defs>
         <linearGradient id="arena-beam" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#eaf5d8" stopOpacity=".34" />
-          <stop offset="1" stopColor="#eaf5d8" stopOpacity="0" />
+          <stop className={styles.beamColor} offset="0" stopOpacity=".34" />
+          <stop className={styles.beamColor} offset="1" stopOpacity="0" />
         </linearGradient>
         <radialGradient id="arena-floor">
           <stop offset="0" stopColor="#87947f" />
           <stop offset=".55" stopColor="#3b4540" />
-          <stop offset="1" stopColor="#0c0f0e" />
+          <stop className={styles.floorEdge} offset="1" />
         </radialGradient>
         <linearGradient id="arena-fade" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#fff" stopOpacity="0" />
@@ -32,11 +33,13 @@ export function ArenaArt({ className }: { className?: string | undefined }) {
           <rect y="330" width="1440" height="330" fill="url(#arena-fade)" />
         </mask>
       </defs>
-      <rect width="1440" height="900" fill="#0c0f0e" />
+      <rect className={styles.wall} width="1440" height="900" />
+      {orgId && <SetPiece orgId={orgId} />}
       {FLASHES.map(([x, y], index) => (
         <circle key={x} className={styles.flash} style={{ animationDelay: `${index * -1.7}s` }} cx={x} cy={y} r="5" />
       ))}
       <ellipse cx="720" cy="800" rx="980" ry="210" fill="url(#arena-floor)" />
+      <ellipse className={styles.floorGlow} cx="720" cy="800" rx="980" ry="210" />
       <g mask="url(#arena-mesh-mask)">
         <rect y="330" width="1440" height="330" fill="url(#arena-mesh)" />
       </g>

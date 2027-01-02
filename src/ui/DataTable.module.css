@@ -28,12 +28,12 @@
 }
 
 .selected td {
-  background: #27330f;
+  background: color-mix(in srgb, var(--accent) 20%, var(--arena-800));
   font-weight: 600;
 }
 
 .selected td:first-child {
-  box-shadow: inset 4px 0 var(--lime);
+  box-shadow: inset 4px 0 var(--accent);
 }
 
 @media (max-width: 36rem) {

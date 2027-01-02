@@ -64,7 +64,7 @@ a {
 
 :focus-visible,
 :root[data-input='gamepad'] :is(a, button):focus {
-  outline: 3px solid var(--lime);
+  outline: 3px solid var(--accent);
   outline-offset: 3px;
 }
 

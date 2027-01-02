@@ -11,6 +11,8 @@ import { Screen } from '../../ui/Screen';
 import { StatePanel } from '../../ui/StatePanel';
 import { Tabs } from '../../ui/Tabs';
 import styles from './Career.module.css';
+import { orgInRoute } from './orgInRoute';
+import { useOrgDress } from '../orgs/orgTheme';
 import { BackyardScreen } from '../backyard/BackyardScreen';
 import { OwnPhotoContext, ownPhotoOf } from '../photos/ownPhotoContext';
 import { EventPage } from '../events/EventPage';
@@ -63,6 +65,7 @@ function Content({ route, career, update }: ContentProps) {
 export function CareerScreen({ route }: { route: CareerRoute }) {
   const { slot, tab, detail } = route;
   const { state, saveProblem, update, reload } = useCareer(slot);
+  useOrgDress(state.status === 'ready' ? orgInRoute(state.career, route) : null);
   // Trocar de aba não enche o histórico do navegador; sair de um perfil ou evento por uma aba, sim.
   const isDetail = detail !== null;
   const changeTab = useCallback(

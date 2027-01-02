@@ -22,8 +22,11 @@ import { readAthleteLook } from './athleteLooks';
 import type { Blow } from './impact';
 import { ImpactOverlay } from './ImpactOverlay';
 import { lookOf } from './look';
+import { Belt } from '../orgs/Belt';
+import { arenaLookOf } from '../orgs/orgTheme';
 import { PauseMenu } from './PauseMenu';
 import { readPhotoTone } from './photoTone';
+import { imageOfSvg } from './svgImage';
 import { ReplayBanner } from './ReplayBanner';
 import { Result } from './Result';
 import type { FightSession } from './session';
@@ -39,6 +42,10 @@ export interface PlayedFight {
   divisionId: string;
   limitKg: number;
   venue: 'arena' | 'yard';
+  /** Dona do evento: veste a arena. */
+  orgId: string;
+  /** Cinturão em jogo e quem chega com ele. */
+  belt: { isBmf: boolean; holder: Side | null } | null;
 }
 
 interface CombatScreenProps {
@@ -52,6 +59,7 @@ interface CombatScreenProps {
 export default function CombatScreen({ fight, onLeave, onFinish }: CombatScreenProps) {
   const dialog = useRef<HTMLDialogElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
+  const plate = useRef<HTMLDivElement>(null);
   const session = useRef<FightSession | null>(null);
   const [snapshot, setSnapshot] = useState<Snapshot | null>(null);
   const [callout, setCallout] = useState<(Callout & { id: number }) | null>(null);
@@ -101,6 +109,8 @@ export default function CombatScreen({ fight, onLeave, onFinish }: CombatScreenP
         names: { red: splitName(bout.red.name).last, blue: splitName(bout.blue.name).last },
         rounds: bout.rounds,
         venue: bout.venue,
+        arena: arenaLookOf(bout.orgId),
+        belt: bout.belt && plate.current ? { holder: bout.belt.holder, image: await imageOfSvg(plate.current) } : null,
         controls,
         isStill: still,
         onChange: setSnapshot,
@@ -161,6 +171,11 @@ export default function CombatScreen({ fight, onLeave, onFinish }: CombatScreenP
       }}
     >
       <canvas ref={canvas} className={styles.canvas} data-rocked={(isFighting && snapshot.red.isRocked) || undefined} aria-hidden="true" />
+      {fight.belt && (
+        <div ref={plate} hidden>
+          <Belt orgId={fight.orgId} isBmf={fight.belt.isBmf} />
+        </div>
+      )}
       {hasFailed ? (
         <div className={styles.failed}>
           <StatePanel kind="error" title={text.failed}>

@@ -4,6 +4,7 @@ import { getFighter, ownDivision, type Career, type ScheduledFight } from '../..
 import { fightOdds } from '../../domain/career/engine';
 import { t } from '../../i18n/ptBR';
 import { compare } from '../fights/compare';
+import { Belt } from '../orgs/Belt';
 import { Stage, TaleOfTheTape } from '../fights/Stage';
 import styles from '../fights/Stage.module.css';
 
@@ -25,6 +26,7 @@ export function FightStage({ career, nextFight, children }: { career: Career; ne
       <h2 id="stage-title" className={styles.event}>
         {nextFight.eventName}
       </h2>
+      {belt && <Belt orgId={career.orgId} isBmf={nextFight.isBmf} className={styles.plate} />}
       {belt && <p className={styles.belt}>{belt}</p>}
       <p className={styles.terms}>
         {formatGameDate(nextFight.date)}, {division.name.toLowerCase()} (até {String(division.limitKg).replace('.', ',')}{' '}

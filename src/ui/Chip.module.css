@@ -12,8 +12,8 @@
 }
 
 .accent {
-  background: var(--lime);
-  color: var(--lime-ink);
+  background: var(--accent);
+  color: var(--accent-ink);
 }
 
 .warning {

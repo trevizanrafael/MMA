@@ -1,0 +1,60 @@
+/* Identidade de cada organização: troca o acento, a tinta sobre ele e a luz da arena. */
+[data-org='ufc'] {
+  --accent: #ff4b3a;
+  --accent-ink: #160100;
+  --accent-deep: #9c1408;
+  --second: #e6b450;
+  --arena-900: #0d0b0b;
+  --arena-800: #191414;
+  --arena-700: #251d1d;
+  --arena-600: #3a2e2d;
+  --panel: rgb(20 14 14 / 90%);
+}
+
+[data-org='pfl'] {
+  --accent: #6b9bff;
+  --accent-ink: #00091f;
+  --accent-deep: #1437a8;
+  --second: #ff2d3a;
+  --arena-900: #080b14;
+  --arena-800: #101626;
+  --arena-700: #182038;
+  --arena-600: #273355;
+  --panel: rgb(11 17 33 / 90%);
+}
+
+[data-org='one'] {
+  --accent: #ffd24a;
+  --accent-ink: #171000;
+  --accent-deep: #b57b0a;
+  --second: #ffffff;
+  --arena-900: #0a0a0a;
+  --arena-800: #161615;
+  --arena-700: #22211f;
+  --arena-600: #37352f;
+  --panel: rgb(16 15 13 / 91%);
+}
+
+[data-org='ksw'] {
+  --accent: #e8edf2;
+  --accent-ink: #1b0208;
+  --accent-deep: #c81838;
+  --second: #e0213f;
+  --arena-900: #100a0c;
+  --arena-800: #1c1216;
+  --arena-700: #2a1a20;
+  --arena-600: #442831;
+  --panel: rgb(26 12 17 / 90%);
+}
+
+[data-org='vira-lata'] {
+  --accent: #ffa03c;
+  --accent-ink: #1d0d00;
+  --accent-deep: #c55a10;
+  --second: #35c77b;
+  --arena-900: #120d09;
+  --arena-800: #1e1610;
+  --arena-700: #2b2018;
+  --arena-600: #453325;
+  --panel: rgb(26 18 12 / 90%);
+}

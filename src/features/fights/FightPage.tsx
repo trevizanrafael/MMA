@@ -10,6 +10,7 @@ import { Button } from '../../ui/Button';
 import { StatePanel } from '../../ui/StatePanel';
 import { useSlot } from '../career/slotContext';
 import { FightNight } from '../fightNight/FightNight';
+import { Belt } from '../orgs/Belt';
 import { compare } from './compare';
 import { FightReport } from './FightReport';
 import { Stage, TaleOfTheTape } from './Stage';
@@ -39,6 +40,7 @@ export function FightPage({ career, date, redId }: { career: Career; date: strin
           {story ? (isDecided ? `Vitória de ${bout.result === 'red' ? red.name : blue.name}` : t.career.outcomes[bout.result === 'nc' ? 'nc' : 'draw']) : t.fightPage.upcoming}
         </h2>
         {story && <p className={styles.method}>{describeEnding(story.ending)}</p>}
+        {belt && <Belt orgId={bout.orgId} isBmf={bout.isBmf} className={styles.plate} />}
         {belt && <p className={styles.belt}>{belt}</p>}
         <p className={styles.terms}>
           {formatGameDate(bout.date)}, {division.name.toLowerCase()}, {bout.rounds} rounds

@@ -57,7 +57,7 @@
 
 .arrow {
   width: clamp(4.5rem, 11vw, 7rem);
-  fill: var(--lime);
+  fill: var(--accent);
   stroke: var(--arena-900);
   stroke-width: 2;
   animation: pop 160ms ease-out;

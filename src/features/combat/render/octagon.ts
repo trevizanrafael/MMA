@@ -2,21 +2,18 @@ import {
   BoxGeometry, CircleGeometry, CylinderGeometry, DoubleSide, Group, Mesh, MeshStandardMaterial, PlaneGeometry, Vector3, type PerspectiveCamera,
 } from 'three';
 import type { Side } from '../../../domain/fight/ending';
+import type { ArenaLook } from '../../orgs/orgTheme';
 import { createNoise, paintTexture } from './canvasTexture';
 
 const RADIUS = 5;
 const HEIGHT = 1.75;
-const SIDES = 8;
-/** Painéis com portão: o do canto azul, em +x, e o do vermelho, em -x. */
-const GATES = [2, 6] as const;
-const TURN = Math.PI / SIDES;
 const GATE_WIDTH = 1.4;
 const FLOOR_DROP = 1.1;
 
 /** Lona grafite com a marca do jogo, linhas dos cantos e o uso de uma noite de lutas. */
-const canvasTexture = () =>
+const canvasTexture = ({ name, accent, mat }: ArenaLook) =>
   paintTexture(2048, 2048, (context) => {
-    context.fillStyle = '#3a413d';
+    context.fillStyle = mat;
     context.fillRect(0, 0, 2048, 2048);
     const noise = createNoise(11);
     for (let spot = 0; spot < 260; spot += 1) {
@@ -35,17 +32,19 @@ const canvasTexture = () =>
     context.beginPath();
     context.arc(0, 0, 560, 0, Math.PI * 2);
     context.stroke();
-    context.strokeStyle = '#86b012';
+    context.strokeStyle = accent;
+    context.globalAlpha = 0.72;
     context.lineWidth = 12;
     context.beginPath();
     context.arc(0, 0, 524, 0, Math.PI * 2);
     context.stroke();
+    context.globalAlpha = 1;
     context.textAlign = 'center';
     context.textBaseline = 'middle';
     context.fillStyle = '#a3aaa2';
     context.font = 'italic 800 470px "Barlow Condensed", sans-serif';
-    context.fillText('MMA', -10, 22);
-    context.fillStyle = '#86b012';
+    context.fillText(name.toUpperCase(), -10, 22, 900);
+    context.fillStyle = accent;
     context.transform(1, 0, -0.2, 1, 0, 0);
     context.fillRect(-340, 205, 680, 26);
     context.setTransform(1, 0, 0, 1, 1024, 1024);
@@ -53,7 +52,7 @@ const canvasTexture = () =>
     context.fillStyle = '#1d2320';
     for (let corner = 0; corner < 4; corner += 1) {
       context.rotate(Math.PI / 2);
-      context.fillText('CARREIRA DE LUTADOR', 0, 760);
+      context.fillText('MMA CARREIRA DE LUTADOR', 0, 760, 1000);
     }
     // Cantos vermelho e azul.
     for (const [side, color] of [[-1, '#7e1a12'], [1, '#153c7c']] as const) {
@@ -88,31 +87,37 @@ export interface Stage {
   openGate: (side: Side, amount: number) => void;
 }
 
-export function buildOctagon(): Stage {
+/** Grade da organização: oito, dez ou dezesseis lados, sempre com um portão no canto azul (+x) e outro no vermelho (-x). */
+export function buildCage(look: ArenaLook): Stage {
+  const { sides } = look;
+  const half = Math.PI / sides;
+  const offset = sides % 4 ? half : 0;
+  const gateAt = (angle: number) => Math.round((angle - offset) / (half * 2));
+  const gateOf: Record<Side, number> = { blue: gateAt(Math.PI / 2), red: gateAt(Math.PI * 1.5) };
   const group = new Group();
   const mat = new Mesh(
-    new CircleGeometry(RADIUS + 0.06, SIDES, TURN),
-    new MeshStandardMaterial({ map: canvasTexture(), roughness: 0.86 }),
+    new CircleGeometry(RADIUS + 0.06, sides, half),
+    new MeshStandardMaterial({ map: canvasTexture(look), roughness: 0.86 }),
   );
   mat.rotation.x = -Math.PI / 2;
   mat.receiveShadow = true;
-  const apron = new Mesh(new CylinderGeometry(RADIUS + 0.75, RADIUS + 0.75, FLOOR_DROP, SIDES, 1, false, TURN), new MeshStandardMaterial({ color: '#101412', roughness: 0.6 }));
+  const apron = new Mesh(new CylinderGeometry(RADIUS + 0.75, RADIUS + 0.75, FLOOR_DROP, sides, 1, false, Math.PI / 2 + half), new MeshStandardMaterial({ color: '#101412', roughness: 0.6 }));
   apron.position.y = -FLOOR_DROP / 2 - 0.015;
   group.add(mat, apron);
 
-  const edge = 2 * RADIUS * Math.sin(Math.PI / SIDES);
-  const middle = RADIUS * Math.cos(Math.PI / SIDES);
+  const edge = 2 * RADIUS * Math.sin(half);
+  const middle = RADIUS * Math.cos(half);
   const fence = fenceTexture();
   const gates = new Map<number, Group>();
-  const panels = Array.from({ length: SIDES }, (_, index) => {
-    const angle = (index / SIDES) * Math.PI * 2;
+  const panels = Array.from({ length: sides }, (_, index) => {
+    const angle = index * half * 2 + offset;
     const outward = new Vector3(Math.sin(angle), 0, Math.cos(angle));
     const panel = new Group();
     panel.position.copy(outward).multiplyScalar(middle);
     panel.rotation.y = angle;
     const wire = new MeshStandardMaterial({ map: fence, transparent: true, side: DoubleSide, metalness: 0.5, roughness: 0.45, depthWrite: false });
     const pad = new MeshStandardMaterial({ color: '#0e1210', roughness: 0.5, transparent: true });
-    const stripe = new MeshStandardMaterial({ color: '#c8ff2e', emissive: '#6f9410', emissiveIntensity: 0.9, roughness: 0.5, transparent: true });
+    const stripe = new MeshStandardMaterial({ color: look.accent, emissive: look.accent, emissiveIntensity: 0.45, roughness: 0.5, transparent: true });
     const section = (width: number, center: number) => {
       const part = new Group();
       part.position.x = center;
@@ -132,7 +137,7 @@ export function buildOctagon(): Stage {
       part.add(mesh, rail, line, skirt);
       return part;
     };
-    if (index === GATES[0] || index === GATES[1]) {
+    if (index === gateOf.blue || index === gateOf.red) {
       const wing = (edge - GATE_WIDTH) / 2;
       const hinge = new Group();
       hinge.position.x = -GATE_WIDTH / 2;
@@ -150,7 +155,7 @@ export function buildOctagon(): Stage {
   return {
     group,
     openGate: (side, amount) => {
-      const hinge = gates.get(side === 'blue' ? GATES[0] : GATES[1]);
+      const hinge = gates.get(gateOf[side]);
       if (hinge) hinge.rotation.y = -amount * 1.75;
     },
     reveal: (camera, isCut = false) => {

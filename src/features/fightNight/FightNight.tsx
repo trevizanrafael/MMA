@@ -46,7 +46,7 @@ interface FightNightProps {
 }
 
 /** A luta em tela cheia. O resultado já está gravado: fechar no meio não perde nada. */
-export function FightNight({ career, bout, scenery = <ArenaArt />, onClose }: FightNightProps) {
+export function FightNight({ career, bout, scenery = <ArenaArt orgId={bout.orgId} />, onClose }: FightNightProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const fight = useMemo<Fight>(
     () => {

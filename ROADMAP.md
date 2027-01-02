@@ -152,6 +152,8 @@ Autorizada pelo proprietário em 01/01/2027, junto com a modelagem 3D dos lutado
 - **v0.9.0:** modelagem própria dos campeões e do top 5 de cada divisão do UFC; cabelo e barba com volume para todos.
 - **v0.10.0:** impacto dos golpes: tela vermelha do lado da pancada, tremida, zoom, câmera lenta, visão de grogue, vibração, som
   abafado, marcas no corpo e sangue na lona.
+- **v0.11.0:** identidade por organização: cores, palco, painel de LED, grade e lona de cada liga, e um cinturão desenhado para
+  cada uma, mais o BMF. O campeão entra com ele na cintura. Modelagem própria de mais 24 atletas do top 15.
 - **Depois:** a definir com o proprietário.
 
 Treino, fama, fãs, multiplayer, loja e contas continuam fora até nova autorização.

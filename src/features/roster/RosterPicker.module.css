@@ -55,8 +55,8 @@
   top: 0;
   right: 0;
   padding: var(--space-3) var(--space-4);
-  background: var(--lime);
-  color: var(--lime-ink);
+  background: var(--accent);
+  color: var(--accent-ink);
   font: italic 800 3.5rem/0.85 var(--font-display);
 }
 
@@ -136,7 +136,7 @@
 }
 
 .identity .position {
-  color: var(--lime);
+  color: var(--accent);
 }
 
 .identity > span {

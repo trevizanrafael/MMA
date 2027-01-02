@@ -22,7 +22,7 @@
 .event {
   margin-top: var(--space-3);
   font: 700 clamp(1.5rem, 4vw, 3rem) / 1.1 var(--font-display);
-  color: var(--lime);
+  color: var(--accent);
 }
 
 .result {

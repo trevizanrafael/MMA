@@ -1,39 +1,20 @@
 import { createBrain, EDGES, type Level } from '../../domain/combat/ai';
 import { STEP, stepCombat } from '../../domain/combat/combat';
-import { createCombat, startRound, type Combat, type CombatEvent, type Corner, type Intent } from '../../domain/combat/state';
+import { createCombat, startRound, type Combat, type CombatEvent, type Intent } from '../../domain/combat/state';
 import type { Side } from '../../domain/fight/ending';
 import { createRandom } from '../../domain/random/random';
 import { playSound, setCrowd, setMuffled } from '../../services/audio/arenaAudio';
 import { separate } from './aftermath';
-import type { FightControls } from './controls';
 import { Entrance } from './entrance';
-import type { EntranceCue } from './entranceScript';
+import type { SessionSetup } from './sessionSetup';
 import { soundOf } from './fightSounds';
-import { BlowFilter, impactOf, Tempo, type Blow } from './impact';
+import { BlowFilter, impactOf, Tempo } from './impact';
 import { rumble } from './rumble';
 import type { Mood } from './render/animator';
 import type { Shot } from './render/fightCamera';
-import type { FighterLook } from './render/fighterModel';
-import { FightScene, type Venue } from './render/fightScene';
+import { FightScene } from './render/fightScene';
 import { Recorder, type Replay } from './replay';
-import { calloutOf, snapshotOf, stanceOf, type Callout, type Snapshot } from './snapshot';
-
-export interface SessionSetup {
-  canvas: HTMLCanvasElement;
-  corners: Record<Side, Corner>;
-  looks: Record<Side, FighterLook>;
-  /** Nomes nos telões das entradas. */
-  names: Record<Side, string>;
-  rounds: 3 | 5;
-  venue: Venue;
-  controls: FightControls;
-  isStill: boolean;
-  onChange: (snapshot: Snapshot) => void;
-  onCallout: (callout: Callout) => void;
-  onEntrance: (cue: EntranceCue) => void;
-  /** Golpe que o jogador sente na tela. */
-  onBlow: (blow: Blow) => void;
-}
+import { calloutOf, snapshotOf, stanceOf, type Snapshot } from './snapshot';
 
 const MAX_FRAME = 0.1;
 /** A entrada é só cena: em aparelho lento, pula quadros em vez de arrastar. */
@@ -70,9 +51,9 @@ export class FightSession {
   static async create(setup: SessionSetup): Promise<FightSession> {
     await document.fonts.load('italic 800 40px "Barlow Condensed"');
     const combat = createCombat(setup.corners.red, setup.corners.blue, setup.rounds, 60);
-    const { canvas, looks, names, venue, isStill } = setup;
+    const { canvas, looks, names, venue, arena, belt, isStill } = setup;
     const isSmall = window.matchMedia('(pointer: coarse)').matches;
-    const scene = await FightScene.create({ canvas, looks, names, combat, venue, isStill, quality: isSmall ? 'low' : 'high' });
+    const scene = await FightScene.create({ canvas, looks, names, combat, venue, arena, belt, isStill, quality: isSmall ? 'low' : 'high' });
     return new FightSession(setup, combat, scene);
   }
 
@@ -229,7 +210,8 @@ export class FightSession {
       const loser = this.knockedOut;
       if (loser && this.ended > REPLAY_AFTER) {
         this.replay = this.recorder.play(this.scene, loser);
-        this.phase = this.replay ? 'replay' : 'over';
+        if (this.replay) this.phase = 'replay';
+        else this.conclude();
         this.publish();
       } else if (this.ended > FINISH_SECONDS) this.conclude();
     }
@@ -268,6 +250,7 @@ export class FightSession {
   /** Fecha a luta: volta da repetição, se houver, para a comemoração e o resultado. */
   conclude() {
     this.phase = 'over';
+    this.scene.crown(this.combat.finish?.winner ?? this.setup.belt?.holder ?? null);
     if (this.replay) {
       this.replay = null;
       this.scene.resetPlaces(this.combat);

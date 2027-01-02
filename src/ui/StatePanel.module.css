@@ -33,7 +33,7 @@
   content: '';
   position: absolute;
   inset: 0 60% 0 0;
-  background: var(--lime);
+  background: var(--accent);
   animation: slide 1.1s ease-in-out infinite alternate;
 }
 

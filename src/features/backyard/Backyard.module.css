@@ -54,7 +54,7 @@
   display: grid;
   gap: var(--space-3);
   padding: var(--space-6);
-  border-left: 8px solid var(--lime);
+  border-left: 8px solid var(--accent);
   background: rgb(12 15 14 / 93%);
   font-size: 1.125rem;
   animation: arrive 600ms 200ms cubic-bezier(0.16, 1, 0.3, 1) both;
@@ -62,7 +62,7 @@
 
 .contract h2 {
   font: italic 800 clamp(3rem, 9vw, 6.5rem) / 0.86 var(--font-display);
-  color: var(--lime);
+  color: var(--accent);
 }
 
 .contract h2 span {

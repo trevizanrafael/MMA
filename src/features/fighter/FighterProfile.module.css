@@ -47,7 +47,7 @@
 .nickname {
   margin-top: var(--space-2);
   font: 700 1.75rem/1 var(--font-display);
-  color: var(--lime);
+  color: var(--accent);
 }
 
 .chips {

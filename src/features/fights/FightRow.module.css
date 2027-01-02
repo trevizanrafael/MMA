@@ -59,7 +59,7 @@
 }
 
 .win .outcome {
-  color: var(--lime);
+  color: var(--good);
 }
 
 .loss .outcome {

@@ -19,7 +19,7 @@
 .time input {
   width: 100%;
   height: 2.75rem;
-  accent-color: var(--lime);
+  accent-color: var(--accent);
 }
 
 .time output {
@@ -30,7 +30,7 @@
 .summary {
   margin: var(--space-3) 0;
   padding: var(--space-3) var(--space-4);
-  border-left: 6px solid var(--lime);
+  border-left: 6px solid var(--accent);
   background: var(--arena-900);
   color: var(--text);
   font-size: 1.125rem;

@@ -1,8 +1,9 @@
 import { lazy, Suspense, useCallback, useState } from 'react';
-import { getFighter, type Career, type CareerDivision } from '../../domain/career/career';
+import { getDivision, getFighter, type Career, type CareerDivision } from '../../domain/career/career';
 import { createRandom, deriveSeed } from '../../domain/random/random';
 import { skillsFrom } from '../../domain/combat/state';
 import type { FightChoice } from '../../domain/fight/choice';
+import { hasBelt } from '../../domain/events/event';
 import { combatText } from '../../i18n/combat';
 import { t } from '../../i18n/ptBR';
 import { Button } from '../../ui/Button';
@@ -26,6 +27,9 @@ function preparePlay({ career, opponentId, division, rounds, venue }: Omit<Outco
   const blue = getFighter(career, opponentId);
   // O estilo de cada atleta real é uma variação do jogo em cima do OVR, não um dado da fonte.
   const style = (id: string) => createRandom(deriveSeed(0, `estilo-${id}`));
+  const { nextFight } = career;
+  const isAtStake = nextFight !== null && hasBelt(nextFight);
+  const holderId = isAtStake && (nextFight.isTitleFight ? getDivision(career, career.orgId, division.id).ladder.championId : career.bmf.championId);
   return {
     rounds,
     red,
@@ -33,6 +37,8 @@ function preparePlay({ career, opponentId, division, rounds, venue }: Omit<Outco
     divisionId: division.id,
     limitKg: division.limitKg,
     venue,
+    orgId: career.orgId,
+    belt: isAtStake ? { isBmf: !nextFight.isTitleFight, holder: holderId === red.id ? 'red' : holderId === blue.id ? 'blue' : null } : null,
     corners: {
       red: { skills: skillsFrom(red.ovr, career.created?.base ?? null, style(red.id)), isSouthpaw: career.created?.stance === 'left' },
       blue: { skills: skillsFrom(blue.ovr, null, style(blue.id)), isSouthpaw: style(`canhoto-${blue.id}`)() < 0.2 },

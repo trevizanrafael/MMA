@@ -151,7 +151,7 @@
   width: 100%;
   font: italic 800 clamp(5rem, 18vw, 15rem) / 0.8 var(--font-display);
   text-align: center;
-  color: var(--lime);
+  color: var(--accent);
   animation: round 1300ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 

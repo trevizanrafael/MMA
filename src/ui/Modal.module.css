@@ -3,7 +3,7 @@
   max-height: calc(100dvh - 2rem);
   padding: var(--space-5);
   border: 0;
-  border-top: 4px solid var(--lime);
+  border-top: 4px solid var(--accent);
   border-radius: var(--radius);
   background: var(--arena-700);
   color: var(--text);

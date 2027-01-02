@@ -51,7 +51,7 @@ tremida, zoom, câmera lenta nem clarão.
 
 ### Atletas com modelagem própria (v0.9.0)
 
-Os campeões e o top 5 de cada divisão do UFC, pelo ranking da data do catálogo, têm rosto, cabelo, barba, físico e tatuagens
+Os campeões e o top 5 de cada divisão do UFC, pelo ranking da data do catálogo, e parte do top 15 têm rosto, cabelo, barba, físico e tatuagens
 feitos um a um em `scripts/fighters3d`:
 
 - `faces.json`: proporções do rosto, em pesos das formas do MakeHuman, e tom de pele. Foram medidos com um detector de pontos
@@ -66,7 +66,7 @@ python3 -I scripts/fighters3d/paint_athletes.py <pasta makehuman/data> public/mo
 ```
 
 Cabelo curto e barba são cascas da pele com fios (`render/furShell.ts`); cabelo longo é a malha do MakeHuman refeita sobre o
-crânio de cada um (`render/hairModel.ts`). Quem entrar no top 5 depois usa o rosto sorteado até ganhar o seu.
+crânio de cada um (`render/hairModel.ts`). Quem ainda não tem modelagem usa o rosto sorteado até ganhar o seu.
 
 ## Entradas
 

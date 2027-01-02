@@ -16,7 +16,7 @@
 }
 
 .replay > p {
-  color: var(--lime);
+  color: var(--accent);
   font: italic 800 clamp(1.75rem, 4vw, 3rem) / 1 var(--font-display);
 }
 

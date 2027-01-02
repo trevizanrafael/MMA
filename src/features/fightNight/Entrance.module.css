@@ -14,7 +14,7 @@
 
 .event {
   font: italic 800 clamp(3.5rem, 13vw, 12rem) / 0.9 var(--font-display);
-  color: var(--lime);
+  color: var(--accent);
   animation: slam 450ms cubic-bezier(0.2, 1, 0.3, 1) both;
 }
 
@@ -89,7 +89,7 @@
 .nickname {
   margin-top: var(--space-3);
   font: 700 clamp(1.25rem, 2.6vw, 2.25rem) / 1.1 var(--font-display);
-  color: var(--lime);
+  color: var(--accent);
 }
 
 .country {

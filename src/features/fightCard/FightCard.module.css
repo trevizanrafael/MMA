@@ -35,7 +35,7 @@
 }
 
 .own {
-  background: #27330f;
+  background: color-mix(in srgb, var(--accent) 20%, var(--arena-800));
 }
 
 .label {
@@ -54,7 +54,7 @@
 
 .belt {
   font-weight: 600;
-  color: var(--lime);
+  color: var(--accent);
 }
 
 .side {
@@ -109,7 +109,7 @@
 }
 
 .won {
-  color: var(--lime);
+  color: var(--accent);
 }
 
 .loser .photo {
@@ -135,8 +135,8 @@
 }
 
 .versus:hover {
-  background: var(--lime);
-  color: var(--lime-ink);
+  background: var(--accent);
+  color: var(--accent-ink);
 }
 
 .billed .photo {

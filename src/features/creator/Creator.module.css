@@ -26,7 +26,7 @@
 }
 
 .steps .reached {
-  border-color: var(--lime);
+  border-color: var(--accent);
   color: var(--text);
 }
 
@@ -83,7 +83,7 @@
 .framing input {
   width: 100%;
   min-height: 2rem;
-  accent-color: var(--lime);
+  accent-color: var(--accent);
 }
 
 .picked {
@@ -93,7 +93,7 @@
   gap: var(--space-3);
   max-width: 34rem;
   padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
-  border-left: 5px solid var(--lime);
+  border-left: 5px solid var(--accent);
   background: var(--panel);
 }
 

@@ -5,7 +5,7 @@
 
 .link:hover {
   text-decoration: underline;
-  text-decoration-color: var(--lime);
+  text-decoration-color: var(--accent);
   text-decoration-thickness: 2px;
   text-underline-offset: 0.15em;
 }

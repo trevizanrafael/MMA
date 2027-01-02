@@ -88,10 +88,10 @@
 }
 
 .historic {
-  box-shadow: inset 0 -5px var(--lime);
+  box-shadow: inset 0 -5px var(--accent);
 }
 
 .historic .name {
   font-size: 2.5rem;
-  color: var(--lime);
+  color: var(--accent);
 }

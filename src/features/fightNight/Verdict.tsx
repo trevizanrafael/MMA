@@ -1,12 +1,14 @@
 import { BACKYARD_ORG } from '../../domain/athlete/backyard';
 import { totalRecord, type FightResult } from '../../domain/career/career';
 import { outcomeFor } from '../../domain/career/fights';
+import { hasBelt } from '../../domain/events/event';
 import { formatRecord, type Outcome } from '../../domain/fighter/record';
 import { backyardText } from '../../i18n/creator';
 import { formatPosition, splitName } from '../../i18n/format';
 import { describeEnding } from '../../i18n/narration';
 import { t } from '../../i18n/ptBR';
 import { FighterPhoto } from '../photos/FighterPhoto';
+import { Belt } from '../orgs/Belt';
 import { describeRanking } from './describeRanking';
 import type { Fight } from './fight';
 import styles from './Verdict.module.css';
@@ -26,6 +28,7 @@ function NeutralVerdict({ fight }: { fight: Fight }) {
           <span>{open ? `${winner.name} e ${loser.name}` : `venceu ${loser.name}`}</span>
         </h2>
         <p className={styles.how}>{describeEnding(story.ending)}</p>
+        {hasBelt(bout) && !open && <Belt orgId={bout.orgId} isBmf={bout.isBmf} className={styles.plate} />}
         {bout.isTitleFight && !open && <p className={styles.belt}>{t.fight.beltWinner}</p>}
       </div>
     </div>
@@ -71,6 +74,7 @@ function OwnVerdict({ fight, result }: { fight: Fight; result: FightResult }) {
           <span> contra {splitName(blue.name).last}</span>
         </h2>
         <p className={styles.how}>{describeEnding(story.ending)}</p>
+        {wonBelt && <Belt orgId={fight.bout.orgId} isBmf={!result.isTitleFight} className={styles.plate} />}
         {wonBelt && <p className={styles.belt}>{result.isTitleFight ? t.fight.champion : t.fight.bmfChampion}</p>}
         <dl className={styles.changes}>
           {isLatest && (

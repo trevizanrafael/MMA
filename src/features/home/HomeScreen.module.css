@@ -32,8 +32,8 @@
   flex: 0 1 24rem;
   padding: var(--space-4) var(--space-5);
   border-radius: var(--radius);
-  background: var(--lime);
-  color: var(--lime-ink);
+  background: var(--accent);
+  color: var(--accent-ink);
   font-weight: 500;
   text-decoration: none;
   transition: background-color var(--fast);
@@ -63,7 +63,7 @@
 }
 
 .secondary a:hover {
-  text-decoration-color: var(--lime);
+  text-decoration-color: var(--accent);
 }
 
 @keyframes land {

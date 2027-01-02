@@ -99,7 +99,7 @@
 }
 
 .judges .ahead {
-  color: var(--lime);
+  color: var(--accent);
 }
 
 @keyframes slam {

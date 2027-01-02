@@ -3,7 +3,25 @@
 ## Identidade
 - **Arena:** fundo quase preto esverdeado, com painéis só um pouco mais claros.
 - **Lona:** a superfície clara é reservada ao combate em destaque.
-- **Lima:** ação principal, seleção e foco.
+- **Acento (`--accent`):** ação principal, seleção e foco. Lima na casa; cada organização troca pelo seu.
+- **Boa notícia (`--good`):** vitória, subida, requisito cumprido. Sempre lima, para não se confundir com a cor da liga.
+
+### Identidade das organizações
+
+A tela veste a organização que está em vista: a do evento, da luta, do ranking ou do lutador aberto; nas outras, a do atleta
+(`features/career/orgInRoute.ts`). As cores ficam em `styles/orgs.css`, sob `[data-org]`, que também serve para um cartão só.
+
+| Organização | Cores | Palco | Grade | Cinturão |
+| --- | --- | --- | --- | --- |
+| UFC | vermelho, preto, ouro | estandartes e octógonos de neon | 8 lados | placa de oito lados em ouro, esmalte preto e rubis |
+| PFL | azul, vermelho, prata | setas e decágonos | 10 lados | decágono dentro de decágono, em prata |
+| ONE | dourado, preto, branco | raios e anéis | redonda | placa redonda com coroa e sete pedras vermelhas |
+| KSW | branco, carmim, prata | asas abertas | redonda | placa de seis lados com asas |
+| Vira-Lata (fictícia) | caramelo, verde | muro, bandeirinhas e pata | 8 lados | tampinha de garrafa, ossos e o cachorro |
+| BMF | aço escuro, ouro | o da liga | a da liga | engrenagem com caveira |
+
+Tudo é desenho original em SVG, com o nome da liga só em texto: nenhum logotipo ou cinturão oficial foi copiado. As cores de
+KSW são escolha do jogo; não houve fonte que confirmasse as oficiais. O mesmo SVG do cinturão vira a textura da peça em 3D.
 - **Corners:** vermelho e azul identificam somente os lados de uma luta.
 - **Logotipo:** letras em bloco inclinadas, cortadas por uma diagonal. Os desenhos ficam em `src/ui/logoPaths.ts`;
   o `public/favicon.svg` repete o M. As variantes aparecem na tela Guia visual (`#/guia`).

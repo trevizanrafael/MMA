@@ -38,8 +38,8 @@
 }
 
 .option[aria-pressed='true'] {
-  border-color: var(--lime);
-  background: var(--lime);
-  color: var(--lime-ink);
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
   font-weight: 600;
 }

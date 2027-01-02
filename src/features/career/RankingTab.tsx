@@ -51,7 +51,7 @@ export function RankingTab({ career, filter }: { career: Career; filter: CareerR
         />
       </div>
       <div className={styles.ranking}>
-        {championId && <ChampionBanner career={career} championId={championId} />}
+        {championId && <ChampionBanner career={career} championId={championId} orgId={orgId} />}
         <Panel title={`${orgNameOf(career, orgId)}: ${division.name.toLowerCase()}`}>
           <RankingTable career={career} division={division} ids={top} caption={describe(career, division)} />
         </Panel>

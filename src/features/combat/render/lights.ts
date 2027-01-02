@@ -2,6 +2,7 @@ import {
   AdditiveBlending, BackSide, BoxGeometry, BufferAttribute, ConeGeometry, Group, HemisphereLight, Mesh, MeshBasicMaterial, MeshStandardMaterial, SphereGeometry, SpotLight, TorusGeometry, Vector3,
 } from 'three';
 import type { Side } from '../../../domain/fight/ending';
+import type { ArenaLook } from '../../orgs/orgTheme';
 import { paintTexture } from './canvasTexture';
 
 export interface LightRig {
@@ -30,7 +31,7 @@ function spot(color: string, power: number, [x, y, z]: readonly [number, number,
 }
 
 /** Treliça no teto com refletores e feixes de luz na fumaça. */
-function buildTruss(): { group: Group; beams: Mesh[] } {
+function buildTruss({ accent, second }: ArenaLook): { group: Group; beams: Mesh[] } {
   const group = new Group();
   const metal = new MeshStandardMaterial({ color: '#20272a', metalness: 0.7, roughness: 0.4 });
   for (const [radius, height] of [[4.6, 8.2], [8.6, 9.2]] as const) {
@@ -60,7 +61,7 @@ function buildTruss(): { group: Group; beams: Mesh[] } {
     const geometry = new ConeGeometry(isOuter ? 1.1 : 1.5, 9, 24, 1, true).translate(0, -4.5, 0).rotateX(-Math.PI / 2);
     const beam = new Mesh(
       geometry,
-      new MeshBasicMaterial({ map: fade, color: isOuter ? (index % 4 === 0 ? '#9fe000' : '#5b8dff') : '#dfe8ff', transparent: true, opacity: isOuter ? 0.085 : 0.02, blending: AdditiveBlending, depthWrite: false, side: BackSide }),
+      new MeshBasicMaterial({ map: fade, color: isOuter ? (index % 4 === 0 ? accent : second) : '#dfe8ff', transparent: true, opacity: isOuter ? 0.085 : 0.02, blending: AdditiveBlending, depthWrite: false, side: BackSide }),
     );
     head.add(bulb);
     // Feixe só nos refletores de fora: os de dentro deixariam um véu na frente da luta.
@@ -73,9 +74,9 @@ function buildTruss(): { group: Group; beams: Mesh[] } {
   return { group, beams };
 }
 
-export function buildArenaLights(): LightRig {
+export function buildArenaLights(look: ArenaLook): LightRig {
   const group = new Group();
-  const { group: truss, beams } = buildTruss();
+  const { group: truss, beams } = buildTruss(look);
   const key = spot('#fff1de', 330, [1.6, 8.2, 3.4], 0.72, true);
   const rims = [spot('#a8c6ff', 230, [-6.5, 5.6, -5.5], 0.5), spot('#ffe9c4', 130, [6.8, 5.2, -5], 0.5), spot('#ffffff', 60, [-4, 7.5, 6], 0.55)];
   const fill = new HemisphereLight('#9db4d6', '#4a4e4a', 0.85);

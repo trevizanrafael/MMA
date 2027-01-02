@@ -43,8 +43,8 @@
   top: 0;
   right: 0;
   padding: var(--space-3) var(--space-4);
-  background: var(--lime);
-  color: var(--lime-ink);
+  background: var(--accent);
+  color: var(--accent-ink);
   font: italic 800 3rem/0.85 var(--font-display);
 }
 
@@ -79,7 +79,7 @@
 .nickname {
   margin: var(--space-1) 0 var(--space-2);
   font: 700 1.5rem/1 var(--font-display);
-  color: var(--lime);
+  color: var(--accent);
 }
 
 @media (max-width: 56rem) {

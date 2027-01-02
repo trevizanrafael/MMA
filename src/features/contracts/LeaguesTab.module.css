@@ -14,7 +14,7 @@
 }
 
 .left strong {
-  color: var(--lime);
+  color: var(--accent);
 }
 
 .progress {
@@ -31,7 +31,7 @@
 }
 
 .progress .done {
-  background: var(--lime);
+  background: var(--accent);
 }
 
 .title {
@@ -54,13 +54,22 @@
   position: relative;
   overflow: hidden;
   padding: var(--space-5);
-  border-left: 6px solid var(--arena-600);
-  background: linear-gradient(110deg, rgb(16 21 19 / 96%) 45%, rgb(47 56 52 / 85%));
+  border-left: 6px solid var(--accent-deep);
+  background: linear-gradient(110deg, rgb(from var(--arena-900) r g b / 96%) 45%, color-mix(in srgb, var(--accent-deep) 38%, transparent));
 }
 
 .ready {
-  border-left-color: var(--lime);
-  background: linear-gradient(110deg, rgb(16 21 19 / 96%) 45%, rgb(96 124 20 / 85%));
+  border-left-color: var(--accent);
+  background: linear-gradient(110deg, rgb(from var(--arena-900) r g b / 96%) 45%, color-mix(in srgb, var(--accent-deep) 72%, transparent));
+}
+
+.belt {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: min(100%, 17rem);
+  margin: 0 0 var(--space-4) -0.5rem;
+  filter: drop-shadow(0 6px 10px rgb(0 0 0 / 65%));
 }
 
 .champion {
@@ -111,8 +120,8 @@
 }
 
 .met .mark {
-  border-color: var(--lime);
-  background: var(--lime);
+  border-color: var(--good);
+  background: var(--good);
 }
 
 .stints {
@@ -124,7 +133,7 @@
   display: grid;
   justify-items: start;
   padding-left: var(--space-4);
-  border-left: 4px solid var(--lime);
+  border-left: 4px solid var(--accent);
 }
 
 .stints li + li {

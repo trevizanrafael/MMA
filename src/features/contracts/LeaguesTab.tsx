@@ -9,6 +9,7 @@ import { contractText as text, countFights, describeRequirement } from '../../i1
 import { Chip } from '../../ui/Chip';
 import { Panel } from '../../ui/Panel';
 import { FighterPhoto } from '../photos/FighterPhoto';
+import { Belt } from '../orgs/Belt';
 import styles from './LeaguesTab.module.css';
 
 function ContractPanel({ career }: { career: Career }) {
@@ -43,7 +44,8 @@ function LeagueCard({ career, orgId }: { career: Career; orgId: string }) {
   const hasDivision = requirements[0]?.id !== 'division';
   const championId = hasDivision ? getDivision(career, orgId, career.divisionId).ladder.championId : null;
   return (
-    <li className={`${styles.league} ${isReady ? styles.ready : ''}`}>
+    <li className={`${styles.league} ${isReady ? styles.ready : ''}`} data-org={orgId}>
+      <Belt orgId={orgId} className={styles.belt} />
       {championId && <FighterPhoto id={championId} className={styles.champion} mirrored />}
       <div className={styles.head}>
         <h3>{orgNameOf(career, orgId)}</h3>

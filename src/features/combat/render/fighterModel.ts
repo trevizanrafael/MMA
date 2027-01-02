@@ -18,8 +18,9 @@ import {
   Vector3,
   type Material,
 } from 'three';
+import { createBelt } from './beltModel';
 import { BONES, loadBody, shapeBody, type BodySex, type BodyShape, type BoneName } from './bodyData';
-import { createBraids } from './braids';
+import { createBraids, createBun } from './braids';
 import { createFur, type FurStyle } from './furShell';
 import { createHair, type HairHeader } from './hairModel';
 import { loadModel } from './modelFile';
@@ -42,6 +43,8 @@ export interface FighterLook extends Grooming {
   hairWave?: number;
   /** Tranças de luta caindo da nuca. */
   braids?: 1 | 2;
+  /** Coque no alto da cabeça. */
+  bun?: boolean;
   /** Volume do cabelo curto e da barba. */
   fur?: FurStyle;
   /** Cor da íris; sem valor, castanha. */
@@ -59,6 +62,7 @@ export interface FighterModel {
   rest: Record<BoneName, Vector3>;
   skin: MeshPhysicalMaterial;
   wounds: Wounds;
+  addBelt: (image: HTMLImageElement) => Mesh;
   dispose: () => void;
 }
 
@@ -167,6 +171,11 @@ export async function createFighter(look: FighterLook): Promise<FighterModel> {
     bones.head.add(group);
     extras.push(...meshes);
   }
+  if (look.bun) {
+    const bun = createBun(shape, rest.head, look.hairColor);
+    bones.head.add(bun);
+    extras.push(bun);
+  }
   const fur = look.fur && createFur(shape, normals, painted.masks, look.fur, { hair: look.hairColor, beard: look.beardColor ?? look.hairColor }, skeleton);
   if (fur) extras.push(fur);
   if (fur) root.add(fur);
@@ -180,6 +189,12 @@ export async function createFighter(look: FighterLook): Promise<FighterModel> {
     rest,
     skin,
     wounds,
+    addBelt: (image) => {
+      const belt = createBelt(shape, rest.pelvis, image);
+      bones.pelvis.add(belt);
+      resources.add(belt.geometry).add(belt.material as Material);
+      return belt;
+    },
     dispose: () => {
       skeleton.dispose();
       for (const resource of resources) {

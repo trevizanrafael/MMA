@@ -110,7 +110,7 @@
 
 .stamina span,
 .stamina span[data-low] {
-  background: var(--lime);
+  background: var(--good);
 }
 
 .limit {
@@ -171,7 +171,7 @@
 }
 
 .callout {
-  --side: var(--lime);
+  --side: var(--accent);
 
   padding: 0 var(--space-3);
   border-bottom: 4px solid var(--side);
@@ -223,8 +223,8 @@
 }
 
 .prompts [data-held] kbd {
-  background: var(--lime);
-  color: var(--lime-ink);
+  background: var(--accent);
+  color: var(--accent-ink);
 }
 
 @keyframes call {

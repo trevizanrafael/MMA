@@ -14,7 +14,7 @@ const COLORS = [
   ['Arena', '--arena-900'],
   ['Painel', '--arena-800'],
   ['Lona', '--canvas'],
-  ['Lima', '--lime'],
+  ['Lima', '--accent'],
   ['Corner vermelho', '--corner-red'],
   ['Corner azul', '--corner-blue'],
 ] as const;

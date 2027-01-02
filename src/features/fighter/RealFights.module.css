@@ -46,8 +46,8 @@
 }
 
 .win {
-  background: var(--lime);
-  color: var(--lime-ink);
+  background: var(--accent);
+  color: var(--accent-ink);
 }
 
 .loss {
@@ -63,7 +63,7 @@
 .opponent {
   font-weight: 600;
   text-decoration: underline;
-  text-decoration-color: var(--lime);
+  text-decoration-color: var(--accent);
   text-underline-offset: 0.2em;
 }
 

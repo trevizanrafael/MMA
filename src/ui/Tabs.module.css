@@ -44,9 +44,9 @@
 }
 
 .tab[aria-selected='true'] {
-  color: var(--lime-ink);
+  color: var(--accent-ink);
 }
 
 .tab[aria-selected='true']::before {
-  background: var(--lime);
+  background: var(--accent);
 }

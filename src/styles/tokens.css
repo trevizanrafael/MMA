@@ -21,8 +21,12 @@
   --text-soft: #a9b4ae;
 
   /* Acento e corners */
-  --lime: #c8ff2e;
-  --lime-ink: #131a00;
+  --accent: #c8ff2e;
+  --accent-deep: #86b30f;
+  --second: #5b8dff;
+  /* Notícia boa: vitória, subida, requisito cumprido. Não muda com a organização. */
+  --good: #c8ff2e;
+  --accent-ink: #131a00;
   --corner-red: #c9271b;
   --corner-blue: #1f5fc4;
 

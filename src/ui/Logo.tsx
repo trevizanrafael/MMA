@@ -2,7 +2,7 @@ import { useId } from 'react';
 import { LETTER_A, LETTER_M } from './logoPaths';
 
 const TONES = {
-  dark: { letters: 'var(--text)', accent: 'var(--lime)' },
+  dark: { letters: 'var(--text)', accent: 'var(--accent)' },
   light: { letters: 'var(--canvas-ink)', accent: 'var(--canvas-ink)' },
   mono: { letters: 'currentColor', accent: 'currentColor' },
 } as const;
