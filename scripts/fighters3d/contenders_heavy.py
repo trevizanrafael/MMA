@@ -53,6 +53,7 @@ CONTENDERS_HEAVY = {
         'ink': [ink('front', 'scene', (-1.6, 0.4, 1.6, 2.4)), ink('front', 'letters', (-1.2, 0.5, 1.2, 1.3), ink=0.7), ink('front', 'portraits', (-0.9, 2.6, -0.2, 3.6)), ink('front', 'cross', (0.1, 2.5, 0.6, 3.5)), ink('front', 'script', (-0.8, 3.8, 0.8, 4.9)), ink('neck', 'sleeve', (-0.6, 1.3, 0.6, 2.2)), *full_arm('r'), *full_arm('l')],
     },
     'ufc-reinier-de-ridder': {
+        'tone': (218, 162, 132),
         'hairColor': BROWN, 'hair': {'line': 0.64, 'fade': 0.3, 'recede': 0.06}, 'fur': fur(1.1, 0.4, 0.3, 0.5), 'eyes': BLUE_EYES, 'beard': {'full': 0.75}, 'brow': {'thick': 0.9},
         'body': {'muscle': 0.65, 'lean': 0.6, 'belly': -0.9, 'legLength': 0.3}, 'ink': [CHEST_HAIR],
     },
