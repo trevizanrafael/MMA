@@ -150,6 +150,8 @@ Autorizada pelo proprietário em 01/01/2027, junto com a modelagem 3D dos lutado
 - **v0.7.0:** nove golpes novos (frontal, rodados, cotoveladas, arremesso, joelhada no chão, pedalada) e a saída para voltar em pé.
 - **v0.8.0:** clinch: agarrar, prensar na grade, bater colado, arremessar, inverter e soltar. Comandos em abas.
 - **v0.9.0:** modelagem própria dos campeões e do top 5 de cada divisão do UFC; cabelo e barba com volume para todos.
+- **v0.10.0:** impacto dos golpes: tela vermelha do lado da pancada, tremida, zoom, câmera lenta, visão de grogue, vibração, som
+  abafado, marcas no corpo e sangue na lona.
 - **Depois:** a definir com o proprietário.
 
 Treino, fama, fãs, multiplayer, loja e contas continuam fora até nova autorização.

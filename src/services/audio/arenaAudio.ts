@@ -1,16 +1,21 @@
 // Todo som é sintetizado aqui, com a Web Audio API: não há arquivo de áudio de terceiros.
 
-export type Sound = 'move' | 'confirm' | 'hit' | 'block' | 'swing' | 'heavy' | 'boom' | 'bell';
+export type Sound = 'move' | 'confirm' | 'hit' | 'block' | 'swing' | 'heavy' | 'crushing' | 'heart' | 'boom' | 'bell';
 
 const NOISE_SECONDS = 3;
 const MASTER_GAIN = 0.5;
 const CROWD_GAIN = 0.32;
+/** Corte do filtro, em hertz: ouvido normal e ouvido de quem levou uma pancada. */
+const CLEAR = 20000;
+const MUFFLED = 380;
 
 interface Mixer {
   context: AudioContext;
   output: GainNode;
   noise: AudioBuffer;
   crowd: GainNode;
+  /** Abafa tudo quando o jogador está balançado. */
+  ears: BiquadFilterNode;
 }
 
 let mixer: Mixer | null = null;
@@ -46,9 +51,10 @@ export function getMixer(): Mixer | null {
   if (!mixer) {
     const context = new AudioContext();
     const output = new GainNode(context, { gain: MASTER_GAIN });
-    output.connect(new DynamicsCompressorNode(context)).connect(context.destination);
+    const ears = new BiquadFilterNode(context, { type: 'lowpass', frequency: CLEAR });
+    output.connect(ears).connect(new DynamicsCompressorNode(context)).connect(context.destination);
     const noise = createNoise(context);
-    mixer = { context, output, noise, crowd: createCrowd(context, noise, output) };
+    mixer = { context, output, noise, ears, crowd: createCrowd(context, noise, output) };
   }
   if (mixer.context.state === 'suspended') void mixer.context.resume();
   return mixer;
@@ -106,6 +112,18 @@ const SOUNDS: Record<Sound, (mixer: Mixer) => void> = {
     tone(m, { from: 170, to: 36, seconds: 0.4, gain: 0.9 });
     burst(m, 2400, 0.16, 0.8);
   },
+  // Estalo seco por cima de um grave comprido.
+  crushing: (m) => {
+    tone(m, { from: 210, to: 30, seconds: 0.6, gain: 1 });
+    tone(m, { from: 900, to: 140, seconds: 0.07, gain: 0.3, type: 'square' });
+    burst(m, 5200, 0.05, 0.9);
+    burst(m, 1300, 0.28, 0.8);
+  },
+  heart: (m) => {
+    const now = m.context.currentTime;
+    tone(m, { from: 72, to: 40, seconds: 0.16, gain: 0.95, at: now });
+    tone(m, { from: 62, to: 36, seconds: 0.2, gain: 0.7, at: now + 0.19 });
+  },
   boom: (m) => {
     tone(m, { from: 95, to: 28, seconds: 1.3, gain: 0.9 });
     burst(m, 420, 0.9, 0.5);
@@ -126,6 +144,20 @@ export function playSound(sound: Sound): void {
 export function setCrowd(level: number, seconds = 0.6): void {
   const active = level > 0 ? getMixer() : mixer;
   active?.crowd.gain.setTargetAtTime(level * CROWD_GAIN, active.context.currentTime, seconds / 3);
+}
+
+/** A torcida reage a um golpe e volta ao normal. */
+export function cheer(level: number): void {
+  const active = getMixer();
+  if (!active) return;
+  const now = active.context.currentTime;
+  active.crowd.gain.setTargetAtTime(level * CROWD_GAIN, now, 0.05);
+  active.crowd.gain.setTargetAtTime(0.42 * CROWD_GAIN, now + 0.5, 0.5);
+}
+
+export function setMuffled(isMuffled: boolean): void {
+  const frequency = isMuffled ? MUFFLED : CLEAR;
+  mixer?.ears.frequency.setTargetAtTime(frequency, mixer.context.currentTime, isMuffled ? 0.03 : 0.25);
 }
 
 export function setSoundEnabled(enabled: boolean): void {

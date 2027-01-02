@@ -3,11 +3,14 @@ import { STEP, stepCombat } from '../../domain/combat/combat';
 import { createCombat, startRound, type Combat, type CombatEvent, type Corner, type Intent } from '../../domain/combat/state';
 import type { Side } from '../../domain/fight/ending';
 import { createRandom } from '../../domain/random/random';
-import { playSound, setCrowd } from '../../services/audio/arenaAudio';
+import { playSound, setCrowd, setMuffled } from '../../services/audio/arenaAudio';
 import { separate } from './aftermath';
 import type { FightControls } from './controls';
 import { Entrance } from './entrance';
 import type { EntranceCue } from './entranceScript';
+import { soundOf } from './fightSounds';
+import { BlowFilter, impactOf, Tempo, type Blow } from './impact';
+import { rumble } from './rumble';
 import type { Mood } from './render/animator';
 import type { Shot } from './render/fightCamera';
 import type { FighterLook } from './render/fighterModel';
@@ -28,6 +31,8 @@ export interface SessionSetup {
   onChange: (snapshot: Snapshot) => void;
   onCallout: (callout: Callout) => void;
   onEntrance: (cue: EntranceCue) => void;
+  /** Golpe que o jogador sente na tela. */
+  onBlow: (blow: Blow) => void;
 }
 
 const MAX_FRAME = 0.1;
@@ -51,7 +56,10 @@ export class FightSession {
   private last = 0;
   private pending = 0;
   private published = 0;
-  private freeze = 0;
+  private readonly tempo = new Tempo();
+  private readonly blows = new BlowFilter();
+  /** Segundos até a próxima batida do coração, enquanto o jogador está balançado. */
+  private heart = 0;
   private ended = 0;
   private slowFrames = 0;
   private readonly recorder = new Recorder();
@@ -142,19 +150,14 @@ export class FightSession {
 
   private handle(event: CombatEvent) {
     this.scene.show(event);
-    if (event.type === 'hit') {
-      playSound(event.isBlocked ? 'block' : event.isHeavy ? 'heavy' : 'hit');
-      if (event.isHeavy) this.freeze = 0.075;
-    } else if (event.type === 'miss') playSound('swing');
-    else if (event.type === 'knockdown' || event.type === 'finish') {
-      this.freeze = 0.12;
-      playSound('boom');
-      setCrowd(1, 0.15);
-    } else if (event.type === 'takedown' || event.type === 'thrown' || event.type === 'reversal') {
-      playSound('heavy');
-      setCrowd(0.8, 0.3);
-    } else if (event.type === 'fenced' || event.type === 'clinched' || event.type === 'turned') playSound('block');
-    else if (event.type === 'roundEnd') playSound('bell');
+    soundOf(event);
+    const impact = impactOf(event);
+    if (!this.setup.isStill) this.tempo.feel(impact);
+    rumble(impact.rumble);
+    const { red, blue } = this.combat;
+    const { right } = this.scene.view;
+    const blow = this.blows.read(event, performance.now() / 1000, (blue.x - red.x) * right.x + (blue.z - red.z) * right.z > 0);
+    if (blow) this.setup.onBlow(blow);
     const callout = calloutOf(event);
     if (callout) this.setup.onCallout(callout);
   }
@@ -174,8 +177,7 @@ export class FightSession {
         happened.push(event);
         this.handle(event);
       }
-      if (this.combat.finish) this.phase = 'ending';
-      else if (this.combat.isResting) this.phase = 'corner';
+      if (this.combat.finish || this.combat.isResting) this.phase = this.combat.finish ? 'ending' : 'corner';
       if (this.phase !== 'fight') {
         this.pending = 0;
         setCrowd(this.phase === 'ending' ? 1 : 0.3, 0.4);
@@ -216,11 +218,10 @@ export class FightSession {
     let shown = real;
     if (this.phase === 'fight') {
       this.setup.controls.pollPad(navigator.getGamepads?.().find((pad) => pad?.connected) ?? null);
-      if (this.freeze > 0) {
-        // Um tranco no impacto: o tempo quase para por um instante.
-        this.freeze -= real;
-        shown = real * 0.12;
-      } else this.step(real);
+      const { isFrozen } = this.tempo;
+      shown = this.tempo.pass(real);
+      if (!isFrozen) this.step(shown);
+      this.beat(real);
     } else if (this.phase === 'ending') {
       this.ended += real;
       separate(this.combat, shown);
@@ -250,8 +251,18 @@ export class FightSession {
   }
 
   private showAgain(event: CombatEvent) {
-    this.scene.show(event);
-    if (event.type === 'hit') playSound(event.isHeavy ? 'heavy' : 'hit');
+    this.scene.show(event, true);
+    if (event.type === 'hit') soundOf(event);
+  }
+
+  /** Balançado, o jogador ouve a arena abafada e o próprio coração. */
+  private beat(real: number) {
+    const isRocked = this.phase === 'fight' && this.combat.red.rocked > 0;
+    setMuffled(isRocked);
+    this.heart = isRocked ? this.heart - real : 0;
+    if (!isRocked || this.heart > 0) return;
+    this.heart = 0.62;
+    playSound('heart');
   }
 
   /** Fecha a luta: volta da repetição, se houver, para a comemoração e o resultado. */
@@ -284,5 +295,6 @@ export class FightSession {
     this.observer.disconnect();
     this.scene.dispose();
     setCrowd(0, 0.8);
+    setMuffled(false);
   }
 }

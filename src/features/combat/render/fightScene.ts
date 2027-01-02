@@ -8,6 +8,7 @@ import type { Side } from '../../../domain/fight/ending';
 import type { Staging } from '../entranceScript';
 import { FighterAnimator, type Mood } from './animator';
 import { ARENA_CROWD, buildCrowd, YARD_CROWD, type Crowd } from './crowd';
+import { impactOf } from '../impact';
 import { Effects } from './effects';
 import { FightCamera, type Shot } from './fightCamera';
 import { createFighter, type FighterLook, type FighterModel } from './fighterModel';
@@ -124,17 +125,17 @@ export class FightScene {
     }
   }
 
-  show(event: CombatEvent) {
+  /** `isRepeat`: no replay, o golpe não machuca de novo. */
+  show(event: CombatEvent, isRepeat = false) {
     this.fighters.red.react(event);
     this.fighters.blue.react(event);
     if (event.type === 'knockdown' || event.type === 'finish') {
       this.excitement = 1;
-      this.view.kick(0.06);
     } else if (event.type === 'takedown' || event.type === 'thrown' || event.type === 'reversal' || event.type === 'rocked') {
       this.excitement = Math.max(this.excitement, 0.75);
-      this.view.kick(0.03);
     }
-    if (event.type === 'fenced') this.view.kick(0.045);
+    const { shake, punch } = impactOf(event);
+    if (shake > 0) this.view.kick(shake, punch);
     if (event.type !== 'hit') return;
     const attacker = this.fighters[event.by];
     const target = this.fighters[other(event.by)];
@@ -143,11 +144,12 @@ export class FightScene {
     const direction = at.clone().sub(from).setY(0).normalize();
     at.addScaledVector(direction, -0.1);
     const force = event.damage / 5;
-    this.view.kick(event.isHeavy ? 0.035 : force * 0.008);
     if (event.isBlocked) return;
+    if (!isRepeat) target.model.wounds.take(event);
     this.effects.burst('sweat', at, direction, force);
     if (event.part === 'head' && event.isHeavy) this.effects.burst('blood', at, direction, force * 0.6);
     if (event.isHeavy) this.effects.shine(at, force);
+    if (punch > 0.8) this.effects.shock(at);
     this.excitement = Math.max(this.excitement, Math.min(0.9, 0.25 + force * 0.3));
   }
 

@@ -1,0 +1,91 @@
+.overlay,
+.overlay > div {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.hurt {
+  background: radial-gradient(ellipse at center, transparent 52%, rgb(112 6 6 / 75%) 100%);
+  transition: opacity 400ms;
+}
+
+.blow {
+  --strength: 0.45;
+
+  opacity: 0;
+  animation: blow 420ms ease-out;
+}
+
+.heavy {
+  --strength: 0.8;
+
+  animation-duration: 620ms;
+}
+
+.crushing {
+  --strength: 1;
+
+  animation-duration: 900ms;
+}
+
+/* O vermelho entra pelo lado de onde veio a pancada. */
+.left {
+  background: radial-gradient(ellipse 75% 105% at 0% 42%, rgb(214 18 12 / 92%), rgb(150 6 4 / 45%) 45%, transparent 78%);
+}
+
+.right {
+  background: radial-gradient(ellipse 75% 105% at 100% 42%, rgb(214 18 12 / 92%), rgb(150 6 4 / 45%) 45%, transparent 78%);
+}
+
+.below {
+  background: radial-gradient(ellipse 110% 60% at 50% 100%, rgb(214 18 12 / 85%), rgb(150 6 4 / 40%) 45%, transparent 78%);
+}
+
+/* Golpaço acertado: um clarão claro nas bordas, nunca vermelho, para não confundir. */
+.landed {
+  --strength: 0.5;
+
+  background: radial-gradient(ellipse at center, transparent 48%, rgb(233 235 226 / 60%) 100%);
+  animation-duration: 320ms;
+}
+
+.rocked {
+  background: radial-gradient(ellipse at center, transparent 22%, rgb(58 2 2 / 62%) 62%, rgb(10 0 0 / 94%) 100%);
+  animation: pulse 620ms ease-in-out infinite;
+}
+
+.out {
+  background: radial-gradient(ellipse at center, rgb(20 0 0 / 25%) 10%, rgb(6 0 0 / 97%) 78%);
+  animation: fade 1.1s ease-out both;
+}
+
+@keyframes blow {
+  0% {
+    opacity: var(--strength);
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 0.72;
+    transform: scale(1.12);
+  }
+
+  40% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}

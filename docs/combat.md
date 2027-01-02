@@ -34,6 +34,21 @@ No quintal não há árbitro.
 Quem não tem modelagem própria usa um rosto sorteado, sempre o mesmo para o mesmo atleta. Da foto dele sai apenas o tom da
 pele; altura e porte vêm da altura e da divisão.
 
+## Impacto (v0.10.0)
+
+`impact.ts` decide, a partir do acontecimento, quanto a tela sente: guarda, leve, pesado ou esmagador. Nada disso muda a luta.
+
+- **Tempo:** golpe pesado trava por um instante; esmagador, grogue e queda por golpe correm devagar em seguida (`Tempo`).
+- **Câmera:** tremida e zoom proporcionais (`FightCamera.kick`).
+- **Tela** (`ImpactOverlay`): vermelho pelo lado de onde veio a pancada, ou por baixo no chute na perna; clarão claro quando o
+  jogador acerta em cheio; vista fechando e sem cor enquanto está grogue.
+- **Som e vibração:** arena abafada e batimento quando grogue; vibra o controle ou o celular, se o aparelho deixar.
+- **Marcas** (`render/wounds.ts`): vermelhidão, inchaço, supercílio aberto e sangue do nariz, calculados no shader da pele. O
+  sangue que pinga fica na lona até o fim.
+
+Cuidados: no máximo um clarão a cada 0,35 s, por causa de pessoas sensíveis a luz piscando. Com movimento reduzido, não há
+tremida, zoom, câmera lenta nem clarão.
+
 ### Atletas com modelagem própria (v0.9.0)
 
 Os campeões e o top 5 de cada divisão do UFC, pelo ranking da data do catálogo, têm rosto, cabelo, barba, físico e tatuagens

@@ -23,6 +23,11 @@
   touch-action: none;
 }
 
+/* Balançado: a cor some da vista. */
+.canvas[data-rocked] {
+  filter: saturate(0.35) contrast(1.12);
+}
+
 .failed {
   position: absolute;
   inset: 0;

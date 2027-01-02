@@ -25,6 +25,7 @@ import { createHair, type HairHeader } from './hairModel';
 import { loadModel } from './modelFile';
 import { smoothNormals } from './normals';
 import { eyeTexture, shortsTexture, uniformTexture } from './clothTexture';
+import { Wounds } from './wounds';
 import { loadImage, paintSkin, type Grooming } from './skinTexture';
 
 export interface FighterLook extends Grooming {
@@ -57,6 +58,7 @@ export interface FighterModel {
   /** Posição de cada osso em repouso, no espaço do lutador. */
   rest: Record<BoneName, Vector3>;
   skin: MeshPhysicalMaterial;
+  wounds: Wounds;
   dispose: () => void;
 }
 
@@ -148,6 +150,7 @@ export async function createFighter(look: FighterLook): Promise<FighterModel> {
     else if (name === 'gloves') geometry.addGroup(start, count, 2);
   }
   const { rest, bones, skeleton } = skeletonOf(shape);
+  const wounds = new Wounds(skin, shape, rest);
   const mesh = new SkinnedMesh(geometry, materials);
   mesh.castShadow = true;
   mesh.receiveShadow = true;
@@ -176,6 +179,7 @@ export async function createFighter(look: FighterLook): Promise<FighterModel> {
     bones,
     rest,
     skin,
+    wounds,
     dispose: () => {
       skeleton.dispose();
       for (const resource of resources) {

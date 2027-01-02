@@ -67,6 +67,15 @@
   background: rgb(255 255 255 / 16%);
 }
 
+/* O que acabou de ser perdido fica claro por um instante antes de esvaziar. */
+.meter b {
+  position: absolute;
+  inset: 0;
+  background: var(--corner-red);
+  transform-origin: 0 50%;
+  transition: transform 500ms ease-in 350ms;
+}
+
 .meter span {
   position: absolute;
   inset: 0;
@@ -76,6 +85,7 @@
 }
 
 /* As barras do canto azul esvaziam para o lado de fora, como num espelho. */
+.blue .meter b,
 .blue .meter span {
   transform-origin: 100% 50%;
 }

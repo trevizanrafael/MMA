@@ -16,6 +16,9 @@ export class FightCamera {
   private distance = 5;
   private height = 1.6;
   private shake = 0;
+  /** Zoom seco de um golpaço, de 0 a 1. */
+  private zoom = 0;
+  private lens = LENS;
   private isCut = false;
   private time = 0;
   /** Direita da tela, no tatame: o que o controle chama de direita. */
@@ -34,7 +37,8 @@ export class FightCamera {
   setAspect(aspect: number) {
     const wide = Math.tan((MIN_WIDTH / 2) * (Math.PI / 180)) / aspect;
     this.camera.aspect = aspect;
-    this.camera.fov = Math.max(LENS, (Math.atan(wide) * 360) / Math.PI);
+    this.lens = Math.max(LENS, (Math.atan(wide) * 360) / Math.PI);
+    this.camera.fov = this.lens;
     this.stretch = aspect < 1 ? 1.15 : 1;
     this.camera.updateProjectionMatrix();
   }
@@ -60,8 +64,18 @@ export class FightCamera {
     camera.lookAt(target);
   }
 
-  kick(force: number) {
-    this.shake = Math.min(0.09, this.shake + force);
+  /** Tremida em metros e zoom de 0 a 1. */
+  kick(force: number, punch = 0) {
+    this.shake = Math.min(0.12, Math.max(this.shake, force));
+    this.zoom = Math.max(this.zoom, punch);
+  }
+
+  /** O quadro fecha num tranco e volta. */
+  private punch(dt: number) {
+    if (this.zoom === 0) return;
+    this.zoom = this.zoom < 0.01 ? 0 : this.zoom * Math.exp(-dt * 6);
+    this.camera.fov = this.lens * (1 - 0.13 * this.zoom);
+    this.camera.updateProjectionMatrix();
   }
 
   update(combat: Combat, shot: Shot, dt: number, focus: Vector3 | null, isStill: boolean) {
@@ -128,6 +142,8 @@ export class FightCamera {
     this.right.set(Math.cos(this.angle), 0, -Math.sin(this.angle));
     this.shake *= Math.exp(-dt * 9);
     if (!isStill) {
+      this.punch(dt);
+      this.camera.rotateZ(Math.sin(this.time * 83) * this.shake * 0.4);
       this.camera.position.x += Math.sin(this.time * 71) * this.shake;
       this.camera.position.y += Math.sin(this.time * 97) * this.shake + Math.sin(this.time * 0.9) * 0.008;
     }

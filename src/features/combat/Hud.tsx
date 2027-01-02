@@ -14,6 +14,7 @@ function Meter({ label, value, limit = 100, className = '' }: { label: string; v
   return (
     <div className={`${styles.meter} ${className}`} role="meter" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(value)}>
       {limit < 100 && <i className={styles.limit} style={{ width: `${100 - limit}%` }} />}
+      <b style={{ transform: `scaleX(${Math.max(0, value) / 100})` }} />
       <span style={{ transform: `scaleX(${Math.max(0, value) / 100})` }} data-low={value < 30 || undefined} />
     </div>
   );

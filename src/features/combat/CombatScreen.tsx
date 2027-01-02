@@ -19,6 +19,8 @@ import { EntranceBanner } from './EntranceBanner';
 import { FightControls } from './controls';
 import { Hud } from './Hud';
 import { readAthleteLook } from './athleteLooks';
+import type { Blow } from './impact';
+import { ImpactOverlay } from './ImpactOverlay';
 import { lookOf } from './look';
 import { PauseMenu } from './PauseMenu';
 import { readPhotoTone } from './photoTone';
@@ -53,6 +55,7 @@ export default function CombatScreen({ fight, onLeave, onFinish }: CombatScreenP
   const session = useRef<FightSession | null>(null);
   const [snapshot, setSnapshot] = useState<Snapshot | null>(null);
   const [callout, setCallout] = useState<(Callout & { id: number }) | null>(null);
+  const [blow, setBlow] = useState<Blow | null>(null);
   const [cue, setCue] = useState<EntranceCue | null>(null);
   const [isReady, setIsReady] = useState(false);
   const [hasFailed, setHasFailed] = useState(false);
@@ -102,6 +105,7 @@ export default function CombatScreen({ fight, onLeave, onFinish }: CombatScreenP
         isStill: still,
         onChange: setSnapshot,
         onEntrance: setCue,
+        onBlow: setBlow,
         onCallout: (next) => setCallout({ ...next, id: performance.now() }),
       });
       if (!isOpen) return created.dispose();
@@ -156,7 +160,7 @@ export default function CombatScreen({ fight, onLeave, onFinish }: CombatScreenP
         if (isFighting) pause();
       }}
     >
-      <canvas ref={canvas} className={styles.canvas} aria-hidden="true" />
+      <canvas ref={canvas} className={styles.canvas} data-rocked={(isFighting && snapshot.red.isRocked) || undefined} aria-hidden="true" />
       {hasFailed ? (
         <div className={styles.failed}>
           <StatePanel kind="error" title={text.failed}>
@@ -168,6 +172,7 @@ export default function CombatScreen({ fight, onLeave, onFinish }: CombatScreenP
         </div>
       ) : (
         <>
+          {snapshot && (phase === 'fight' || phase === 'ending') && <ImpactOverlay blow={blow} snapshot={snapshot} />}
           {snapshot && phase !== 'ready' && phase !== 'entrance' && phase !== 'replay' && phase !== 'over' && (
             <Hud fight={fight} snapshot={snapshot} callout={callout} onPause={pause} isFighting={isFighting} />
           )}
