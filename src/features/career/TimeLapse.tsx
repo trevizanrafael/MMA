@@ -19,6 +19,7 @@ function headline(career: Career, { bouts }: FightEvent): string {
   const red = getFighter(career, main.redId).name;
   const blue = getFighter(career, main.blueId).name;
   if (main.result === 'draw') return `${red} e ${blue} empataram`;
+  if (main.result === 'nc') return `${red} contra ${blue} ficou sem resultado`;
   return main.result === 'red' ? `${red} venceu ${blue}` : `${blue} venceu ${red}`;
 }
 

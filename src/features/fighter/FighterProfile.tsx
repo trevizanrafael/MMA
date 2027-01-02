@@ -67,7 +67,7 @@ function createdFacts({ origin, stance, base, gym, backyard }: CreatedAthlete): 
     [creatorText.stance, creatorText.stances[stance]],
     [creatorText.base, creatorText.bases[base]],
     ...(gym ? [['Academia', gym.name] as [string, string]] : []),
-    [backyardText.record, `${count('win')}V ${count('loss')}D ${count('draw')}E`],
+    [backyardText.record, `${count('win')}V ${count('loss')}D ${count('draw')}E${count('nc') > 0 ? ` ${count('nc')} NC` : ''}`],
   ];
 }
 

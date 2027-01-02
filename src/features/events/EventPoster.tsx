@@ -21,7 +21,7 @@ export function EventPoster({ career, event }: { career: Career; event: FightEve
       {main && (
         <span className={styles.faces}>
           {(['red', 'blue'] as const).map((side) => {
-            const isLoser = main.result !== null && main.result !== 'draw' && main.result !== side;
+            const isLoser = (main.result === 'red' || main.result === 'blue') && main.result !== side;
             return (
               <span key={side} className={`${styles.face} ${styles[side]} ${isLoser ? styles.loser : ''}`}>
                 <FighterPhoto id={side === 'red' ? main.redId : main.blueId} className={styles.photo} mirrored={side === 'blue'} />

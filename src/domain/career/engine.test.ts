@@ -4,7 +4,7 @@ import { scheduleOf } from '../events/schedule.ts';
 import { getFighter, ownDivision, totalRecord, type Career } from './career.ts';
 import { createCareer } from './createCareer.ts';
 import { advanceDay, advanceToFight, isFightDay, resolveFight } from './engine.ts';
-import { testCatalog } from './fixtures.ts';
+import { playNext, testCatalog } from './fixtures.ts';
 import { winProbability } from './odds.ts';
 
 function start(athleteId = 'org-10', seed = 7): Career {
@@ -13,10 +13,8 @@ function start(athleteId = 'org-10', seed = 7): Career {
   if (!division) throw new Error('fixture sem divisão');
   return createCareer({ catalog, division, athleteId, saveId: 's', seed, updatedAt: '' });
 }
-const play = (career: Career, outcome: 'win' | 'loss' | 'draw') => {
-  const ready = advanceToFight(career);
-  return resolveFight(ready, ready.nextFight.id, { origin: 'manual', outcome });
-};
+const play = (career: Career, outcome: 'win' | 'loss' | 'draw') =>
+  playNext(career, { origin: 'manual', outcome });
 
 describe('probabilidade', () => {
   it('é 50% com OVR igual e simétrica', () => {
@@ -38,14 +36,14 @@ describe('calendário', () => {
 
   it('não aceita resultado antes do dia', () => {
     const career = start();
-    expect(resolveFight(career, career.nextFight.id, { origin: 'simulated' })).toBe(career);
+    expect(resolveFight(career, career.nextFight?.id ?? '', { origin: 'simulated' })).toBe(career);
   });
 });
 
 describe('resultado', () => {
   it('não conta a mesma luta duas vezes', () => {
     const ready = advanceToFight(start());
-    const id = ready.nextFight.id;
+    const id = ready.nextFight?.id ?? '';
     const once = resolveFight(ready, id, { origin: 'manual', outcome: 'win' });
     expect(resolveFight(once, id, { origin: 'manual', outcome: 'win' })).toBe(once);
     expect(resolveFight(advanceToFight(once), id, { origin: 'simulated' }).history).toHaveLength(1);
@@ -66,8 +64,7 @@ describe('resultado', () => {
     const run = () => {
       let career = start('org-10', 99);
       for (let fight = 0; fight < 12; fight += 1) {
-        career = advanceToFight(career);
-        career = resolveFight(career, career.nextFight.id, { origin: 'simulated' });
+        career = playNext(career, { origin: 'simulated' });
       }
       return career;
     };
@@ -81,7 +78,7 @@ describe('resultado', () => {
     let expected = 0;
     for (let seed = 0; seed < total; seed += 1) {
       const ready = advanceToFight(start('org-10', seed));
-      const [result] = resolveFight(ready, ready.nextFight.id, { origin: 'simulated' }).history;
+      const [result] = resolveFight(ready, ready.nextFight?.id ?? '', { origin: 'simulated' }).history;
       expected += result?.winProbability ?? 0;
       if (result?.outcome === 'win') wins += 1;
     }
@@ -99,7 +96,7 @@ describe('trajetória', () => {
     }
     expect(ownDivision(career).ladder.championId).toBe('org-19');
     expect(career.history.at(-1)).toMatchObject({ isTitleFight: true, rounds: 5, positionAfter: 0 });
-    expect(career.nextFight.isTitleFight).toBe(true);
+    expect(career.nextFight?.isTitleFight).toBe(true);
   });
 
   it('nunca perde nem duplica atletas, em qualquer sequência', () => {
@@ -111,7 +108,7 @@ describe('trajetória', () => {
         const everyone = [ownDivision(career).ladder.championId, ...ownDivision(career).ladder.order];
         expect(new Set(everyone).size).toBe(20);
         expect(everyone).toHaveLength(20);
-        expect(career.nextFight.opponentId).not.toBe(athleteId);
+        expect(career.nextFight?.opponentId).not.toBe(athleteId);
       }
     }
   });

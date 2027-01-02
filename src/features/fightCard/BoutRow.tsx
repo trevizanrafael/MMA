@@ -21,10 +21,10 @@ interface BoutRowProps {
 function Side({ career, event, bout, side }: Omit<BoutRowProps, 'billing'> & { side: 'red' | 'blue' }) {
   const id = side === 'red' ? bout.redId : bout.blueId;
   const fighter = getFighter(career, id);
-  const position = positionOf(getDivision(career, event.orgId, bout.divisionId).ladder, id);
-  // A posição muda na segunda: depois da luta, só o cartel continua sendo o daquela noite.
-  const rank = bout.result === null && position <= RANKED_LIMIT ? `${formatPosition(position)}, ` : '';
-  const isLoser = bout.result !== null && bout.result !== 'draw' && bout.result !== side;
+  // A posição muda na segunda, e o atleta pode até trocar de liga: depois da luta, ela não aparece.
+  const position = bout.result === null ? positionOf(getDivision(career, event.orgId, bout.divisionId).ladder, id) : null;
+  const rank = position !== null && position <= RANKED_LIMIT ? `${formatPosition(position)}, ` : '';
+  const isLoser = (bout.result === 'red' || bout.result === 'blue') && bout.result !== side;
   return (
     <FighterLink id={id} className={`${styles.side} ${styles[side]} ${isLoser ? styles.loser : ''}`}>
       <FighterPhoto id={id} className={styles.photo} mirrored={side === 'blue'} />
@@ -67,7 +67,7 @@ export function BoutRow({ career, event, bout, billing }: BoutRowProps) {
         href={fightPath(slot, { date: event.date, redId: bout.redId })}
         aria-label={`${t.card.open}: ${getFighter(career, bout.redId).name} contra ${getFighter(career, bout.blueId).name}`}
       >
-        {bout.result === 'draw' && <span>{t.career.outcomes.draw}</span>}
+        {(bout.result === 'draw' || bout.result === 'nc') && <span>{t.career.outcomes[bout.result]}</span>}
         {bout.result === null ? t.card.preview : t.card.open}
       </a>
       <Side career={career} event={event} bout={bout} side="blue" />

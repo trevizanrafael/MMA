@@ -7,6 +7,14 @@ import type { Fight } from './fight';
 export function FinishShout({ fight }: { fight: Fight }) {
   const { ending } = fight.story;
   if (ending.method === 'draw') return null;
+  if (ending.method === 'nc') {
+    return (
+      <div className={styles.shout}>
+        <p className={styles.word}>{endingShout(ending)}</p>
+        <p className={styles.how}>{describeEnding(ending)}</p>
+      </div>
+    );
+  }
   return (
     <div className={`${styles.shout} ${styles[ending.side]}`}>
       <FighterPhoto id={fight[ending.side].id} className={styles.finisher} mirrored={ending.side === 'blue'} />

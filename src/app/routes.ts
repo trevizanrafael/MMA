@@ -1,6 +1,6 @@
 import { SLOTS, type Slot } from '../services/storage/careerRepository';
 
-export const CAREER_TABS = ['geral', 'eventos', 'lutas', 'ranking', 'atleta'] as const;
+export const CAREER_TABS = ['geral', 'eventos', 'lutas', 'ranking', 'ligas', 'atleta'] as const;
 export type CareerTab = (typeof CAREER_TABS)[number];
 
 /** Tela aberta por cima de uma aba: qualquer lutador, evento ou luta da carreira. */

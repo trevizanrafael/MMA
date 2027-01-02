@@ -9,6 +9,10 @@
   color: var(--text);
 }
 
+.wide {
+  width: min(46rem, calc(100vw - 2rem));
+}
+
 .modal::backdrop {
   background: rgb(4 6 5 / 80%);
 }

@@ -63,11 +63,11 @@ function Offer({ career, fight, onResolve }: { career: Career; fight: BackyardFi
           ]}
         />
         <div className={stage.actions} data-nav-main="">
-          <OutcomeActions onResolve={onResolve} />
+          <OutcomeActions rounds={3} red={red} blue={blue} onResolve={onResolve} />
         </div>
         <p className={styles.note}>{text.informal}</p>
       </Stage>
-      <Message>{last === 'draw' || last === 'loss' ? text.offers[last] : text.offers.first}</Message>
+      <Message>{last && last !== 'win' ? text.offers[last] : text.offers.first}</Message>
     </>
   );
 }

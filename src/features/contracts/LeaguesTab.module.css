@@ -1,0 +1,160 @@
+.tab {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.left {
+  font-size: 1.125rem;
+}
+
+.left strong {
+  color: var(--lime);
+}
+
+.progress {
+  display: flex;
+  gap: var(--space-1);
+  margin-top: var(--space-4);
+}
+
+.progress span {
+  flex: 1;
+  height: 1rem;
+  background: var(--arena-600);
+  transform: skewX(-14deg);
+}
+
+.progress .done {
+  background: var(--lime);
+}
+
+.title {
+  font: italic 800 var(--size-heading) / 1 var(--font-display);
+}
+
+.soft {
+  margin-top: var(--space-2);
+  color: var(--text-soft);
+}
+
+.leagues {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+  gap: var(--space-4);
+  margin-top: var(--space-4);
+}
+
+.league {
+  position: relative;
+  overflow: hidden;
+  padding: var(--space-5);
+  border-left: 6px solid var(--arena-600);
+  background: linear-gradient(110deg, rgb(16 21 19 / 96%) 45%, rgb(47 56 52 / 85%));
+}
+
+.ready {
+  border-left-color: var(--lime);
+  background: linear-gradient(110deg, rgb(16 21 19 / 96%) 45%, rgb(96 124 20 / 85%));
+}
+
+.champion {
+  position: absolute;
+  right: -1rem;
+  bottom: 0;
+  height: 100%;
+  max-height: 15rem;
+  aspect-ratio: 1;
+  opacity: 0.8;
+  mask-image: linear-gradient(to right, transparent, #000 60%);
+}
+
+.head {
+  position: relative;
+  margin-bottom: var(--space-4);
+}
+
+.head h3 {
+  margin-bottom: var(--space-2);
+  font: italic 800 2.5rem/0.9 var(--font-display);
+}
+
+.requirements {
+  position: relative;
+  display: grid;
+  gap: var(--space-3);
+}
+
+.requirements li {
+  display: flex;
+  gap: var(--space-3);
+}
+
+.requirements small {
+  display: block;
+  color: var(--text-soft);
+  font-size: var(--size-small);
+}
+
+.mark {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  margin-top: 0.2rem;
+  border: 2px solid var(--arena-400);
+  transform: skewX(-14deg);
+}
+
+.met .mark {
+  border-color: var(--lime);
+  background: var(--lime);
+}
+
+.stints {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.stints li {
+  display: grid;
+  justify-items: start;
+  padding-left: var(--space-4);
+  border-left: 4px solid var(--lime);
+}
+
+.stints li + li {
+  border-left-color: var(--arena-600);
+}
+
+.stints strong {
+  font: 700 1.5rem/1.1 var(--font-display);
+}
+
+.when {
+  color: var(--text-soft);
+}
+
+@media (max-width: 36rem) {
+  .champion {
+    top: 0;
+    right: 0;
+    bottom: auto;
+    height: 7.5rem;
+    mask-image: linear-gradient(#000 60%, transparent);
+  }
+
+  .head h3 {
+    max-width: 60%;
+  }
+}
+
+@media (max-width: 52rem) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

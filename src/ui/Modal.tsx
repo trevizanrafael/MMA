@@ -8,9 +8,10 @@ interface ModalProps {
   actions: ReactNode;
   /** Precisa ser estável entre renderizações. */
   onClose: () => void;
+  isWide?: boolean;
 }
 
-export function Modal({ title, children, actions, onClose }: ModalProps) {
+export function Modal({ title, children, actions, onClose, isWide = false }: ModalProps) {
   const titleId = useId();
   const ref = useRef<HTMLDialogElement>(null);
   useActionHandler('back', onClose);
@@ -28,7 +29,7 @@ export function Modal({ title, children, actions, onClose }: ModalProps) {
   return (
     <dialog
       ref={ref}
-      className={styles.modal}
+      className={`${styles.modal} ${isWide ? styles.wide : ''}`}
       aria-labelledby={titleId}
       onCancel={(event) => {
         event.preventDefault();

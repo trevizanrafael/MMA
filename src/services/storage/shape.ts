@@ -54,8 +54,8 @@ export const FIGHT: Shape = {
 };
 export const RESULT: Shape = {
   ...FIGHT,
-  outcome: isOneOf('win', 'loss', 'draw'),
-  origin: isOneOf('simulated', 'manual'),
+  outcome: isOneOf('win', 'loss', 'draw', 'nc'),
+  origin: isOneOf('simulated', 'manual', 'played'),
   winProbability: isNumber,
   seed: isCount,
   positionBefore: isCount,

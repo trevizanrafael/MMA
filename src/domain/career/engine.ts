@@ -1,7 +1,10 @@
 import { daysBetween, weekday } from '../calendar/gameDate.ts';
 import { includesFighter } from '../events/event.ts';
 import { MONDAY, recordBout, runEvent, stepDay } from '../events/week.ts';
+import { currentContract, fightsLeft } from '../contracts/contract.ts';
+import { openNegotiation } from '../contracts/offers.ts';
 import type { FightChoice } from '../fight/choice.ts';
+import { isValidEnding } from '../fight/ending.ts';
 import { RESULT_FOR_RED, type Outcome } from '../fighter/record.ts';
 import { createRandom, deriveSeed } from '../random/random.ts';
 import { getFighter, ownDivision, type Career, type FightResult } from './career.ts';
@@ -12,18 +15,15 @@ import { winProbability } from './odds.ts';
 
 // Cada função pública trabalha numa cópia e nunca altera a carreira recebida.
 
-export function fightOdds(career: Career): number {
-  return winProbability(
-    getFighter(career, career.athleteId).ovr,
-    getFighter(career, career.nextFight.opponentId).ovr,
-  );
-}
+export const fightOdds = (career: Career, opponentId: string) =>
+  winProbability(getFighter(career, career.athleteId).ovr, getFighter(career, opponentId).ovr);
 
-export const isFightDay = (career: Career) => career.gameDate >= career.nextFight.date;
+export const isFightDay = ({ gameDate, nextFight }: Career) => nextFight !== null && gameDate >= nextFight.date;
 
 /** Anda até `shouldStop`, sem nunca passar do dia da luta do jogador. */
 function advanceUntil(career: Career, shouldStop: (draft: Career) => boolean): Career {
-  if (isFightDay(career)) return career;
+  // Sem contrato, o tempo só passa esperando propostas.
+  if (isFightDay(career) || !career.nextFight) return career;
   const draft = structuredClone(career);
   do stepDay(draft);
   while (!isFightDay(draft) && !shouldStop(draft));
@@ -31,7 +31,8 @@ function advanceUntil(career: Career, shouldStop: (draft: Career) => boolean): C
 }
 
 export const advanceDay = (career: Career) => advanceUntil(career, () => true);
-export const isFightWeek = ({ gameDate, nextFight }: Career) => daysBetween(gameDate, nextFight.date) < 7;
+export const isFightWeek = ({ gameDate, nextFight }: Career) =>
+  nextFight !== null && daysBetween(gameDate, nextFight.date) < 7;
 
 /** Para na segunda-feira da semana da luta, com o card já fechado. */
 export const advanceToFightWeek = (career: Career) =>
@@ -48,16 +49,18 @@ export const advanceToNextEvent = (career: Career) =>
  */
 export function resolveFight(career: Career, fightId: string, choice: FightChoice): Career {
   const { nextFight, athleteId } = career;
-  if (nextFight.id !== fightId || !isFightDay(career)) return career;
+  if (nextFight?.id !== fightId || !isFightDay(career)) return career;
+  const ending = choice.origin === 'simulated' ? null : (choice.ending ?? null);
+  if (choice.origin !== 'simulated' && ending && !isValidEnding(ending, choice.outcome, nextFight.rounds)) return career;
   const draft = structuredClone(career);
   const event = draft.events.find(({ date, orgId }) => date === nextFight.date && orgId === career.orgId);
   const bout = event?.bouts.find((item) => includesFighter(item, athleteId));
   if (!event || !bout) throw new Error('Luta marcada fora do calendário');
 
-  const probability = fightOdds(career);
+  const probability = fightOdds(career, nextFight.opponentId);
   const seed = deriveSeed(career.seed, nextFight.id);
   const simulated: Outcome = createRandom(seed)() < probability ? 'win' : 'loss';
-  const outcome = choice.origin === 'manual' ? choice.outcome : simulated;
+  const outcome = choice.origin === 'simulated' ? simulated : choice.outcome;
   recordBout(draft, event, bout, RESULT_FOR_RED[outcome]);
   runEvent(draft, event);
 
@@ -65,22 +68,31 @@ export function resolveFight(career: Career, fightId: string, choice: FightChoic
   const ovrBefore = athlete.ovr;
   athlete.ovr = ovrAfterFight(ovrBefore, getFighter(career, nextFight.opponentId).ovr, outcome);
 
+  const contract = currentContract(draft);
+  if (contract) contract.fought += 1;
+
+  const { ladder } = ownDivision(career);
   const result: FightResult = {
     ...nextFight,
+    orgId: career.orgId,
+    divisionId: career.divisionId,
+    ending,
     outcome,
     origin: choice.origin,
     winProbability: probability,
     seed,
     ovrBefore,
     ovrAfter: athlete.ovr,
-    positionBefore: positionOf(ownDivision(career).ladder, athleteId),
+    positionBefore: positionOf(ladder, athleteId),
     positionAfter: 0,
+    opponentPosition: positionOf(ladder, nextFight.opponentId),
   };
   do {
     stepDay(draft, () => {
       result.positionAfter = positionOf(ownDivision(draft).ladder, athleteId);
       draft.history.push(result);
-      draft.nextFight = schedulePlayerFight(draft);
+      if (fightsLeft(draft) > 0) draft.nextFight = schedulePlayerFight(draft);
+      else openNegotiation(draft);
     });
   } while (weekday(draft.gameDate) !== MONDAY);
   return draft;

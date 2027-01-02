@@ -17,7 +17,7 @@ function sample() {
   const ready = advanceToFight(
     createCareer({ catalog, division, athleteId: 'org-3', saveId: 's', seed: 1, updatedAt: '' }),
   );
-  return resolveFight(ready, ready.nextFight.id, { origin: 'simulated' });
+  return resolveFight(ready, ready.nextFight?.id ?? '', { origin: 'simulated' });
 }
 
 describe('parseCareer', () => {
@@ -54,7 +54,7 @@ describe('parseCareer', () => {
   });
 
   it('avisa quando o save é de uma versão mais nova', () => {
-    expect(parseCareer({ ...sample(), schemaVersion: 5 })).toEqual({ ok: false, reason: 'newer' });
+    expect(parseCareer({ ...sample(), schemaVersion: 6 })).toEqual({ ok: false, reason: 'newer' });
   });
 });
 
@@ -77,7 +77,7 @@ describe('migrateV1', () => {
       order: [...old.ladder.order, 'org-8', 'org-9'],
     });
     const ready = advanceToFight(career);
-    expect(parseCareer(resolveFight(ready, ready.nextFight.id, { origin: 'simulated' })).ok).toBe(true);
+    expect(parseCareer(resolveFight(ready, ready.nextFight?.id ?? '', { origin: 'simulated' })).ok).toBe(true);
   });
 
   it('recusa save antigo danificado', () => {
@@ -100,7 +100,7 @@ describe('migrateV2', () => {
     expect(career.divisions).toEqual(old.divisions);
     expect(career.history).toHaveLength(2);
     const ready = advanceToFight(career);
-    expect(parseCareer(resolveFight(ready, ready.nextFight.id, { origin: 'simulated' })).ok).toBe(true);
+    expect(parseCareer(resolveFight(ready, ready.nextFight?.id ?? '', { origin: 'simulated' })).ok).toBe(true);
   });
 
   it('tira do card futuro os cinturões acima do limite, sem mexer na luta do jogador', () => {
@@ -127,15 +127,15 @@ describe('migrateV3', () => {
 
   it('mantém tudo e a carreira continua jogável', () => {
     const old = read();
-    const parsed = migrateV3(old);
+    const parsed = migrateV3(old, testCatalog(8));
     if (!parsed.ok) throw new Error(parsed.reason);
     const { career } = parsed;
-    expect(career).toMatchObject({ ...old, schemaVersion: 4, created: null });
+    expect(career).toMatchObject({ ...old, schemaVersion: 5, created: null });
     const ready = advanceToFight(career);
-    expect(parseCareer(resolveFight(ready, ready.nextFight.id, { origin: 'simulated' })).ok).toBe(true);
+    expect(parseCareer(resolveFight(ready, ready.nextFight?.id ?? '', { origin: 'simulated' })).ok).toBe(true);
   });
 
   it('recusa save danificado', () => {
-    expect(migrateV3({ ...read(), history: 1 })).toEqual({ ok: false, reason: 'invalid' });
+    expect(migrateV3({ ...read(), history: 1 }, testCatalog(8))).toEqual({ ok: false, reason: 'invalid' });
   });
 });

@@ -12,7 +12,7 @@ export interface Bout {
   isBmf: boolean;
   rounds: 3 | 5;
   /** null enquanto não aconteceu. */
-  result: 'red' | 'blue' | 'draw' | null;
+  result: 'red' | 'blue' | 'draw' | 'nc' | null;
 }
 
 export interface FightEvent {

@@ -17,6 +17,7 @@ import { EventPage } from '../events/EventPage';
 import { EventsTab } from '../events/EventsTab';
 import { FighterProfile } from '../fighter/FighterProfile';
 import { FightPage } from '../fights/FightPage';
+import { LeaguesTab } from '../contracts/LeaguesTab';
 import { FightsTab } from './FightsTab';
 import { OverviewTab } from './OverviewTab';
 import { RankingTab } from './RankingTab';
@@ -52,6 +53,8 @@ function Content({ route, career, update }: ContentProps) {
       return <FightsTab career={career} />;
     case 'ranking':
       return <RankingTab career={career} filter={filter} />;
+    case 'ligas':
+      return <LeaguesTab career={career} />;
     case 'atleta':
       return <FighterProfile career={career} id={career.athleteId} />;
   }

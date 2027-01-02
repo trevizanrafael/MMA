@@ -1,13 +1,19 @@
 import { useCallback, useState } from 'react';
+import type { CareerFighter } from '../../domain/career/career';
 import type { FightChoice } from '../../domain/fight/choice';
 import { t } from '../../i18n/ptBR';
 import { Button } from '../../ui/Button';
-import { Modal } from '../../ui/Modal';
+import { ResultPicker } from './ResultPicker';
 
-const OUTCOMES = ['win', 'loss', 'draw'] as const;
+interface OutcomeActionsProps {
+  rounds: 3 | 5;
+  red: CareerFighter;
+  blue: CareerFighter;
+  onResolve: (choice: FightChoice) => void;
+}
 
 /** No dia da luta: simular ou escolher o resultado. */
-export function OutcomeActions({ onResolve }: { onResolve: (choice: FightChoice) => void }) {
+export function OutcomeActions({ rounds, red, blue, onResolve }: OutcomeActionsProps) {
   const [isChoosing, setIsChoosing] = useState(false);
   const close = useCallback(() => setIsChoosing(false), []);
   return (
@@ -17,23 +23,16 @@ export function OutcomeActions({ onResolve }: { onResolve: (choice: FightChoice)
       </Button>
       <Button onClick={() => setIsChoosing(true)}>{t.career.choose}</Button>
       {isChoosing && (
-        <Modal
-          title={t.career.choose}
+        <ResultPicker
+          rounds={rounds}
+          red={red}
+          blue={blue}
           onClose={close}
-          actions={OUTCOMES.map((outcome) => (
-            <Button
-              key={outcome}
-              onClick={() => {
-                close();
-                onResolve({ origin: 'manual', outcome });
-              }}
-            >
-              {t.career.outcomes[outcome]}
-            </Button>
-          ))}
-        >
-          {t.career.chooseText}
-        </Modal>
+          onConfirm={(outcome, ending) => {
+            close();
+            onResolve({ origin: 'manual', outcome, ending });
+          }}
+        />
       )}
     </>
   );

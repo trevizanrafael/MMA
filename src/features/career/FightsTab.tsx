@@ -6,12 +6,14 @@ import { StatePanel } from '../../ui/StatePanel';
 import { FightRow } from '../fights/FightRow';
 import styles from './FightsTab.module.css';
 
+const ORIGINS = { simulated: '', manual: '. Resultado escolhido', played: '. Lutada por você' };
+
 /** As lutas do jogador, com a próxima no topo. Cada uma abre a história completa. */
 export function FightsTab({ career }: { career: Career }) {
   const { athleteId } = career;
   const next = upcomingFight(career, athleteId);
   const fights = pastFights(career, athleteId);
-  const { wins, losses, draws } = getFighter(career, athleteId).gameRecord;
+  const { wins, losses, draws, noContests } = getFighter(career, athleteId).gameRecord;
   return (
     <div className={styles.tab}>
       {next && (
@@ -27,7 +29,7 @@ export function FightsTab({ career }: { career: Career }) {
           {t.career.history}
           {fights.length > 0 && (
             <span>
-              {wins}V {losses}D {draws}E
+              {wins}V {losses}D {draws}E{noContests > 0 && ` ${noContests} NC`}
             </span>
           )}
         </h2>
@@ -45,7 +47,7 @@ export function FightsTab({ career }: { career: Career }) {
                       Ranking: {formatPosition(fight.own.positionBefore)}
                       {fight.own.positionAfter !== fight.own.positionBefore &&
                         ` para ${formatPosition(fight.own.positionAfter)}`}
-                      {fight.own.origin === 'manual' && '. Resultado escolhido'}
+                      {ORIGINS[fight.own.origin]}
                     </>
                   )}
                 </FightRow>

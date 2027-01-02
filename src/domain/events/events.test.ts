@@ -3,7 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { addDays, weekday } from '../calendar/gameDate.ts';
 import { totalRecord, type Career } from '../career/career.ts';
 import { createCareer } from '../career/createCareer.ts';
-import { advanceDay, advanceToFight, isFightDay, resolveFight } from '../career/engine.ts';
+import { advanceDay, isFightDay } from '../career/engine.ts';
+import { playNext } from '../career/fixtures.ts';
 import type { Catalog } from '../world/catalog.ts';
 import { hasBelt, MAX_BELTS, splitCard, type FightEvent } from './event.ts';
 import { scheduleOf } from './schedule.ts';
@@ -25,8 +26,7 @@ function playSeason(seed?: number) {
   let career = start(seed);
   const end = addDays(career.gameDate, WEEKS * 7);
   while (career.gameDate < end) {
-    career = advanceToFight(career);
-    career = resolveFight(career, career.nextFight.id, { origin: 'simulated' });
+    career = playNext(career, { origin: 'simulated' });
   }
   return career;
 }

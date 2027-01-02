@@ -1,0 +1,37 @@
+.form {
+  display: grid;
+  text-align: left;
+}
+
+.time {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) 3.5rem;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-4) 0;
+  color: var(--text);
+}
+
+.time label {
+  font-weight: 600;
+}
+
+.time input {
+  width: 100%;
+  height: 2.75rem;
+  accent-color: var(--lime);
+}
+
+.time output {
+  font: 700 1.75rem/1 var(--font-display);
+  text-align: right;
+}
+
+.summary {
+  margin: var(--space-3) 0;
+  padding: var(--space-3) var(--space-4);
+  border-left: 6px solid var(--lime);
+  background: var(--arena-900);
+  color: var(--text);
+  font-size: 1.125rem;
+}

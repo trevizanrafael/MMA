@@ -5,6 +5,7 @@ import { schedulePlayerFight } from '../../domain/career/matchmaking';
 import { createNextEvent } from '../../domain/events/schedule';
 import { extendCalendar, openWeek } from '../../domain/events/week';
 import type { Catalog } from '../../domain/world/catalog';
+import { legacyContract } from './migrateV4';
 import { parseCareer, type ParsedCareer } from './careerFormat';
 import { CAREER, FIGHTER, isCount, isLadder, isListOf, isMapOf, isNumber, isText, matches, RESULT } from './shape';
 
@@ -85,10 +86,15 @@ function convert(old: CareerV1, catalog: Catalog) {
       ...fight,
       isBmf: false,
       eventName: '',
+      orgId: division.orgId,
+      divisionId: division.id,
+      ending: null,
+      opponentPosition: null,
       ovrBefore: old.fighters[old.athleteId]?.ovr ?? 0,
       ovrAfter: old.fighters[old.athleteId]?.ovr ?? 0,
     })),
   });
+  world.contracts = [legacyContract(world)];
   // Os eventos que caberiam no período já jogado contam só na numeração.
   world.organizations = world.organizations.map((current) => {
     let org = current;

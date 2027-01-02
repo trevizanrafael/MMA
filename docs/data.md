@@ -99,15 +99,33 @@ A numeração do UFC e do ONE Fight Night continua a real; as demais séries com
 - **Cidades:** GeoNames (CC BY 4.0), pelo pacote npm `cities.json`, um arquivo por país em `public/data/places`, baixado
   só quando o país é escolhido. Para refazer: `npm pack cities.json`, extrair e rodar
   `node scripts/places/build.ts <pasta>`. Sem a lista, o lugar pode ser digitado.
-- **Saves:** esquema 4. As versões 1 a 3 são convertidas na memória e gravadas só na próxima jogada.
+- **Saves:** esquema 5. As versões 1 a 4 são convertidas na memória e gravadas só na próxima jogada.
+
+## Contratos e ligas (v0.3.1)
+
+Os números abaixo são regras do jogo. Não descrevem contratos nem critérios das organizações reais.
+
+- **Duração:** 3 lutas na liga regional, 4 nas outras e 5 para quem renova com o cinturão. O contrato acaba na
+  segunda-feira seguinte à última luta, e a próxima só é marcada depois da assinatura.
+- **Nível das ligas:** regional 0, KSW 1, PFL e ONE 2, UFC 3. Quanto maior o salto, maior a exigência de posição e de
+  vitórias sobre atletas bem colocados. Vale a posição do adversário no dia da luta. Há também um mínimo de vitórias no
+  cartel: 4 no KSW, 6 no PFL e no ONE, 8 no UFC. Para descer de nível, basta o cartel e não vir de muitas derrotas.
+- **Renovação:** três derrotas seguidas na liga fecham a porta. Se ninguém mais quiser o atleta, a liga atual oferece uma
+  última chance de duas lutas. A carreira nunca fica sem saída.
+- **Troca:** o atleta sai do ranking antigo, deixa o cinturão vago e entra na liga nova fora do top 15, na altura do OVR.
+- **Saves antigos:** ganham um contrato com mais três lutas e as ligas que ainda não existiam quando a carreira começou.
+
+## Resultado detalhado (v0.3.2)
+
+Quem escolhe o resultado define também o método, o golpe da finalização, o round, o tempo e o tipo de decisão. A narração
+conta exatamente esse final. Luta sem resultado (NC) entra no cartel à parte e não mexe na posição nem no OVR.
 
 ## Limitações conhecidas
 - Só UFC, PFL, ONE e KSW têm elenco nos dados, então só eles fazem eventos, além da liga regional fictícia.
-- Sem lesões, contratos nem aposentadorias: o elenco de cada organização não muda.
+- Sem lesões nem aposentadorias, e só o atleta do jogador troca de liga: o resto do elenco não muda.
 - Resultados de eventos ficam guardados por um ano; os cartéis nunca se perdem.
 - A Wikipédia é editada por voluntários: erros da página passam para o catálogo. Quatro ranqueados do PFL sem cartel
   na página ficaram de fora.
 - Cage Warriors, LFA e Jungle Fight só têm a lista de campeões na fonte, sem elenco; Oktagon não tem página.
-- Carreira começada antes da entrada do KSW ainda não mostra essa liga.
-- O save está na versão 3. Saves das versões 1 e 2 são convertidos ao abrir: tudo o que foi jogado
+- O save está na versão 5. Saves das versões 1 a 4 são convertidos ao abrir: tudo o que foi jogado
   fica. Vindo da versão 1, a luta marcada é trocada por outra e os demais atletas começam a lutar a partir daquela data. O original só é trocado na jogada seguinte.

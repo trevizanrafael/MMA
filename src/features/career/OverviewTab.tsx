@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
 import { useStillness } from '../../app/useStillness';
-import type { Career } from '../../domain/career/career';
+import { getFighter, type Career } from '../../domain/career/career';
 import { findFight } from '../../domain/career/fights';
 import { isFightWeek, resolveFight } from '../../domain/career/engine';
 import type { FightChoice } from '../../domain/fight/choice';
@@ -12,6 +12,7 @@ import type { UpdateCareer } from './CareerScreen';
 import styles from './Career.module.css';
 import { FightActions } from './FightActions';
 import { FightStage } from './FightStage';
+import { Negotiation } from '../contracts/Negotiation';
 import { HubTiles } from './HubTiles';
 import { eventsBetween, TimeLapse } from './TimeLapse';
 
@@ -39,15 +40,27 @@ export function OverviewTab({ career, slot, update }: { career: Career; slot: Sl
   };
 
   const resolve = async (choice: FightChoice) => {
-    const fightId = career.nextFight.id;
+    const fightId = career.nextFight?.id ?? '';
     if (await update((current) => resolveFight(current, fightId, choice))) setShowsFight(true);
   };
 
+  const { nextFight } = career;
   return (
     <>
-      <FightStage career={career}>
-        <FightActions career={career} update={advance} onResolve={(choice) => void resolve(choice)} />
-      </FightStage>
+      {nextFight ? (
+        <FightStage career={career} nextFight={nextFight}>
+          <FightActions
+            career={career}
+            rounds={nextFight.rounds}
+            red={getFighter(career, career.athleteId)}
+            blue={getFighter(career, nextFight.opponentId)}
+            update={advance}
+            onResolve={(choice) => void resolve(choice)}
+          />
+        </FightStage>
+      ) : (
+        <Negotiation career={career} update={update} />
+      )}
       {isFightWeek(career) ? (
         <div className={styles.ownEvent}>
           <OwnEvent career={career} />

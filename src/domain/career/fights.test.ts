@@ -10,7 +10,7 @@ function played() {
   if (!division) throw new Error('fixture sem divisão');
   const start = createCareer({ catalog, division, athleteId: 'org-10', saveId: 's', seed: 7, updatedAt: '' });
   const ready = advanceToFight(start);
-  return resolveFight(ready, ready.nextFight.id, { origin: 'manual', outcome: 'win' });
+  return resolveFight(ready, ready.nextFight?.id ?? '', { origin: 'manual', outcome: 'win' });
 }
 
 describe('lutas da carreira', () => {
@@ -23,7 +23,7 @@ describe('lutas da carreira', () => {
     const [rivalFight] = pastFights(career, result.opponentId);
     expect(rivalFight?.date).toBe(result.date);
     expect(rivalFight && outcomeFor(rivalFight, result.opponentId)).toBe('loss');
-    expect(upcomingFight(career, 'org-10')?.date).toBe(career.nextFight.date);
+    expect(upcomingFight(career, 'org-10')?.date).toBe(career.nextFight?.date);
   });
 
   it('mantém a luta do jogador depois que o evento sai do save', () => {

@@ -29,9 +29,10 @@ export function extendCalendar(draft: Career): void {
 }
 
 /** Registra o resultado nos dois cartéis e o deixa na fila do próximo ranking. */
-export function recordBout(draft: Career, event: FightEvent, bout: Bout, result: 'red' | 'blue' | 'draw'): void {
+export function recordBout(draft: Career, event: FightEvent, bout: Bout, result: NonNullable<Bout['result']>): void {
   bout.result = result;
-  const redOutcome: Outcome = result === 'draw' ? 'draw' : result === 'red' ? 'win' : 'loss';
+  const isOpen = result === 'draw' || result === 'nc';
+  const redOutcome: Outcome = isOpen ? result : result === 'red' ? 'win' : 'loss';
   const sides = [
     [bout.redId, bout.blueId, redOutcome],
     [bout.blueId, bout.redId, opposite(redOutcome)],
@@ -42,8 +43,8 @@ export function recordBout(draft: Career, event: FightEvent, bout: Bout, result:
     fighter.lastFight = { date: event.date, opponentId, outcome };
   }
   const [winnerId, loserId] = result === 'red' ? [bout.redId, bout.blueId] : [bout.blueId, bout.redId];
-  if (bout.isBmf) draft.bmf = { championId: result === 'draw' ? draft.bmf.championId : winnerId, lastDate: event.date };
-  if (result === 'draw') return;
+  if (bout.isBmf) draft.bmf = { championId: isOpen ? draft.bmf.championId : winnerId, lastDate: event.date };
+  if (isOpen) return;
   const { orgId } = event;
   draft.pendingResults.push({ orgId, divisionId: bout.divisionId, winnerId, loserId, isTitleFight: bout.isTitleFight });
 }

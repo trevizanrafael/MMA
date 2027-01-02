@@ -5,8 +5,8 @@
 - Criar uma história esportiva persistente, rejogável, com escolhas e progressão dentro de um universo de MMA.
 - Referências conceituais do proprietário: New Star Soccer, carreiras de UFC 4/5, Copeiro e seu projeto https://github.com/trevizanrafael/3ss.
 - UFC 5 é referência de atmosfera esportiva premium, não modelo para reprodução de interface, artes, logo, fontes proprietárias, sons ou assets. Desenvolva identidade própria.
-- Leia ROADMAP.md antes de mudar o escopo. Execute somente a fase ou tarefa expressamente autorizada. Não antecipe a fase 4.
-- Não implemente combate controlável, modelagem 3D, treino, fama, fãs, multiplayer, loja ou contas nas fases 1–3.
+- Leia ROADMAP.md antes de mudar o escopo. Execute somente a fase ou tarefa expressamente autorizada. A fase 4 (luta jogável em 3D) foi autorizada em 01/01/2027.
+- Não implemente treino, fama, fãs, multiplayer, loja ou contas sem autorização.
 - Registro de dados reais é separado de ficção; nunca apresente outcomes simulados como fatos reais.
 
 ## 2. Plataforma e stack proposta
@@ -15,8 +15,8 @@
 - Node LTS fixado em .nvmrc e lockfile versionado. Use npm ci no CI.
 - Vitest para domínio; Playwright para fluxos reais quando possível.
 - Hash routing ou navegação equivalente compatível com subdiretório de Pages e recarga direta.
-- Use BASE_URL para assets e caminhos dinâmicos; sem URLs absolutas que quebrem em /mma/.
-- Nenhuma dependência pesada de gráficos, engine 3D ou UI durante fases 1–3.
+- Use BASE_URL para assets e caminhos dinâmicos; sem URLs absolutas que quebrem em /MMA/.
+- Nenhuma dependência pesada de UI. O motor 3D da luta é carregado só quando ela começa.
 - Tudo deve funcionar com teclado, mouse, touch e gamepad (Gamepad API onde suportada).
 
 ## 3. Engenharia obrigatória
@@ -120,6 +120,6 @@
 - Implementação restrita à fase autorizada; funcionamento real das ações liberadas.
 - Sem erros de console críticos, rotas quebradas, assets faltantes ou layout cortado no mobile.
 - Testes de domínio e fluxo de save relevantes; gamepad validado ou limitação explícita.
-- Build estático reproduzível com npm ci; links/paths funcionam em /mma/.
+- Build estático reproduzível com npm ci; links/paths funcionam em /MMA/.
 - Testar refresh, novo save, reabertura e erros de dados conforme fase.
 - Atualizar README/ROADMAP status somente após verificação. Registrar decisões/limitações e direitos de assets.

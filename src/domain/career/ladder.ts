@@ -29,7 +29,7 @@ function takeTitle({ championId, order }: Ladder, winnerId: string): Ladder {
 /**
  * Regra de ranking:
  * - vencer alguém mais bem colocado toma a posição dele, e quem estava no meio desce uma;
- * - vencer alguém abaixo, ou empatar, não muda nada;
+ * - vencer alguém abaixo, empatar ou ficar sem resultado, não muda nada;
  * - o cinturão só troca de dono em disputa de título.
  */
 export function applyResult(
@@ -39,7 +39,7 @@ export function applyResult(
   outcome: Outcome,
   isTitleFight: boolean,
 ): Ladder {
-  if (outcome === 'draw') return ladder;
+  if (outcome === 'draw' || outcome === 'nc') return ladder;
   const [winnerId, loserId] = outcome === 'win' ? [athleteId, opponentId] : [opponentId, athleteId];
   if (isTitleFight) return takeTitle(ladder, winnerId);
 

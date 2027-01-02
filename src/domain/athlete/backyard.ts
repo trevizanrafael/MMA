@@ -4,6 +4,7 @@ import type { CareerFight } from '../career/fights.ts';
 import { winProbability } from '../career/odds.ts';
 import { stepDay } from '../events/week.ts';
 import type { FightChoice } from '../fight/choice.ts';
+import { isValidEnding } from '../fight/ending.ts';
 import { EMPTY_RECORD, RESULT_FOR_RED } from '../fighter/record.ts';
 import { createRandom, deriveSeed, pick, randomInt } from '../random/random.ts';
 import { inventName, NICKNAMES } from './names.ts';
@@ -12,6 +13,7 @@ import type { BackyardFight } from './profile.ts';
 /** Na terceira noite, o convite vem mesmo sem vitória: perder não encerra a carreira. */
 export const MAX_NIGHTS = 3;
 export const BACKYARD_ORG = 'quintal';
+export const BACKYARD_ROUNDS = 3;
 const OPPONENT_OVR = { min: 48, max: 57 };
 const SATURDAY = 6;
 const PLACES = ['Quintal da Dona Neide', 'Quintal do Carlão', 'Fundos da oficina do Beto', 'Quintal da Vó Zuleica'] as const;
@@ -44,6 +46,7 @@ export function offerBackyardFight(career: Career): BackyardFight {
     seed: deriveSeed(seed, `${id}-result`),
     outcome: null,
     origin: null,
+    ending: null,
   };
 }
 
@@ -60,12 +63,15 @@ export function hasInvitation({ created }: Career): boolean {
 export function resolveBackyard(career: Career, fightId: string, choice: FightChoice): Career {
   const current = career.created?.backyard.at(-1);
   if (!isInBackyard(career) || current?.id !== fightId || current.outcome !== null) return career;
+  const ending = choice.origin === 'simulated' ? null : (choice.ending ?? null);
+  if (choice.origin !== 'simulated' && ending && !isValidEnding(ending, choice.outcome, BACKYARD_ROUNDS)) return career;
   const draft = structuredClone(career);
   const fight = draft.created?.backyard.at(-1);
   if (!draft.created || !fight) return career;
   const simulated = createRandom(fight.seed)() < fight.winProbability ? 'win' : 'loss';
-  fight.outcome = choice.origin === 'manual' ? choice.outcome : simulated;
+  fight.outcome = choice.origin === 'simulated' ? simulated : choice.outcome;
   fight.origin = choice.origin;
+  fight.ending = ending;
   // O resto do mundo continua lutando enquanto isso.
   while (draft.gameDate < fight.date) stepDay(draft);
   if (!hasInvitation(draft)) draft.created.backyard.push(offerBackyardFight(draft));
@@ -74,12 +80,14 @@ export function resolveBackyard(career: Career, fightId: string, choice: FightCh
 
 export function signWithRegional(career: Career): Career {
   if (!career.created || !hasInvitation(career)) return career;
-  return { ...career, created: { ...career.created, isPro: true } };
+  // O contrato começa a valer no dia da assinatura.
+  const contracts = career.contracts.map((contract) => ({ ...contract, startDate: career.gameDate }));
+  return { ...career, contracts, created: { ...career.created, isPro: true } };
 }
 
 /** O adversário existe só nesta noite: a transmissão recebe uma cópia da carreira com ele dentro. */
 export function backyardBout(career: Career, fight: BackyardFight): { career: Career; bout: CareerFight } {
-  const { opponent, outcome } = fight;
+  const { opponent, outcome, ending } = fight;
   const rival: CareerFighter = {
     id: fight.id,
     ...opponent,
@@ -104,13 +112,14 @@ export function backyardBout(career: Career, fight: BackyardFight): { career: Ca
       blueId: rival.id,
       isTitleFight: false,
       isBmf: false,
-      rounds: 3,
+      rounds: BACKYARD_ROUNDS,
       result: outcome && RESULT_FOR_RED[outcome],
       date: fight.date,
       orgId: BACKYARD_ORG,
       eventName: fight.place,
       eventId: null,
       own: null,
+      ending,
     },
   };
 }

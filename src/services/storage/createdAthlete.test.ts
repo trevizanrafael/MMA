@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { daysBetween, weekday } from '../../domain/calendar/gameDate.ts';
 import { getFighter, ownDivision, totalRecord } from '../../domain/career/career.ts';
 import { createAthleteCareer } from '../../domain/career/createCareer.ts';
-import { advanceToFight, resolveFight } from '../../domain/career/engine.ts';
+import { playNext } from '../../domain/career/fixtures.ts';
 import { storyOf } from '../../domain/career/fights.ts';
 import { ovrAfterFight } from '../../domain/career/growth.ts';
 import { tellFight } from '../../domain/fight/story.ts';
@@ -70,7 +70,7 @@ describe('fundo de quintal', () => {
     expect(career.created?.backyard).toHaveLength(3);
     expect(new Set(career.created?.backyard.map(({ place }) => place)).size).toBe(3);
     expect(hasInvitation(career)).toBe(true);
-    expect(daysBetween(career.gameDate, career.nextFight.date)).toBeGreaterThan(14);
+    expect(daysBetween(career.gameDate, career.nextFight?.date ?? career.gameDate)).toBeGreaterThan(14);
     expect(parseCareer(career).ok).toBe(true);
   });
 
@@ -85,8 +85,7 @@ describe('fundo de quintal', () => {
   it('a carreira profissional segue na liga regional', () => {
     let career = signWithRegional(night(start(), 'win'));
     for (let fight = 0; fight < 15; fight += 1) {
-      career = advanceToFight(career);
-      career = resolveFight(career, career.nextFight.id, { origin: 'manual', outcome: 'win' });
+      career = playNext(career, { origin: 'manual', outcome: 'win' });
     }
     expect(career.orgId).toBe(REGIONAL_ORG);
     expect(ownDivision(career).ladder.championId).toBe(CREATED_ID);

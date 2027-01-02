@@ -5,9 +5,10 @@ export interface FightRecord {
   noContests: number;
 }
 
-export type Outcome = 'win' | 'loss' | 'draw';
+/** `nc`: luta sem resultado. */
+export type Outcome = 'win' | 'loss' | 'draw' | 'nc';
 
-export const RESULT_FOR_RED = { win: 'red', loss: 'blue', draw: 'draw' } as const;
+export const RESULT_FOR_RED = { win: 'red', loss: 'blue', draw: 'draw', nc: 'nc' } as const;
 
 export const EMPTY_RECORD: FightRecord = { wins: 0, losses: 0, draws: 0, noContests: 0 };
 
@@ -25,10 +26,12 @@ export function addOutcome(record: FightRecord, outcome: Outcome): FightRecord {
       return { ...record, losses: record.losses + 1 };
     case 'draw':
       return { ...record, draws: record.draws + 1 };
+    case 'nc':
+      return { ...record, noContests: record.noContests + 1 };
   }
 }
 
 export function opposite(outcome: Outcome): Outcome {
-  if (outcome === 'draw') return 'draw';
+  if (outcome === 'draw' || outcome === 'nc') return outcome;
   return outcome === 'win' ? 'loss' : 'win';
 }

@@ -1,7 +1,7 @@
 import { Buffer } from 'node:buffer';
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
-import { goToFight, playFight, skipFight } from './helpers';
+import { chooseResult, goToFight, playFight, skipFight } from './helpers';
 
 const next = (page: Page) => page.getByRole('button', { name: 'Continuar' }).click();
 
@@ -42,8 +42,7 @@ async function pickOrigin(page: Page) {
 }
 
 async function backyardNight(page: Page, outcome: 'Vitória' | 'Derrota' | 'Empate') {
-  await page.getByRole('button', { name: 'Escolher resultado' }).click();
-  await page.getByRole('button', { name: outcome, exact: true }).click();
+  await chooseResult(page, outcome);
   await skipFight(page);
   await expect(page.getByRole('dialog')).toContainText(outcome);
   await next(page);

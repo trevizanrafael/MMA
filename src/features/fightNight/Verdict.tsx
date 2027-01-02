@@ -16,17 +16,17 @@ function NeutralVerdict({ fight }: { fight: Fight }) {
   const { bout, story } = fight;
   const winner = fight[bout.result === 'blue' ? 'blue' : 'red'];
   const loser = fight[bout.result === 'blue' ? 'red' : 'blue'];
-  const isDraw = bout.result === 'draw';
+  const open = bout.result === 'draw' || bout.result === 'nc' ? bout.result : null;
   return (
-    <div className={`${styles.verdict} ${isDraw ? styles.draw : styles.win}`}>
+    <div className={`${styles.verdict} ${open ? styles.draw : styles.win}`}>
       <FighterPhoto id={winner.id} className={styles.photo} />
       <div className={styles.text}>
         <h2 className={styles.outcome}>
-          {isDraw ? t.career.outcomes.draw : splitName(winner.name).last}
-          <span>{isDraw ? `${winner.name} e ${loser.name}` : `venceu ${loser.name}`}</span>
+          {open ? t.career.outcomes[open] : splitName(winner.name).last}
+          <span>{open ? `${winner.name} e ${loser.name}` : `venceu ${loser.name}`}</span>
         </h2>
         <p className={styles.how}>{describeEnding(story.ending)}</p>
-        {bout.isTitleFight && !isDraw && <p className={styles.belt}>{t.fight.beltWinner}</p>}
+        {bout.isTitleFight && !open && <p className={styles.belt}>{t.fight.beltWinner}</p>}
       </div>
     </div>
   );

@@ -65,6 +65,7 @@ export const backyardText = {
   offers: {
     first: 'Fala, sangue bom! Me disseram que você bate firme. Tenho uma luta sábado, no quintal de um conhecido. Não tem cinturão nem bolsa, mas tem churrasco. Topa?',
     loss: 'Levanta a cabeça. Vi gente boa apanhar muito mais no começo. Arrumei outra luta para sábado que vem, e o pessoal quer ver você de novo.',
+    nc: 'Que confusão, hein? Não valeu para ninguém. Sábado que vem tem outra, e dessa vez com juiz sóbrio.',
     draw: 'Empate? O churrasco esfriou de tanta discussão! Vamos resolver isso: sábado que vem tem outra.',
   },
   invitations: {
@@ -76,5 +77,5 @@ export const backyardText = {
   league: 'Liga fictícia, com adversários inventados. Você entra em último na categoria.',
   sign: 'Assinar com a liga',
   record: 'No quintal',
-  verdicts: { win: 'A vizinhança inteira viu.', loss: 'Não foi hoje. Isso não entra no cartel.', draw: 'Ninguém saiu satisfeito.' },
+  verdicts: { win: 'A vizinhança inteira viu.', loss: 'Não foi hoje. Isso não entra no cartel.', draw: 'Ninguém saiu satisfeito.', nc: 'Terminou em confusão, e ninguém venceu.' },
 } as const;

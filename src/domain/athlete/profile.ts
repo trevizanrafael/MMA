@@ -1,4 +1,5 @@
 import type { GameDate } from '../calendar/gameDate.ts';
+import type { FixedEnding } from '../fight/ending.ts';
 import type { Outcome } from '../fighter/record.ts';
 
 export const BASES = ['boxing', 'muayThai', 'karate', 'bjj', 'judo', 'wrestling', 'sambo', 'capoeira'] as const;
@@ -46,7 +47,9 @@ export interface BackyardFight {
   winProbability: number;
   seed: number;
   outcome: Outcome | null;
-  origin: 'simulated' | 'manual' | null;
+  origin: 'simulated' | 'manual' | 'played' | null;
+  /** Final escolhido ou jogado. */
+  ending: FixedEnding | null;
 }
 
 export interface CreatedAthlete extends AthleteProfile {

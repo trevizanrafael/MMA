@@ -83,9 +83,10 @@ Objetivo: começar de baixo, construir cartel e ganhar oportunidades em várias 
 **Plano aprovado em 29/12/2026**, em três entregas:
 - **v0.3.0:** criador de atleta, fundo de quintal, entrada na liga regional fictícia e OVR que muda com os resultados.
   Aprovada em 29/12/2026.
-- **v0.3.1:** KSW e Rizin com elenco real, propostas, contratos e troca de liga. Sai em partes:
-  [x] KSW; [ ] Rizin; [ ] ligas novas nas carreiras antigas; [ ] propostas; [ ] contratos; [ ] troca de liga e trajetória.
-- **v0.3.2:** resultado detalhado (método, round e tempo), com desclassificação e NC.
+- **v0.3.1:** KSW com elenco real, propostas, contratos e troca de liga. Sai em partes:
+  [x] KSW; [x] ligas novas nas carreiras antigas; [x] propostas; [x] contratos; [x] troca de liga e trajetória.
+  O Rizin saiu do plano em 01/01/2027, por decisão do proprietário: não entram mais organizações.
+- **v0.3.2:** [x] resultado detalhado (método, round e tempo), com desclassificação e NC.
 
 Decisões: Cage Warriors, LFA e Jungle Fight ficam de fora enquanto só houver a lista de campeões; idade, categoria e base
 entram na criação; o jogador pode usar uma foto própria, que fica só no navegador.
@@ -136,8 +137,9 @@ entram na criação; o jogador pode usar uma foto própria, que fica só no nave
 - Carreiras criadas na fase 2 migram quando possível; nenhum save sobrescrito por atualização de dataset.
 **Aceite:** carreira personalizada com trajetória completa de entrada e progressão entre promoções, sem necessidade de servidor, sem treino/fama/fãs ou controle de combate.
 
-## Fase 4 — Em aberto
-Não especificar nem implementar sem discussão e autorização do proprietário. Combate controlável, treino, modelagem 3D, fama e fãs ficam fora das fases 1–3.
+## Fase 4 — A luta jogável (v0.4)
+Autorizada pelo proprietário em 01/01/2027, junto com a modelagem 3D dos lutadores.
+Treino, fama, fãs, multiplayer, loja e contas continuam fora até nova autorização.
 
 ## Arquitetura de dados
 FighterCatalog → normalização/adaptadores → WorldSnapshot → CareerEngine → SaveRepository → UI.

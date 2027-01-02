@@ -2,6 +2,7 @@ import { offerBackyardFight } from '../athlete/backyard.ts';
 import type { AthleteProfile } from '../athlete/profile.ts';
 import { CREATED_ID, REGIONAL_ORG, withRegionalLeague } from '../athlete/regionalLeague.ts';
 import { firstEventDate } from '../events/schedule.ts';
+import { leagueOf } from '../contracts/leagues.ts';
 import { extendCalendar, openWeek } from '../events/week.ts';
 import { EMPTY_RECORD } from '../fighter/record.ts';
 import type { Catalog, Division } from '../world/catalog.ts';
@@ -24,8 +25,6 @@ export function initialLadder({ championId, ranked, roster }: Division, fighters
   const rest = roster.filter((id) => !placed.has(id)).sort((a, b) => ovr(b) - ovr(a) || (a < b ? -1 : 1));
   return { championId, order: [...ranked, ...rest] };
 }
-
-const PENDING_FIGHT = { id: '', date: '1970-01-01', opponentId: '', rounds: 3, isTitleFight: false, isBmf: false, eventName: '' } as const;
 
 /** Mundo sem calendário nem luta marcada: base da carreira nova e da conversão de saves antigos. */
 export function createWorld({ catalog, division, athleteId, saveId, seed, updatedAt }: NewCareer): Career {
@@ -68,14 +67,27 @@ export function createWorld({ catalog, division, athleteId, saveId, seed, update
     fighters,
     events: [],
     pendingResults: [],
-    nextFight: PENDING_FIGHT,
+    nextFight: null,
     history: [],
+    contracts: [],
+    offers: [],
+    refusals: [],
   };
 }
 
 /** Copia o mundo inteiro para dentro da carreira: atualizar o catálogo não a afeta mais. */
 export function createCareer(input: NewCareer): Career {
   const career = createWorld(input);
+  const { orgId, divisionId, gameDate } = career;
+  career.contracts.push({
+    orgId,
+    divisionId,
+    startDate: gameDate,
+    endDate: null,
+    fights: leagueOf(orgId).fights,
+    fought: 0,
+    isRenewal: false,
+  });
   extendCalendar(career);
   career.nextFight = schedulePlayerFight(career);
   openWeek(career);

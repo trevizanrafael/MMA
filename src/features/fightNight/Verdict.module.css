@@ -13,7 +13,8 @@
 }
 
 .loss,
-.draw {
+.draw,
+.nc {
   --mood: rgb(6 8 7 / 72%);
 }
 

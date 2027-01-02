@@ -1,4 +1,5 @@
-import type { BeatKind, Ending, Submission } from '../domain/fight/story';
+import type { DecisionType, Submission } from '../domain/fight/ending';
+import type { BeatKind, Ending } from '../domain/fight/story';
 
 type Line = (attacker: string, defender: string) => string;
 
@@ -38,18 +39,24 @@ const LINES: Record<Exclude<BeatKind, 'finish'>, readonly Line[]> = {
   ],
 };
 
-const FINISHES: Record<'ko' | 'tko' | 'submission', Line> = {
+const FINISHES: Record<'ko' | 'tko' | 'submission' | 'dq' | 'nc', Line> = {
   ko: (a, d) => `Acabou! ${a} apaga ${d}!`,
   tko: (a, d) => `${a} não para de bater, e o árbitro salva ${d}!`,
   submission: (a, d) => `${d} bate! ${a} finaliza!`,
+  dq: (a, d) => `${d} acerta um golpe proibido e é desclassificado! A vitória é de ${a}`,
+  nc: (a, d) => `Golpe acidental! O médico examina ${d} e a luta contra ${a} não pode continuar`,
 };
 
-const SUBMISSION_NAMES: Record<Submission, string> = {
+export const SUBMISSION_NAMES: Record<Submission, string> = {
   rearNaked: 'mata-leão',
   guillotine: 'guilhotina',
   armbar: 'chave de braço',
   triangle: 'triângulo',
   kimura: 'kimura',
+  americana: 'americana',
+  armTriangle: 'katagatame',
+  heelHook: 'chave de calcanhar',
+  kneebar: 'chave de joelho',
 };
 
 export function narrate(kind: BeatKind, variant: number, ending: Ending, attacker: string, defender: string): string {
@@ -68,14 +75,26 @@ export function endingShout({ method }: Ending): string {
   if (method === 'ko') return 'Nocaute!';
   if (method === 'tko') return 'Nocaute técnico!';
   if (method === 'submission') return 'Finalização!';
+  if (method === 'dq') return 'Desclassificado!';
+  if (method === 'nc') return 'Sem resultado';
   return method === 'draw' ? 'Empate' : 'Decisão dos juízes';
 }
 
+export const DECISION_NAMES: Record<DecisionType, string> = { unanimous: 'unânime', majority: 'majoritária', split: 'dividida' };
+const DRAW_NAMES: Record<DecisionType, string> = { unanimous: 'unânime', majority: 'majoritário', split: 'dividido' };
+export const METHOD_NAMES = {
+  ko: 'Nocaute',
+  tko: 'Nocaute técnico',
+  submission: 'Finalização',
+  decision: 'Decisão dos juízes',
+  dq: 'Desclassificação',
+  nc: 'Luta interrompida',
+} as const;
+
 /** Como terminou, para o veredito e o histórico. */
 export function describeEnding(ending: Ending): string {
-  if (ending.method === 'draw') return 'Empate nas papeletas';
-  if (ending.method === 'decision') return ending.type === 'split' ? 'Decisão dividida' : 'Decisão unânime';
-  const hold = ending.submission && ` (${SUBMISSION_NAMES[ending.submission]})`;
-  const name = { ko: 'Nocaute', tko: 'Nocaute técnico', submission: 'Finalização' }[ending.method];
-  return `${name}${hold ?? ''}, ${formatClock(ending.second)} do round ${ending.round}`;
+  if (ending.method === 'draw') return `Empate ${DRAW_NAMES[ending.type]}`;
+  if (ending.method === 'decision') return `Decisão ${DECISION_NAMES[ending.type]}`;
+  const hold = 'submission' in ending && ending.submission ? ` (${SUBMISSION_NAMES[ending.submission]})` : '';
+  return `${METHOD_NAMES[ending.method]}${hold}, ${formatClock(ending.second)} do round ${ending.round}`;
 }

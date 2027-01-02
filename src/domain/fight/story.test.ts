@@ -21,7 +21,7 @@ test.each([3, 5] as const)('a história sempre combina com o resultado em %i rou
       const { ending } = story;
       methods.add(ending.method);
       checkBeats(story);
-      if (ending.method === 'draw') throw new Error('vitória virou empate');
+      if (ending.method === 'draw' || ending.method === 'nc') throw new Error('vitória ficou sem vencedor');
       expect(ending.side).toBe(winner);
       if (ending.method === 'decision') {
         expect(story.rounds).toHaveLength(rounds);

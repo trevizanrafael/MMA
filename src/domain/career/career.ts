@@ -1,10 +1,12 @@
 import type { CreatedAthlete } from '../athlete/profile.ts';
 import type { GameDate } from '../calendar/gameDate.ts';
+import type { Contract, Offer, Refusal } from '../contracts/contract.ts';
 import type { FightEvent, OrgState } from '../events/event.ts';
+import type { FixedEnding } from '../fight/ending.ts';
 import type { FightRecord, Outcome } from '../fighter/record.ts';
 import type { Fighter, FighterKind } from '../world/catalog.ts';
 
-export const CAREER_SCHEMA = 4;
+export const CAREER_SCHEMA = 5;
 
 export interface LastFight {
   date: GameDate;
@@ -54,8 +56,13 @@ export interface ScheduledFight {
 export type Position = number;
 
 export interface FightResult extends ScheduledFight {
+  orgId: string;
+  divisionId: string;
   outcome: Outcome;
-  origin: 'simulated' | 'manual';
+  /** Sorteada, escolhida ou lutada pelo jogador. */
+  origin: 'simulated' | 'manual' | 'played';
+  /** Final escolhido ou jogado; null deixa a semente contar como foi. */
+  ending: FixedEnding | null;
   /** Chance de vitória do atleta mostrada pelo simulador antes da luta. */
   winProbability: number;
   seed: number;
@@ -64,6 +71,8 @@ export interface FightResult extends ScheduledFight {
   ovrAfter: number;
   positionBefore: Position;
   positionAfter: Position;
+  /** Posição do adversário no dia da luta; null nas lutas de saves antigos. */
+  opponentPosition: Position | null;
 }
 
 /** Resultado que ainda não entrou no ranking semanal. Empates não mudam posições. */
@@ -100,8 +109,14 @@ export interface Career {
   /** Calendário em ordem de data, com os eventos passados recentes. */
   events: FightEvent[];
   pendingResults: PendingResult[];
-  nextFight: ScheduledFight;
+  /** null quando o contrato acabou e o atleta está livre para negociar. */
+  nextFight: ScheduledFight | null;
   history: FightResult[];
+  /** Do primeiro ao atual. */
+  contracts: Contract[];
+  /** Propostas na mesa; só existem entre um contrato e outro. */
+  offers: Offer[];
+  refusals: Refusal[];
 }
 
 export const RANKED_LIMIT = 15;

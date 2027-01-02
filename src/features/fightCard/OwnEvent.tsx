@@ -8,7 +8,7 @@ import { FightCard } from './FightCard';
 /** O evento em que o jogador vai lutar, com o card inteiro, na semana da luta. */
 export function OwnEvent({ career }: { career: Career }) {
   const { nextFight, orgId } = career;
-  const event = career.events.find((item) => item.orgId === orgId && item.date === nextFight.date);
+  const event = career.events.find((item) => item.orgId === orgId && item.date === nextFight?.date);
   if (!event || !isFightWeek(career)) return null;
   const when = isFightDay(career) ? t.card.fightDay : t.card.fightWeek;
   return (

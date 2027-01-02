@@ -1,5 +1,6 @@
 import { CAREER_SCHEMA, type Career } from '../../domain/career/career';
 import { AGE, BASES, MAX_NAME } from '../../domain/athlete/profile';
+import { DECISIONS, isValidEnding, STOPPAGES, SUBMISSIONS } from '../../domain/fight/ending';
 import { isImageData } from '../images/imageData';
 import {
   CAREER,
@@ -27,8 +28,16 @@ const isBout = matches({
   isTitleFight: isFlag,
   isBmf: isFlag,
   rounds: isOneOf(3, 5),
-  result: isOneOf('red', 'blue', 'draw', null),
+  result: isOneOf('red', 'blue', 'draw', 'nc', null),
 });
+const isCard: (value: unknown) => boolean = (value) => Array.isArray(value) && value.length === 2 && value.every(isCount);
+const isStoppage = matches({ method: isOneOf(...STOPPAGES), round: isCount, second: isCount, submission: isOneOf(...SUBMISSIONS, null) });
+const isDecision = matches({
+  method: isOneOf('decision'),
+  type: isOneOf(...DECISIONS),
+  cards: isNullOr((value) => Array.isArray(value) && value.length === 3 && value.every(isCard)),
+});
+const isEnding = isNullOr((value) => isStoppage(value) || isDecision(value));
 const isShortText = (value: unknown) => isText(value) && value.length > 0 && value.length <= MAX_NAME;
 const isPlaceName = (value: unknown) => isText(value) && value.length <= 120;
 const isCreated = matches({
@@ -58,8 +67,9 @@ const isCreated = matches({
         opponent: matches({ name: isText, nickname: isText, ovr: isNumber }),
         winProbability: isNumber,
         seed: isCount,
-        outcome: isOneOf('win', 'loss', 'draw', null),
-        origin: isOneOf('simulated', 'manual', null),
+        outcome: isOneOf('win', 'loss', 'draw', 'nc', null),
+        origin: isOneOf('simulated', 'manual', 'played', null),
+        ending: isEnding,
       }),
     ),
 });
@@ -87,7 +97,7 @@ const isCareerShape = matches({
     matches({
       ...FIGHTER,
       kind: isOneOf('real', 'fictional', 'created'),
-      lastFight: isNullOr(matches({ date: isDate, opponentId: isText, outcome: isOneOf('win', 'loss', 'draw') })),
+      lastFight: isNullOr(matches({ date: isDate, opponentId: isText, outcome: isOneOf('win', 'loss', 'draw', 'nc') })),
     }),
   ),
   events: isListOf(
@@ -104,13 +114,38 @@ const isCareerShape = matches({
   pendingResults: isListOf(
     matches({ orgId: isText, divisionId: isText, winnerId: isText, loserId: isText, isTitleFight: isFlag }),
   ),
-  nextFight: matches({ ...FIGHT, isBmf: isFlag, eventName: isText }),
-  history: isListOf(matches({ ...RESULT, ovrBefore: isNumber, ovrAfter: isNumber, isBmf: isFlag, eventName: isText })),
+  nextFight: isNullOr(matches({ ...FIGHT, isBmf: isFlag, eventName: isText })),
+  history: isListOf(
+    matches({
+      ...RESULT,
+      orgId: isText,
+      divisionId: isText,
+      ovrBefore: isNumber,
+      ovrAfter: isNumber,
+      isBmf: isFlag,
+      eventName: isText,
+      ending: isEnding,
+      opponentPosition: isNullOr(isCount),
+    }),
+  ),
+  contracts: isListOf(
+    matches({
+      orgId: isText,
+      divisionId: isText,
+      startDate: isDate,
+      endDate: isNullOr(isDate),
+      fights: isCount,
+      fought: isCount,
+      isRenewal: isFlag,
+    }),
+  ),
+  offers: isListOf(matches({ orgId: isText, fights: isCount, kind: isOneOf('renewal', 'invite', 'lastChance') })),
+  refusals: isListOf(matches({ orgId: isText, date: isDate })),
 });
 
 /**
  * Todo atleta está em alguma divisão (alguns, em duas), sem repetição dentro dela,
- * e toda luta aponta para atletas da divisão em que acontece.
+ * e toda luta marcada aponta para atletas da divisão em que acontece. Nas encerradas, alguém já pode ter trocado de liga.
  */
 function isConsistent(career: Career): boolean {
   const { athleteId, nextFight, history, events, pendingResults, fighters, divisions } = career;
@@ -125,20 +160,36 @@ function isConsistent(career: Career): boolean {
   const everyone = new Set([...members.values()].flatMap((ids) => [...ids]));
   const areIn = (orgId: string, divisionId: string, ids: string[]) =>
     ids.every((id) => members.get(keyOf(orgId, divisionId))?.has(id));
-  const opponents = [nextFight, ...history].map(({ opponentId }) => opponentId);
-  return (
-    members.size === divisions.length &&
-    Object.entries(fighters).every(([id, fighter]) => fighter.id === id && everyone.has(id)) &&
-    areIn(career.orgId, career.divisionId, [athleteId, ...opponents]) &&
-    !opponents.includes(athleteId) &&
-    (career.bmf.championId === null || everyone.has(career.bmf.championId)) &&
-    pendingResults.every((item) => areIn(item.orgId, item.divisionId, [item.winnerId, item.loserId])) &&
-    events.every(({ orgId, bouts }) =>
-      bouts.every(({ divisionId, redId, blueId }) => areIn(orgId, divisionId, [redId, blueId])),
-    ) &&
+  const exist = (ids: string[]) => ids.every((id) => everyone.has(id));
+  const opponents = history.map(({ opponentId }) => opponentId);
+  const open = career.contracts.filter(({ endDate }) => endDate === null);
+  const isBooked =
+    nextFight !== null &&
+    open.length === 1 &&
+    open[0]?.orgId === career.orgId &&
+    nextFight.opponentId !== athleteId &&
+    areIn(career.orgId, career.divisionId, [nextFight.opponentId]) &&
     events.some(
       ({ isDone, date, orgId, bouts }) =>
         !isDone && date === nextFight.date && orgId === career.orgId && bouts.some(({ redId }) => redId === athleteId),
+    );
+  const isFree = nextFight === null && open.length === 0 && career.contracts.length > 0;
+  const orgs = new Set(career.organizations.map(({ id }) => id));
+  return (
+    members.size === divisions.length &&
+    Object.entries(fighters).every(([id, fighter]) => fighter.id === id && everyone.has(id)) &&
+    areIn(career.orgId, career.divisionId, [athleteId]) &&
+    exist(opponents) &&
+    history.every(({ ending, outcome, rounds }) => ending === null || isValidEnding(ending, outcome, rounds)) &&
+    (isBooked || isFree) &&
+    [...career.contracts, ...career.offers].every(({ orgId }) => orgs.has(orgId)) &&
+    !opponents.includes(athleteId) &&
+    (career.bmf.championId === null || everyone.has(career.bmf.championId)) &&
+    pendingResults.every((item) => areIn(item.orgId, item.divisionId, [item.winnerId, item.loserId])) &&
+    events.every(({ orgId, isDone, bouts }) =>
+      bouts.every(({ divisionId, redId, blueId }) =>
+        isDone ? members.has(keyOf(orgId, divisionId)) && exist([redId, blueId]) : areIn(orgId, divisionId, [redId, blueId]),
+      ),
     )
   );
 }

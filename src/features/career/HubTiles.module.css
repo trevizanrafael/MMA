@@ -115,7 +115,8 @@
   color: #fff;
 }
 
-.draw {
+.draw,
+.nc {
   background: var(--arena-600);
 }
 

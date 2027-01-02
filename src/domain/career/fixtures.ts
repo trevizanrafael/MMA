@@ -1,4 +1,8 @@
+import { signOffer } from '../contracts/offers.ts';
+import type { FightChoice } from '../fight/choice.ts';
 import type { Catalog } from '../world/catalog.ts';
+import type { Career } from './career.ts';
+import { advanceToFight, resolveFight } from './engine.ts';
 
 /** Catálogo inventado e pequeno, só para testes. */
 export function testCatalog(size = 20): Catalog {
@@ -36,4 +40,13 @@ export function testCatalog(size = 20): Catalog {
       ]),
     ),
   };
+}
+
+/** Vai até a próxima luta, decide e, se o contrato acabar, renova ou, se a liga não quiser, assina com a melhor que chamou. */
+export function playNext(career: Career, choice: FightChoice): Career {
+  const ready = advanceToFight(career);
+  const after = resolveFight(ready, ready.nextFight?.id ?? '', choice);
+  if (after.nextFight) return after;
+  const offer = after.offers.find(({ orgId }) => orgId === after.orgId) ?? after.offers[0];
+  return signOffer(after, offer?.orgId ?? '');
 }

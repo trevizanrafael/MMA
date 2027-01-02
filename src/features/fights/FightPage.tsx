@@ -36,7 +36,7 @@ export function FightPage({ career, date, redId }: { career: Career; date: strin
           {bout.eventId ? <a href={eventPath(slot, bout.eventId)}>{bout.eventName}</a> : bout.eventName}
         </p>
         <h2 id="fight-title" className={styles.event}>
-          {story ? (isDecided ? `Vitória de ${bout.result === 'red' ? red.name : blue.name}` : t.career.outcomes.draw) : t.fightPage.upcoming}
+          {story ? (isDecided ? `Vitória de ${bout.result === 'red' ? red.name : blue.name}` : t.career.outcomes[bout.result === 'nc' ? 'nc' : 'draw']) : t.fightPage.upcoming}
         </h2>
         {story && <p className={styles.method}>{describeEnding(story.ending)}</p>}
         {belt && <p className={styles.belt}>{belt}</p>}

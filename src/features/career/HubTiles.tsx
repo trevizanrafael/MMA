@@ -10,6 +10,7 @@ import { FighterPhoto } from '../photos/FighterPhoto';
 import styles from './HubTiles.module.css';
 
 const FORM_LENGTH = 5;
+const RESULT_WORDS = { red: 'venceu', blue: 'venceu', draw: 'empatou com', nc: 'ficou sem resultado contra' };
 const NEIGHBOURS = 3;
 
 interface TileProps {
@@ -46,13 +47,13 @@ function LastEventTile({ career, slot }: { career: Career; slot: Slot }) {
     <Tile title={`${t.events.last}: ${event.name}`} slot={slot} tab="eventos" href={eventPath(slot, event.id)}>
       <div className={styles.versus} aria-hidden="true">
         {(['red', 'blue'] as const).map((side) => (
-          <span key={side} className={main.result !== side && main.result !== 'draw' ? styles.loser : styles[side]}>
+          <span key={side} className={(main.result === 'red' || main.result === 'blue') && main.result !== side ? styles.loser : styles[side]}>
             <FighterPhoto id={side === 'red' ? main.redId : main.blueId} className={styles.face} mirrored={side === 'blue'} />
           </span>
         ))}
       </div>
       <p>
-        <strong>{winner}</strong> {main.result === 'draw' ? 'empatou com' : 'venceu'} {loser}
+        <strong>{winner}</strong> {RESULT_WORDS[main.result ?? 'red']} {loser}
       </p>
     </Tile>
   );
@@ -86,7 +87,7 @@ function FormTile({ career, slot }: { career: Career; slot: Slot }) {
       <div className={styles.form} aria-hidden="true">
         {recent.map(({ id, outcome }) => (
           <span key={id} className={styles[outcome]}>
-            {t.career.outcomes[outcome][0]}
+            {t.career.marks[outcome]}
           </span>
         ))}
       </div>
