@@ -1,12 +1,16 @@
 import {
   BoxGeometry, CircleGeometry, CylinderGeometry, DoubleSide, Group, Mesh, MeshStandardMaterial, PlaneGeometry, Vector3, type PerspectiveCamera,
 } from 'three';
+import type { Side } from '../../../domain/fight/ending';
 import { createNoise, paintTexture } from './canvasTexture';
 
 const RADIUS = 5;
 const HEIGHT = 1.75;
 const SIDES = 8;
+/** Painéis com portão: o do canto azul, em +x, e o do vermelho, em -x. */
+const GATES = [2, 6] as const;
 const TURN = Math.PI / SIDES;
+const GATE_WIDTH = 1.4;
 const FLOOR_DROP = 1.1;
 
 /** Lona grafite com a marca do jogo, linhas dos cantos e o uso de uma noite de lutas. */
@@ -73,14 +77,15 @@ const fenceTexture = () => {
     }
     context.stroke();
   }, true);
-  texture.repeat.set(34, 15);
   return texture;
 };
 
 export interface Stage {
   group: Group;
   /** Some com o que fica entre a câmera e a luta. */
-  reveal: (camera: PerspectiveCamera) => void;
+  reveal: (camera: PerspectiveCamera, isCut?: boolean) => void;
+  /** Abre o portão de um canto, de 0 a 1. */
+  openGate: (side: Side, amount: number) => void;
 }
 
 export function buildOctagon(): Stage {
@@ -98,6 +103,7 @@ export function buildOctagon(): Stage {
   const edge = 2 * RADIUS * Math.sin(Math.PI / SIDES);
   const middle = RADIUS * Math.cos(Math.PI / SIDES);
   const fence = fenceTexture();
+  const gates = new Map<number, Group>();
   const panels = Array.from({ length: SIDES }, (_, index) => {
     const angle = (index / SIDES) * Math.PI * 2;
     const outward = new Vector3(Math.sin(angle), 0, Math.cos(angle));
@@ -107,32 +113,54 @@ export function buildOctagon(): Stage {
     const wire = new MeshStandardMaterial({ map: fence, transparent: true, side: DoubleSide, metalness: 0.5, roughness: 0.45, depthWrite: false });
     const pad = new MeshStandardMaterial({ color: '#0e1210', roughness: 0.5, transparent: true });
     const stripe = new MeshStandardMaterial({ color: '#c8ff2e', emissive: '#6f9410', emissiveIntensity: 0.9, roughness: 0.5, transparent: true });
-    const mesh = new Mesh(new PlaneGeometry(edge, HEIGHT), wire);
-    mesh.position.y = HEIGHT / 2;
-    const rail = new Mesh(new CylinderGeometry(0.075, 0.075, edge, 12), pad);
-    rail.rotation.z = Math.PI / 2;
-    rail.position.y = HEIGHT;
-    const line = new Mesh(new BoxGeometry(edge, 0.022, 0.02), stripe);
-    line.position.set(0, HEIGHT - 0.1, -0.05);
-    const skirt = new Mesh(new BoxGeometry(edge, 0.16, 0.07), pad);
-    skirt.position.y = 0.08;
+    const section = (width: number, center: number) => {
+      const part = new Group();
+      part.position.x = center;
+      const plane = new PlaneGeometry(width, HEIGHT);
+      const uv = plane.getAttribute('uv');
+      // Losangos do mesmo tamanho em qualquer largura.
+      for (let corner = 0; corner < uv.count; corner += 1) uv.setXY(corner, uv.getX(corner) * width * 8.9, uv.getY(corner) * 15);
+      const mesh = new Mesh(plane, wire);
+      mesh.position.y = HEIGHT / 2;
+      const rail = new Mesh(new CylinderGeometry(0.075, 0.075, width, 12), pad);
+      rail.rotation.z = Math.PI / 2;
+      rail.position.y = HEIGHT;
+      const line = new Mesh(new BoxGeometry(width, 0.022, 0.02), stripe);
+      line.position.set(0, HEIGHT - 0.1, -0.05);
+      const skirt = new Mesh(new BoxGeometry(width, 0.16, 0.07), pad);
+      skirt.position.y = 0.08;
+      part.add(mesh, rail, line, skirt);
+      return part;
+    };
+    if (index === GATES[0] || index === GATES[1]) {
+      const wing = (edge - GATE_WIDTH) / 2;
+      const hinge = new Group();
+      hinge.position.x = -GATE_WIDTH / 2;
+      hinge.add(section(GATE_WIDTH, GATE_WIDTH / 2));
+      gates.set(index, hinge);
+      panel.add(section(wing, -(edge - wing) / 2), section(wing, (edge - wing) / 2), hinge);
+    } else panel.add(section(edge, 0));
     const post = new Mesh(new CylinderGeometry(0.11, 0.11, HEIGHT + 0.14, 14), pad);
     post.position.set(edge / 2, HEIGHT / 2, 0);
-    panel.add(mesh, rail, line, skirt, post);
+    panel.add(post);
     group.add(panel);
     return { outward, materials: [wire, pad, stripe] };
   });
 
   return {
     group,
-    reveal: (camera) => {
+    openGate: (side, amount) => {
+      const hinge = gates.get(side === 'blue' ? GATES[0] : GATES[1]);
+      if (hinge) hinge.rotation.y = -amount * 1.75;
+    },
+    reveal: (camera, isCut = false) => {
       const distance = Math.hypot(camera.position.x, camera.position.z);
       for (const { outward, materials } of panels) {
         const facing = (outward.x * camera.position.x + outward.z * camera.position.z) / Math.max(distance, 0.01);
         // O painel do lado da câmera vira só uma sombra leve quando ela fica fora da grade.
         const goal = distance > middle - 0.7 && facing > 0.3 ? 0 : 1;
         for (const material of materials) {
-          material.opacity += (goal - material.opacity) * 0.2;
+          material.opacity += (goal - material.opacity) * (isCut ? 1 : 0.2);
           material.visible = material.opacity > 0.03;
         }
       }

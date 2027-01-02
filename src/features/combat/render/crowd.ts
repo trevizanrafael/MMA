@@ -46,6 +46,8 @@ export interface Crowd {
   group: Group;
   /** `excitement` de 0 a 1 faz a arquibancada pular. */
   update: (time: number, excitement: number) => void;
+  /** Luz da plateia, de 0 a 1. */
+  light: (level: number) => void;
 }
 
 interface CrowdShape {
@@ -55,11 +57,14 @@ interface CrowdShape {
   rise: number;
   floor: number;
   brightness: number;
+  /** Meia largura do corredor das entradas, e de onde ele se abre para o portal. */
+  aisle: number;
+  portal: number;
 }
-export const ARENA_CROWD: CrowdShape = { rows: 15, first: 7.6, gap: 0.95, rise: 0.42, floor: -1.05, brightness: 0.085 };
-export const YARD_CROWD: CrowdShape = { rows: 2, first: 6.6, gap: 0.7, rise: 0.12, floor: 0, brightness: 0.13 };
+export const ARENA_CROWD: CrowdShape = { rows: 15, first: 7.6, gap: 0.95, rise: 0.42, floor: -1.05, brightness: 0.085, aisle: 1.5, portal: 9.8 };
+export const YARD_CROWD: CrowdShape = { rows: 2, first: 6.6, gap: 0.7, rise: 0.12, floor: 0, brightness: 0.13, aisle: 1.2, portal: 99 };
 
-export function buildCrowd({ rows, first, gap, rise, floor, brightness }: CrowdShape): Crowd {
+export function buildCrowd({ rows, first, gap, rise, floor, brightness, aisle, portal }: CrowdShape): Crowd {
   const noise = createNoise(29);
   const group = new Group();
   const texture = fansTexture();
@@ -70,6 +75,8 @@ export function buildCrowd({ rows, first, gap, rise, floor, brightness }: CrowdS
     for (let seat = 0; seat < count; seat += 1) {
       if (noise() < 0.07) continue;
       const angle = ((seat + noise() * 0.5) / count) * Math.PI * 2;
+      const away = Math.abs(Math.cos(angle) * radius);
+      if (away < (Math.abs(Math.sin(angle) * radius) > portal ? 3.6 : aisle)) continue;
       const shade = new Color().setHSL(noise() < 0.6 ? 0.06 + noise() * 0.06 : 0.55 + noise() * 0.1, 0.12 + noise() * 0.3, brightness * (0.35 + noise() * 0.65) * (1 - row / (rows * 1.5)));
       spots.push({ x: Math.sin(angle) * radius, y: floor + row * rise, z: Math.cos(angle) * radius, angle, size: 1.25 + noise() * 0.25, shade, kind: Math.floor(noise() * 4), beat: noise() * 6.28 });
     }
@@ -113,5 +120,8 @@ export function buildCrowd({ rows, first, gap, rise, floor, brightness }: CrowdS
     }
   };
   update(0, 0);
-  return { group, update };
+  const light = (level: number) => {
+    for (const { mesh } of meshes) mesh.material.color.setScalar(level);
+  };
+  return { group, update, light };
 }

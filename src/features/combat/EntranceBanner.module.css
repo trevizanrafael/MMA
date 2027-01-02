@@ -1,0 +1,78 @@
+.banner {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-5) max(var(--space-5), env(safe-area-inset-right)) max(var(--space-5), env(safe-area-inset-bottom)) max(var(--space-5), env(safe-area-inset-left));
+  background: linear-gradient(transparent 62%, rgb(5 7 10 / 85%));
+}
+
+.banner p {
+  margin: 0;
+}
+
+.walker {
+  --side: var(--corner-red);
+
+  min-width: 0;
+  padding-left: var(--space-4);
+  border-left: 6px solid var(--side);
+  animation: arrive 420ms ease-out both;
+}
+
+.walker.blue {
+  --side: var(--corner-blue);
+}
+
+.first {
+  font: italic 600 clamp(1.1rem, 2.6vw, 2rem) / 1 var(--font-display);
+}
+
+.last {
+  font: italic 800 clamp(2.5rem, 8vw, 6rem) / 0.9 var(--font-display);
+  overflow-wrap: anywhere;
+}
+
+.banner .details {
+  margin-top: var(--space-2);
+  color: var(--text-soft);
+}
+
+.faceOff {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+  min-width: 0;
+  font: italic 800 clamp(1.75rem, 5vw, 4rem) / 1 var(--font-display);
+  animation: arrive 420ms ease-out both;
+}
+
+.faceOff p {
+  padding-bottom: var(--space-1);
+  border-bottom: 5px solid var(--corner-red);
+}
+
+.faceOff .blue {
+  border-color: var(--corner-blue);
+}
+
+.skip {
+  flex: none;
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateX(-2rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .walker,
+  .faceOff {
+    animation: none;
+  }
+}

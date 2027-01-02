@@ -111,7 +111,7 @@ def dress(sex, body, tights, texco, joints, rest, skin, fingers):
         under, line = at['spine2'][1] + 0.62, at['chest'][1] + 0.95
         scoop = line + 0.55 + 0.5 * np.clip(x / 0.95, 0, 1.2) ** 2
         strap = 0.2 - np.abs(x - 0.8)
-        side = np.maximum(line - 0.1 - y, 1.02 - x)
+        side = np.maximum(line - 0.1 - y, 1.5 - x)
         top = np.minimum.reduce([y - under, np.maximum(scoop - y, strap), 0.42 - arm, side])
         parts.append(cut('top', *tights, texco, top, shell(tights[0], np.full(len(rest), 0.05))))
         flat_uv(parts[-1], rest, under, line + 1.2)

@@ -45,6 +45,21 @@ export class FightCamera {
     this.isCut = true;
   }
 
+  /** Enquadra um ponto exato, fora das regras da luta: usado nas entradas. */
+  frame([x, y, z]: readonly number[], [toX, toY, toZ]: readonly number[], lead: number, dt: number) {
+    this.time += dt;
+    const { camera } = this;
+    const eye = new Vector3(x, y, z);
+    const target = new Vector3(toX, toY, toZ);
+    const aside = target.clone().sub(eye).cross(camera.up).normalize();
+    // Em tela em pé não sobra espaço do lado: o atleta fica no meio.
+    target.addScaledVector(aside, camera.aspect < 1 ? 0 : -lead);
+    eye.lerp(target, 1 - this.stretch);
+    eye.y += Math.sin(this.time * 2.1) * 0.012;
+    camera.position.copy(eye);
+    camera.lookAt(target);
+  }
+
   kick(force: number) {
     this.shake = Math.min(0.09, this.shake + force);
   }

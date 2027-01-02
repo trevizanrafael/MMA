@@ -4,7 +4,8 @@ import { type Combat, type CombatEvent, type Fighter } from '../../../domain/com
 import type { Side, Submission } from '../../../domain/fight/ending';
 import type { FighterModel } from './fighterModel';
 import { Footwork } from './footwork';
-import { BEATEN, BLOCK, blend, BOTTOM, clamp, DAZED, GUARD, mirror, mixVec, OUT_COLD, REST, SLIP, TOP, VICTORY, type Pose, type Vec } from './pose';
+import { BEATEN, BLOCK, blend, BOTTOM, clamp, DAZED, GUARD, mirror, mixVec, OUT_COLD, REST, SALUTE, SLIP, STARE, TOP, VICTORY, type Pose, type Vec } from './pose';
+import { strideAt, WALK } from './stride';
 import { applyPose } from './skeletonPose';
 import { groundStrike, strikePose, type Aim } from './strikePoses';
 
@@ -21,7 +22,7 @@ class Spring {
   }
 }
 
-export type Mood = 'fight' | 'rest' | 'victory' | 'out' | 'beaten';
+export type Mood = 'fight' | 'walk' | 'salute' | 'stare' | 'rest' | 'victory' | 'out' | 'beaten';
 
 /** Corpo de um canto: lê o estado da luta e mexe o esqueleto. */
 export class FighterAnimator {
@@ -31,6 +32,8 @@ export class FighterAnimator {
   private readonly feet: Footwork;
   private time: number;
   private wasGrounded = false;
+  /** Metros já andados na entrada: é o que move as pernas. */
+  private travel = 0;
   private readonly nod = new Spring();
   private readonly twist = new Spring();
   private readonly fold = new Spring();
@@ -70,14 +73,16 @@ export class FighterAnimator {
     const fighter = combat[this.side];
     const { root } = this.model;
     const { ground } = combat;
+    const before = root.position.clone();
     const glide = 1 - Math.exp(-seconds * (ground ? 9 : 22));
     root.position.x += (fighter.x - root.position.x) * glide;
     root.position.z += (fighter.z - root.position.z) * glide;
     root.quaternion.slerp(new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), fighter.facing), glide);
     root.updateMatrixWorld();
+    this.travel += before.distanceTo(root.position);
 
     const aim = this.aimAt(rival);
-    const isGrounded = ground !== null || mood === 'out' || mood === 'beaten';
+    const isGrounded = ground !== null || mood === 'out' || mood === 'beaten' || mood === 'walk';
     const goal = this.goalPose(combat, mood, aim);
     const rate = mood === 'out' ? 6.5 : isGrounded ? 7 : fighter.isBlocking ? 20 : 13;
     this.pose = blend(this.pose, goal, 1 - Math.exp(-seconds * rate));
@@ -87,6 +92,7 @@ export class FighterAnimator {
       shown = this.feet.walk(shown, seconds);
     }
     this.wasGrounded = isGrounded;
+    if (mood === 'walk') shown = { ...shown, ...strideAt(this.travel) };
     const { move } = fighter;
     if (mood === 'fight' && move) {
       if (ground && isStrike(move.id)) shown = groundStrike(shown, move.id, move.time, aim.head);
@@ -115,8 +121,9 @@ export class FighterAnimator {
     if (mood === 'beaten') return BEATEN;
     const breath = Math.sin(this.time * (2.2 + (100 - fighter.stamina) * 0.03));
     const tired = 1 - fighter.stamina / 100;
+    if (mood === 'walk') return WALK;
     if (mood !== 'fight') {
-      const still = mood === 'victory' ? VICTORY : REST;
+      const still = mood === 'victory' ? VICTORY : mood === 'salute' ? SALUTE : mood === 'stare' ? STARE : REST;
       const bounce = mood === 'victory' ? Math.abs(Math.sin(this.time * 5)) * 0.05 : 0;
       return { ...still, hips: [still.hips[0], still.hips[1] + bounce, still.hips[2]], spine: [0, still.spine[1] + breath * 0.03, 0] };
     }

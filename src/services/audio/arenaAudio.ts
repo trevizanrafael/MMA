@@ -41,7 +41,7 @@ function createCrowd(context: AudioContext, noise: AudioBuffer, output: AudioNod
 }
 
 /** O navegador só libera áudio depois de um toque ou tecla; antes disso, fica em silêncio. */
-function getMixer(): Mixer | null {
+export function getMixer(): Mixer | null {
   if (!isEnabled || typeof AudioContext === 'undefined' || !navigator.userActivation?.hasBeenActive) return null;
   if (!mixer) {
     const context = new AudioContext();
@@ -60,12 +60,15 @@ interface Tone {
   seconds: number;
   gain: number;
   type?: OscillatorType;
+  /** Quando tocar, no relógio do áudio; sem valor, agora. */
+  at?: number;
 }
 
-function tone({ context, output }: Mixer, { from, to, seconds, gain, type = 'sine' }: Tone) {
-  const now = context.currentTime;
+export function tone({ context, output }: Mixer, { from, to, seconds, gain, type = 'sine', at: now = context.currentTime }: Tone) {
   const oscillator = new OscillatorNode(context, { type, frequency: from });
   const envelope = new GainNode(context, { gain });
+  oscillator.frequency.setValueAtTime(from, now);
+  envelope.gain.setValueAtTime(gain, now);
   oscillator.frequency.exponentialRampToValueAtTime(to, now + seconds);
   envelope.gain.exponentialRampToValueAtTime(0.001, now + seconds);
   oscillator.connect(envelope).connect(output);
@@ -73,11 +76,11 @@ function tone({ context, output }: Mixer, { from, to, seconds, gain, type = 'sin
   oscillator.stop(now + seconds);
 }
 
-function burst({ context, output, noise }: Mixer, frequency: number, seconds: number, gain: number) {
-  const now = context.currentTime;
+export function burst({ context, output, noise }: Mixer, frequency: number, seconds: number, gain: number, now = context.currentTime) {
   const source = new AudioBufferSourceNode(context, { buffer: noise });
   const filter = new BiquadFilterNode(context, { type: 'lowpass', frequency });
   const envelope = new GainNode(context, { gain });
+  envelope.gain.setValueAtTime(gain, now);
   envelope.gain.exponentialRampToValueAtTime(0.001, now + seconds);
   source.connect(filter).connect(envelope).connect(output);
   source.start(now, Math.random());

@@ -4,7 +4,10 @@ import { createCombat, startRound, type Combat, type CombatEvent, type Corner, t
 import type { Side } from '../../domain/fight/ending';
 import { createRandom } from '../../domain/random/random';
 import { playSound, setCrowd } from '../../services/audio/arenaAudio';
+import { separate } from './aftermath';
 import type { FightControls, Stance } from './controls';
+import { Entrance } from './entrance';
+import type { EntranceCue } from './entranceScript';
 import type { Mood } from './render/animator';
 import type { Shot } from './render/fightCamera';
 import type { FighterLook } from './render/fighterModel';
@@ -16,12 +19,15 @@ export interface SessionSetup {
   canvas: HTMLCanvasElement;
   corners: Record<Side, Corner>;
   looks: Record<Side, FighterLook>;
+  /** Nomes nos telões das entradas. */
+  names: Record<Side, string>;
   rounds: 3 | 5;
   venue: Venue;
   controls: FightControls;
   isStill: boolean;
   onChange: (snapshot: Snapshot) => void;
   onCallout: (callout: Callout) => void;
+  onEntrance: (cue: EntranceCue) => void;
 }
 
 const MAX_FRAME = 0.1;
@@ -31,25 +37,6 @@ const SLOW_FRAME = 1 / 32;
 const FINISH_SECONDS = 4.2;
 /** Quando há replay, ele entra mais cedo. */
 const REPLAY_AFTER = 2.8;
-
-const APART = 1.7;
-
-/** Depois do fim, o vencedor sai de perto do adversário, para o lado do centro se estiverem colados. */
-export function separate(combat: Combat, seconds: number) {
-  const { finish } = combat;
-  if (!finish?.winner) return;
-  const winner = combat[finish.winner];
-  const loser = combat[finish.winner === 'red' ? 'blue' : 'red'];
-  const gap = Math.hypot(winner.x - loser.x, winner.z - loser.z);
-  if (gap >= APART) return;
-  const isGlued = gap < 0.6;
-  const x = isGlued ? -loser.x || 1 : winner.x - loser.x;
-  const z = isGlued ? -loser.z : winner.z - loser.z;
-  const size = Math.hypot(x, z);
-  const step = Math.min(APART - gap, seconds * 1.5);
-  winner.x += (x / size) * step;
-  winner.z += (z / size) * step;
-}
 
 /** Uma luta em andamento: junta comandos, motor, cena e som, quadro a quadro. */
 export class FightSession {
@@ -67,14 +54,15 @@ export class FightSession {
   private slowFrames = 0;
   private readonly recorder = new Recorder();
   private replay: Replay | null = null;
+  private entrance: Entrance | null = null;
   private readonly observer: ResizeObserver;
 
   static async create(setup: SessionSetup): Promise<FightSession> {
     await document.fonts.load('italic 800 40px "Barlow Condensed"');
     const combat = createCombat(setup.corners.red, setup.corners.blue, setup.rounds, 60);
-    const { canvas, looks, venue, isStill } = setup;
+    const { canvas, looks, names, venue, isStill } = setup;
     const isSmall = window.matchMedia('(pointer: coarse)').matches;
-    const scene = await FightScene.create({ canvas, looks, combat, venue, isStill, quality: isSmall ? 'low' : 'high' });
+    const scene = await FightScene.create({ canvas, looks, names, combat, venue, isStill, quality: isSmall ? 'low' : 'high' });
     return new FightSession(setup, combat, scene);
   }
 
@@ -96,6 +84,18 @@ export class FightSession {
     this.brain = createBrain('blue', level, this.random);
     this.combat.pace = 300 / roundSeconds;
     this.combat.blue.edge = EDGES[level];
+    // Com movimento reduzido, vai direto para o gongo.
+    if (this.setup.isStill) return this.openRound();
+    this.entrance = new Entrance(this.scene, this.combat, this.setup.venue, this.setup.onEntrance);
+    this.phase = 'entrance';
+    this.publish();
+  }
+
+  /** Fim da entrada, sozinha ou pulada. */
+  endEntrance() {
+    if (!this.entrance) return;
+    this.entrance.end();
+    this.entrance = null;
     this.openRound();
   }
 
@@ -209,6 +209,10 @@ export class FightSession {
     this.last = now;
     if (this.isPaused) return;
     this.watchSpeed(real);
+    if (this.entrance) {
+      if (!this.entrance.tick(real)) this.endEntrance();
+      return;
+    }
     let shown = real;
     if (this.phase === 'fight') {
       this.setup.controls.pollPad(navigator.getGamepads?.().find((pad) => pad?.connected) ?? null);

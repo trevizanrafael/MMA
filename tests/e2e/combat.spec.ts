@@ -6,7 +6,23 @@ const executablePath = process.env.PW_CHROMIUM;
 // Sem placa de vídeo, uma tela pequena mantém a luta andando.
 test.use({ viewport: { width: 640, height: 400 }, launchOptions: { args: WEBGL, ...(executablePath ? { executablePath } : {}) } });
 
-async function enterArena(page: Page) {
+/** Cria um atleta e para na primeira noite do quintal. */
+async function enterBackyard(page: Page) {
+  const next = page.getByRole('button', { name: 'Continuar' });
+  await page.goto('#/carreira/1/nova/criar');
+  await page.getByLabel('Nome', { exact: true }).fill('Tonho');
+  await page.getByLabel('Sobrenome').fill('Teste');
+  await next.click();
+  await page.getByLabel('Estado ou província').first().fill('sao paulo');
+  await page.getByRole('button', { name: 'São Paulo' }).click();
+  await page.getByLabel('Cidade').first().fill('guaruja');
+  await page.keyboard.press('Enter');
+  await next.click();
+  await next.click();
+  await page.getByRole('button', { name: 'Começar no quintal' }).click();
+}
+
+async function enterArena(page: Page, isSkipping = true) {
   await startCareer(page, 'Charles Oliveira');
   await goToFight(page);
   await page.getByRole('button', { name: 'Lutar', exact: true }).click();
@@ -14,6 +30,13 @@ async function enterArena(page: Page) {
   await begin.waitFor({ timeout: 45_000 });
   await page.getByRole('button', { name: '45 segundos' }).click();
   await begin.click();
+  // As entradas vêm antes do gongo.
+  const entrance = page.getByRole('button', { name: 'Pular' });
+  await expect(page.getByRole('timer')).toHaveCount(0);
+  await expect(page.getByRole('dialog')).toContainText('OVR');
+  if (!isSkipping) return;
+  await entrance.click();
+  await expect(page.getByRole('timer')).toBeVisible();
 }
 
 test('a luta começa, responde ao teclado, pausa e sai sem gravar nada', async ({ page }) => {
@@ -43,6 +66,24 @@ test('a luta começa, responde ao teclado, pausa e sai sem gravar nada', async (
   await expect(page.getByRole('button', { name: 'Simular luta' })).toBeVisible();
   await page.reload();
   await expect(page.getByRole('button', { name: 'Lutar', exact: true })).toBeVisible();
+});
+
+test('o atleta criado entra e luta no quintal', async ({ page }) => {
+  test.setTimeout(120_000);
+  await enterBackyard(page);
+  await page.getByRole('button', { name: 'Lutar', exact: true }).click();
+  await page.getByRole('button', { name: 'Começar a luta' }).click({ timeout: 45_000 });
+  await page.getByRole('button', { name: 'Pular' }).click();
+  await expect(page.getByRole('timer')).toBeVisible();
+  await expect(page.getByRole('meter', { name: 'Fôlego' })).toHaveCount(2);
+});
+
+test('a entrada termina sozinha no gongo', async ({ page }) => {
+  test.setTimeout(120_000);
+  await enterArena(page, false);
+  await expect(page.getByRole('dialog')).toContainText('Oliveira', { timeout: 30_000 });
+  await expect(page.getByRole('timer')).toBeVisible({ timeout: 80_000 });
+  await expect(page.getByRole('button', { name: 'Pular' })).toHaveCount(0);
 });
 
 test('nocaute: replay, resultado e veredito gravados na carreira', async ({ page }) => {

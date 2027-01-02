@@ -1,6 +1,7 @@
 import {
   AdditiveBlending, BackSide, BoxGeometry, BufferAttribute, ConeGeometry, Group, HemisphereLight, Mesh, MeshBasicMaterial, MeshStandardMaterial, SphereGeometry, SpotLight, TorusGeometry, Vector3,
 } from 'three';
+import type { Side } from '../../../domain/fight/ending';
 import { paintTexture } from './canvasTexture';
 
 export interface LightRig {
@@ -8,6 +9,8 @@ export interface LightRig {
   update: (time: number, excitement: number) => void;
   /** Refletor principal, que acompanha a luta. */
   key: SpotLight;
+  /** Apaga a casa e põe o canhão num atleta que entra por um lado; null volta à luz da luta. */
+  stage: (side: Side | null, x: number) => void;
 }
 
 function spot(color: string, power: number, [x, y, z]: readonly [number, number, number], angle: number, hasShadow = false): SpotLight {
@@ -78,9 +81,40 @@ export function buildArenaLights(): LightRig {
   const fill = new HemisphereLight('#9db4d6', '#4a4e4a', 0.85);
   for (const light of [key, ...rims]) group.add(light, light.target);
   group.add(fill, truss);
+  const normal = [key, ...rims].map((light) => ({ light, intensity: light.intensity, color: light.color.clone(), position: light.position.clone() }));
+  const stage: LightRig['stage'] = (side, x) => {
+    for (const { light, intensity, color, position } of normal) {
+      light.intensity = intensity;
+      light.color.copy(color);
+      if (light !== key) {
+        light.position.copy(position);
+        light.target.position.set(0, 0.6, 0);
+      }
+    }
+    key.angle = side ? 0.17 : 0.72;
+    fill.intensity = side ? 0.22 : 0.85;
+    if (!side) return;
+    const [left, right, front] = rims;
+    const sign = Math.sign(x);
+    // Contraluz na cor do canto, dos dois lados, desenhando a silhueta.
+    for (const [light, z] of [[left, -2.2], [right, 2.2]] as const) {
+      if (!light) continue;
+      light.color.set(side === 'red' ? '#ff4a30' : '#3f86ff');
+      light.intensity = 90;
+      light.position.set(x + sign * 2.6, 3, z);
+      light.target.position.set(x, 1.2, 0);
+    }
+    if (front) {
+      // Luz baixa de frente, para o rosto não sumir na própria sombra.
+      front.intensity = 48;
+      front.position.set(x - sign * 4.5, 2.6, 1.4);
+      front.target.position.set(x, 1.4, 0);
+    }
+  };
   return {
     group,
     key,
+    stage,
     update: (time, excitement) => {
       beams.forEach((beam, index) => {
         beam.rotation.z = Math.sin(time * 0.4 + index) * 0.1;
@@ -110,6 +144,12 @@ export function buildYardLights(): LightRig {
   return {
     group,
     key,
+    // No quintal, o refletor de obra só vira para o rosto de quem chega.
+    stage: (side, x) => {
+      key.target.position.set(x, 0.6, 0);
+      if (side) key.position.set(x - Math.sign(x) * 4.6, 4.2, 2.4);
+      else key.position.set(2.4, 6.2, 3.6);
+    },
     update: (time) => {
       for (const bulb of bulbs) bulb.position.y += Math.sin(time * 1.3 + bulb.position.x) * 0.0006;
     },

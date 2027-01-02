@@ -1,4 +1,4 @@
-import type { Career } from '../../domain/career/career';
+import { ownDivision, type Career } from '../../domain/career/career';
 import { advanceDay, advanceToFight, advanceToFightWeek, advanceToNextEvent, isFightDay, isFightWeek } from '../../domain/career/engine';
 import type { FightChoice } from '../../domain/fight/choice';
 import { t } from '../../i18n/ptBR';
@@ -27,5 +27,5 @@ export function FightActions({ career, rounds, opponentId, update, onResolve }: 
       </>
     );
   }
-  return <OutcomeActions career={career} opponentId={opponentId} rounds={rounds} venue="arena" onResolve={onResolve} />;
+  return <OutcomeActions career={career} opponentId={opponentId} division={ownDivision(career)} rounds={rounds} venue="arena" onResolve={onResolve} />;
 }

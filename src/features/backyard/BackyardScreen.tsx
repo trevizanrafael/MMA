@@ -63,7 +63,7 @@ function Offer({ career, fight, onResolve }: { career: Career; fight: BackyardFi
           ]}
         />
         <div className={stage.actions} data-nav-main="">
-          <OutcomeActions career={world} opponentId={blue.id} rounds={3} venue="yard" onResolve={onResolve} />
+          <OutcomeActions career={world} opponentId={blue.id} division={ownDivision(career)} rounds={3} venue="yard" onResolve={onResolve} />
         </div>
         <p className={styles.note}>{text.informal}</p>
       </Stage>

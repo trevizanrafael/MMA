@@ -179,3 +179,13 @@ export const REST = make({
   footL: [0.16, 0.085, 0.06], footR: [-0.16, 0.085, -0.04], footTurnL: [0.15, 0, 0], footTurnR: [-0.3, 0, 0],
   kneeL: [0.1, 0, 1], kneeR: [-0.2, 0, 1],
 });
+/** Punho erguido para a torcida, na chegada ao octógono. */
+export const SALUTE = make({
+  spine: [-0.12, -0.06, 0], head: [0.1, -0.16, 0],
+  handL: [0.28, 0.86, 0.1], handR: [-0.3, 2.02, 0.14], elbowL: [0.4, -0.3, -1], elbowR: [-1, -0.1, 0],
+}, REST);
+/** Encarada: peito aberto e queixo baixo. */
+export const STARE = make({
+  hips: [0, 0.9, 0.02], hipsTurn: [0, 0.03, 0], spine: [0, 0.05, 0], head: [0, 0.14, 0],
+  handL: [0.29, 0.84, 0.08], handR: [-0.29, 0.84, 0.06], elbowL: [0.4, -0.3, -1], elbowR: [-0.4, -0.3, -1],
+}, REST);

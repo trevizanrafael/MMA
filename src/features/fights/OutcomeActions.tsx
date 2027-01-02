@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useState } from 'react';
-import { getFighter, ownDivision, type Career } from '../../domain/career/career';
+import { getFighter, type Career, type CareerDivision } from '../../domain/career/career';
 import { createRandom, deriveSeed } from '../../domain/random/random';
 import { skillsFrom } from '../../domain/combat/state';
 import type { FightChoice } from '../../domain/fight/choice';
@@ -14,23 +14,24 @@ const CombatScreen = lazy(() => import('../combat/CombatScreen'));
 interface OutcomeActionsProps {
   career: Career;
   opponentId: string;
+  /** Vem de fora porque o mundo do quintal não tem divisões. */
+  division: Pick<CareerDivision, 'id' | 'limitKg'>;
   rounds: 3 | 5;
   venue: PlayedFight['venue'];
   onResolve: (choice: FightChoice) => void;
 }
 
-function preparePlay({ career, opponentId, rounds, venue }: Omit<OutcomeActionsProps, 'onResolve'>): PlayedFight {
+function preparePlay({ career, opponentId, division, rounds, venue }: Omit<OutcomeActionsProps, 'onResolve'>): PlayedFight {
   const red = getFighter(career, career.athleteId);
   const blue = getFighter(career, opponentId);
-  const { id: divisionId, limitKg } = ownDivision(career);
   // O estilo de cada atleta real é uma variação do jogo em cima do OVR, não um dado da fonte.
   const style = (id: string) => createRandom(deriveSeed(0, `estilo-${id}`));
   return {
     rounds,
     red,
     blue,
-    divisionId,
-    limitKg,
+    divisionId: division.id,
+    limitKg: division.limitKg,
     venue,
     corners: {
       red: { skills: skillsFrom(red.ovr, career.created?.base ?? null, style(red.id)), isSouthpaw: career.created?.stance === 'left' },

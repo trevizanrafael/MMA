@@ -5,6 +5,7 @@ import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { other, type Combat, type CombatEvent } from '../../../domain/combat/state';
 import type { Side } from '../../../domain/fight/ending';
+import type { Staging } from '../entranceScript';
 import { FighterAnimator, type Mood } from './animator';
 import { ARENA_CROWD, buildCrowd, YARD_CROWD, type Crowd } from './crowd';
 import { Effects } from './effects';
@@ -13,6 +14,7 @@ import { createFighter, type FighterLook, type FighterModel } from './fighterMod
 import { buildArenaLights, buildDome, buildYardLights, type LightRig } from './lights';
 import { buildOctagon, type Stage } from './octagon';
 import { Referee, REFEREE_LOOK } from './referee';
+import { buildRunways, type Runway } from './runway';
 import { buildYard } from './yard';
 
 export type Venue = 'arena' | 'yard';
@@ -20,6 +22,7 @@ export type Quality = 'high' | 'low';
 interface SceneSetup {
   canvas: HTMLCanvasElement;
   looks: Record<Side, FighterLook>;
+  names: Record<Side, string>;
   combat: Combat;
   venue: Venue;
   quality: Quality;
@@ -37,6 +40,7 @@ export class FightScene {
   private readonly referee: Referee | null;
   private readonly models: FighterModel[];
   private readonly stage: Stage;
+  private readonly runways: Runway | null;
   private readonly crowd: Crowd;
   private readonly lights: LightRig;
   private readonly isStill: boolean;
@@ -50,7 +54,7 @@ export class FightScene {
     return new FightScene(setup, { red, blue }, third && new Referee(third));
   }
 
-  private constructor({ canvas, combat, venue, quality, isStill }: SceneSetup, models: Record<Side, FighterModel>, referee: Referee | null) {
+  private constructor({ canvas, names, combat, venue, quality, isStill }: SceneSetup, models: Record<Side, FighterModel>, referee: Referee | null) {
     this.referee = referee;
     const isHigh = quality === 'high';
     this.isStill = isStill;
@@ -62,6 +66,8 @@ export class FightScene {
     this.renderer.shadowMap.type = PCFShadowMap;
     const isArena = venue === 'arena';
     this.stage = isArena ? buildOctagon() : buildYard();
+    this.runways = isArena ? buildRunways(names) : null;
+    if (this.runways) this.scene.add(this.runways.group);
     const seats = isArena ? ARENA_CROWD : YARD_CROWD;
     this.crowd = buildCrowd(seats);
     this.view = new FightCamera(seats.first - 0.5);
@@ -146,20 +152,68 @@ export class FightScene {
 
   /** `seconds` é o tempo mostrado; na câmera lenta, menor que o real. */
   render(combat: Combat, moods: Record<Side, Mood>, shot: Shot, seconds: number) {
+    this.animate(combat, moods, seconds);
+    this.referee?.update(combat, moods, this.view.camera.position, seconds);
+    const winner = combat.finish?.winner;
+    const focus = winner ? this.fighters[winner].model.root.position : null;
+    this.view.update(combat, shot, seconds, focus ? new Vector3().copy(focus) : null, this.isStill);
+    this.follow((combat.red.x + combat.blue.x) / 2, (combat.red.z + combat.blue.z) / 2);
+    this.draw(seconds);
+  }
+
+  /** Um quadro das entradas: posições, câmera e luz vêm prontas do roteiro. */
+  renderEntrance(combat: Combat, { cue, actors, eye, target, lead, gate }: Staging, isCut: boolean, seconds: number) {
+    const moods = { red: actors.red.mood, blue: actors.blue.mood };
+    const { side } = cue;
+    for (const corner of ['red', 'blue'] as const) this.fighters[corner].model.root.visible = actors[corner].isVisible;
+    if (isCut) {
+      this.view.frame(eye, target, lead, 0);
+      this.resetPlaces(combat);
+      this.settle(combat, moods, 0.5);
+    }
+    if (this.referee) this.referee.model.root.visible = side === null;
+    this.animate(combat, moods, seconds);
+    if (side === null) this.referee?.update(combat, moods, this.view.camera.position, seconds);
+    const x = side ? actors[side].x : 0;
+    this.view.frame(eye, target, lead, seconds);
+    this.follow(x, 0);
+    this.lights.stage(side, x);
+    this.crowd.light(side && this.runways ? 0.5 : 1);
+    this.runways?.light(side, this.time);
+    for (const corner of ['red', 'blue'] as const) this.stage.openGate(corner, corner === side ? gate : 0);
+    this.excitement = cue.kind === 'walk' ? 0.55 : 0.9;
+    if (isCut) this.stage.reveal(this.view.camera, true);
+    this.draw(seconds);
+  }
+
+  /** Devolve a arena ao estado de luta. */
+  endEntrance(combat: Combat) {
+    for (const { root } of this.models) root.visible = true;
+    this.lights.stage(null, 0);
+    this.crowd.light(1);
+    this.runways?.light(null, 0);
+    for (const corner of ['red', 'blue'] as const) this.stage.openGate(corner, 0);
+    this.view.cut();
+    this.view.update(combat, 'fight', 0, null, this.isStill);
+    this.stage.reveal(this.view.camera, true);
+    this.view.cut();
+    this.resetPlaces(combat);
+    this.settle(combat, { red: 'fight', blue: 'fight' }, 0.6);
+  }
+
+  private animate(combat: Combat, moods: Record<Side, Mood>, seconds: number) {
     this.time += seconds;
     this.excitement += (0.18 - this.excitement) * (1 - Math.exp(-seconds * 0.5));
     this.fighters.red.update(combat, this.fighters.blue, moods.red, seconds);
     this.fighters.blue.update(combat, this.fighters.red, moods.blue, seconds);
-    this.referee?.update(combat, moods, this.view.camera.position, seconds);
     for (const side of ['red', 'blue'] as const) {
       // Suor: quanto mais cansado, mais a pele brilha.
       const { skin } = this.fighters[side].model;
       skin.roughness = 0.54 - (1 - combat[side].wind / 100) * 0.35;
     }
-    const winner = combat.finish?.winner;
-    const focus = winner ? this.fighters[winner].model.root.position : null;
-    this.view.update(combat, shot, seconds, focus ? new Vector3().copy(focus) : null, this.isStill);
-    this.follow(combat);
+  }
+
+  private draw(seconds: number) {
     this.stage.reveal(this.view.camera);
     this.crowd.update(this.time, this.isStill ? 0 : this.excitement);
     if (!this.isStill) this.lights.update(this.time, this.excitement);
@@ -168,11 +222,9 @@ export class FightScene {
     else this.renderer.render(this.scene, this.view.camera);
   }
 
-  /** O canhão de luz segue o meio da luta. */
-  private follow({ red, blue }: Combat) {
+  /** O canhão de luz segue o meio da luta, ou quem está entrando. */
+  private follow(x: number, z: number) {
     const { target, position } = this.lights.key;
-    const x = (red.x + blue.x) / 2;
-    const z = (red.z + blue.z) / 2;
     position.x += x - target.position.x;
     position.z += z - target.position.z;
     target.position.set(x, 0.6, z);

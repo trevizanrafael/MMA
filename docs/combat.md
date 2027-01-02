@@ -34,6 +34,12 @@ No quintal não há árbitro.
 Os rostos são genéricos e sorteados. Nenhum imita uma pessoa real. Da foto do atleta sai apenas o tom da pele;
 altura e porte vêm da altura e da divisão dele.
 
+## Entradas
+
+`entranceScript.ts` diz, para cada instante, onde cada um está e de onde a câmera olha; é puro e testado. `entrance.ts` passa
+isso na tela com uma cópia da luta, sem mexer no motor. As pernas andam pela distância percorrida (`render/stride.ts`), para o
+pé não patinar. Com movimento reduzido, a luta começa direto no gongo.
+
 ## Som
 
 Tudo é sintetizado em `src/services/audio/arenaAudio.ts`. Não há arquivo de áudio.

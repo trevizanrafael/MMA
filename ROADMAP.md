@@ -146,7 +146,8 @@ Autorizada pelo proprietário em 01/01/2027, junto com a modelagem 3D dos lutado
 - **v0.4.2:** replay do nocaute em câmera lenta, de outro ângulo, que dá para pular.
 - **v0.4.3:** o adversário não para mais no meio do round esperando um golpe que não alcança.
 - **v0.5.0:** árbitro em cena, que acompanha a luta, agacha no chão e encerra; luz de preenchimento nos corpos.
-- **Depois:** mais golpes e transições e entradas em 3D.
+- **v0.6.0:** entradas em 3D na arena e no quintal, com música própria, encarada e opção de pular. Corrige a luta jogada no quintal, que não abria.
+- **Depois:** mais golpes e transições.
 
 Treino, fama, fãs, multiplayer, loja e contas continuam fora até nova autorização.
 

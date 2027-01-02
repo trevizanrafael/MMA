@@ -57,5 +57,18 @@ export function buildYard(): Stage {
     top.rotation.y = turn;
     group.add(wall, top);
   }
-  return { group, reveal: () => undefined };
+  // Portões de ferro por onde os dois entram.
+  const iron = new MeshStandardMaterial({ color: '#39424a', roughness: 0.55, metalness: 0.6 });
+  const gap = new MeshStandardMaterial({ color: '#0b0d10', roughness: 1 });
+  for (const side of [-1, 1]) {
+    const opening = new Mesh(new PlaneGeometry(1.7, 2.3), gap);
+    opening.position.set(side * 9.47, 1.15, 0);
+    opening.rotation.y = -side * (Math.PI / 2);
+    const leaf = new Mesh(new BoxGeometry(1.5, 2.2, 0.05), iron);
+    leaf.position.set(side * 8.8, 1.12, -1.05);
+    leaf.rotation.y = side * 0.35;
+    leaf.castShadow = true;
+    group.add(opening, leaf);
+  }
+  return { group, reveal: () => undefined, openGate: () => undefined };
 }

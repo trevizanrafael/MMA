@@ -5,6 +5,7 @@ import type { Corner } from '../../domain/combat/state';
 import type { Side } from '../../domain/fight/ending';
 import type { CareerFighter } from '../../domain/career/career';
 import { combatText as text } from '../../i18n/combat';
+import { splitName } from '../../i18n/format';
 import { useInput } from '../../input/inputContext';
 import { Button } from '../../ui/Button';
 import { StatePanel } from '../../ui/StatePanel';
@@ -13,6 +14,8 @@ import { useOwnPhoto } from '../photos/ownPhotoContext';
 import { photoUrl } from '../../services/providers/photoProvider';
 import styles from './CombatScreen.module.css';
 import { CornerBreak } from './CornerBreak';
+import type { EntranceCue } from './entranceScript';
+import { EntranceBanner } from './EntranceBanner';
 import { FightControls } from './controls';
 import { Hud } from './Hud';
 import { lookOf } from './look';
@@ -49,6 +52,7 @@ export default function CombatScreen({ fight, onLeave, onFinish }: CombatScreenP
   const session = useRef<FightSession | null>(null);
   const [snapshot, setSnapshot] = useState<Snapshot | null>(null);
   const [callout, setCallout] = useState<(Callout & { id: number }) | null>(null);
+  const [cue, setCue] = useState<EntranceCue | null>(null);
   const [isReady, setIsReady] = useState(false);
   const [hasFailed, setHasFailed] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
@@ -88,11 +92,13 @@ export default function CombatScreen({ fight, onLeave, onFinish }: CombatScreenP
         canvas: element,
         corners: bout.corners,
         looks: { red: look('red', tones[0]), blue: look('blue', tones[1]) },
+        names: { red: splitName(bout.red.name).last, blue: splitName(bout.blue.name).last },
         rounds: bout.rounds,
         venue: bout.venue,
         controls,
         isStill: still,
         onChange: setSnapshot,
+        onEntrance: setCue,
         onCallout: (next) => setCallout({ ...next, id: performance.now() }),
       });
       if (!isOpen) return created.dispose();
@@ -159,11 +165,12 @@ export default function CombatScreen({ fight, onLeave, onFinish }: CombatScreenP
         </div>
       ) : (
         <>
-          {snapshot && phase !== 'ready' && phase !== 'replay' && phase !== 'over' && (
+          {snapshot && phase !== 'ready' && phase !== 'entrance' && phase !== 'replay' && phase !== 'over' && (
             <Hud fight={fight} snapshot={snapshot} callout={callout} onPause={pause} isFighting={isFighting} />
           )}
           {isFighting && <TouchControls controls={controls} stance={snapshot.stance} submission={snapshot.submission} />}
           {phase === 'ready' && <SetupPanel fight={fight} isReady={isReady} onBegin={begin} onLeave={onLeave} />}
+          {phase === 'entrance' && <EntranceBanner fight={fight} cue={cue} onSkip={() => session.current?.endEntrance()} />}
           {phase === 'corner' && snapshot && !isPaused && (
             <CornerBreak fight={fight} snapshot={snapshot} onNext={() => session.current?.nextRound()} />
           )}
