@@ -107,6 +107,12 @@
 - Use artefato dist e ações oficiais de Pages com versões fixadas/verificadas. Não publicar chave ou arquivo .env.
 - Workflow separado opcional para atualizar catálogo via schedule/workflow_dispatch; sem regressão nem conflito com deploy.
 - Alterações pequenas, commits claros (feat/fix/refactor/test/docs/chore). Não fazer force push.
+- Autoria: todo commit sai só no nome do proprietário, sem rodapé de coautoria nem link de sessão de IA. Em máquina nova,
+  configurar neste repositório, antes do primeiro commit:
+  `git config user.name "Rafael Moraes Trevizan"` e
+  `git config user.email "184450057+trevizanrafael@users.noreply.github.com"`.
+- Commitar com `TZ=America/Sao_Paulo`, para o commit contar no dia certo do proprietário no GitHub.
+- Meta do proprietário para 2027: um commit por dia, com mudança de verdade. Sem commit vazio nem data alterada.
 - Não criar commit/push/deploy sem autorização ou alegar sucesso sem logs verificáveis.
 - Antes de entregar: mostrar arquivos modificados, checks executados, problemas conhecidos e próxima ação.
 

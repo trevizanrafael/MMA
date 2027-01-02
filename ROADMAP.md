@@ -82,6 +82,7 @@ Objetivo: começar de baixo, construir cartel e ganhar oportunidades em várias 
 
 **Plano aprovado em 29/12/2026**, em três entregas:
 - **v0.3.0:** criador de atleta, fundo de quintal, entrada na liga regional fictícia e OVR que muda com os resultados.
+  Aprovada em 29/12/2026.
 - **v0.3.1:** KSW e Rizin com elenco real, propostas, contratos e troca de liga.
 - **v0.3.2:** resultado detalhado (método, round e tempo), com desclassificação e NC.
 
