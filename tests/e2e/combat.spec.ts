@@ -55,6 +55,9 @@ test('a luta começa, responde ao teclado, pausa e sai sem gravar nada', async (
   await page.keyboard.press('Escape');
   const pause = page.getByRole('dialog', { name: 'Luta pausada' });
   await expect(pause).toBeVisible();
+  await expect(pause.getByRole('button', { name: 'Voltar para a luta' })).toBeFocused();
+  await pause.getByRole('button', { name: 'Clinch' }).click();
+  await expect(pause.getByText('Prensar na grade')).toBeVisible();
   const stopped = await clock.textContent();
   await page.waitForTimeout(600);
   await expect(clock).toHaveText(stopped ?? '');

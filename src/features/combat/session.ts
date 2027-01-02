@@ -5,7 +5,7 @@ import type { Side } from '../../domain/fight/ending';
 import { createRandom } from '../../domain/random/random';
 import { playSound, setCrowd } from '../../services/audio/arenaAudio';
 import { separate } from './aftermath';
-import type { FightControls, Stance } from './controls';
+import type { FightControls } from './controls';
 import { Entrance } from './entrance';
 import type { EntranceCue } from './entranceScript';
 import type { Mood } from './render/animator';
@@ -13,7 +13,7 @@ import type { Shot } from './render/fightCamera';
 import type { FighterLook } from './render/fighterModel';
 import { FightScene, type Venue } from './render/fightScene';
 import { Recorder, type Replay } from './replay';
-import { calloutOf, snapshotOf, type Callout, type Snapshot } from './snapshot';
+import { calloutOf, snapshotOf, stanceOf, type Callout, type Snapshot } from './snapshot';
 
 export interface SessionSetup {
   canvas: HTMLCanvasElement;
@@ -125,12 +125,6 @@ export class FightSession {
     if (this.phase === 'fight') setCrowd(isPaused ? 0.12 : 0.4);
   }
 
-  private get stance(): Stance {
-    const { ground } = this.combat;
-    if (!ground) return 'standing';
-    return ground.top === 'red' ? 'top' : 'bottom';
-  }
-
   private readIntent(): Intent {
     const { controls } = this.setup;
     const { right } = this.scene.view;
@@ -141,7 +135,7 @@ export class FightSession {
       x: right.x * x + right.z * y,
       z: right.z * x - right.x * y,
       isBlocking: controls.isBlocking,
-      move: controls.takeMove(this.stance, isReady),
+      move: controls.takeMove(stanceOf(this.combat), isReady),
       press: controls.takeDirection(),
     };
   }
@@ -159,7 +153,8 @@ export class FightSession {
     } else if (event.type === 'takedown' || event.type === 'thrown' || event.type === 'reversal') {
       playSound('heavy');
       setCrowd(0.8, 0.3);
-    } else if (event.type === 'roundEnd') playSound('bell');
+    } else if (event.type === 'fenced' || event.type === 'clinched' || event.type === 'turned') playSound('block');
+    else if (event.type === 'roundEnd') playSound('bell');
     const callout = calloutOf(event);
     if (callout) this.setup.onCallout(callout);
   }

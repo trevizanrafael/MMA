@@ -27,6 +27,8 @@ export interface Snapshot {
   /** O modificador está seguro: a cola mostra os outros golpes. */
   isShifted: boolean;
   position: Position | null;
+  /** Agarrados com alguém de costas na grade. */
+  isFence: boolean;
   submission: SubmissionFight | null;
   history: readonly Record<Side, RoundStats>[];
   finish: Finish | null;
@@ -39,6 +41,13 @@ const statusOf = ({ health, stamina, wind, rocked }: Combat[Side]): CornerStatus
   isRocked: rocked > 0,
 });
 
+/** Situação do jogador: decide o que cada botão faz. */
+export function stanceOf({ ground, clinch }: Combat): Stance {
+  if (ground) return ground.top === 'red' ? 'top' : 'bottom';
+  if (clinch) return clinch.holder === 'red' ? 'holding' : 'held';
+  return 'standing';
+}
+
 export function snapshotOf(combat: Combat, phase: Phase, isShifted: boolean): Snapshot {
   const { ground, submission } = combat;
   return {
@@ -49,7 +58,8 @@ export function snapshotOf(combat: Combat, phase: Phase, isShifted: boolean): Sn
     clock: combat.clock,
     red: statusOf(combat.red),
     blue: statusOf(combat.blue),
-    stance: ground ? (ground.top === 'red' ? 'top' : 'bottom') : 'standing',
+    stance: stanceOf(combat),
+    isFence: combat.clinch?.isFence ?? false,
     position: ground?.position ?? null,
     submission: submission && { ...submission, answered: { ...submission.answered } },
     history: [...combat.history],
@@ -74,12 +84,18 @@ export function calloutOf(event: CombatEvent): Callout | null {
     case 'passed':
     case 'escaped':
     case 'subStart':
+    case 'clinched':
+    case 'shrugged':
+    case 'fenced':
+    case 'turned':
+    case 'broke':
       return { text: text.callouts[event.type], side: event.by, isBig: event.type === 'knockdown' };
     case 'stuffed':
       return { text: text.callouts.stuffed, side: other(event.by) };
     case 'standUp':
       return { text: text.callouts.standUp, side: event.by };
     case 'refereeStand':
+    case 'refereeBreak':
     case 'roundEnd':
       return { text: text.callouts[event.type], side: null };
     default:

@@ -9,9 +9,11 @@ interface ModalProps {
   /** Precisa ser estável entre renderizações. */
   onClose: () => void;
   isWide?: boolean;
+  /** Começa no primeiro botão de ação, mesmo com botões no conteúdo. */
+  startsOnAction?: boolean;
 }
 
-export function Modal({ title, children, actions, onClose, isWide = false }: ModalProps) {
+export function Modal({ title, children, actions, onClose, isWide = false, startsOnAction = false }: ModalProps) {
   const titleId = useId();
   const ref = useRef<HTMLDialogElement>(null);
   useActionHandler('back', onClose);
@@ -20,11 +22,12 @@ export function Modal({ title, children, actions, onClose, isWide = false }: Mod
     const dialog = ref.current;
     const opener = document.activeElement;
     dialog?.showModal();
+    if (startsOnAction) dialog?.querySelector<HTMLElement>(`.${styles.actions} button`)?.focus();
     return () => {
       dialog?.close();
       if (opener instanceof HTMLElement) opener.focus();
     };
-  }, []);
+  }, [startsOnAction]);
 
   return (
     <dialog

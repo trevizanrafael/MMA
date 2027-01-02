@@ -126,18 +126,77 @@ describe('golpes', () => {
     expect(miss('jab')).toBe(0);
   });
 
-  it('o arremesso só sai colado e cai por cima, fora da guarda', () => {
+  const clinched = (holder: 'red' | 'blue' = 'red') => {
+    const combat = close();
+    combat.clinch = { holder, isFence: false, idle: 0, turn: 0 };
+    return combat;
+  };
+
+  it('agarrar só funciona de perto, e aí a distância trava', () => {
     const far = createCombat(corner(80, 1), corner(80, 2), 3, 60);
-    run(far, { move: 'throw' }, {}, 0.8);
-    expect(far.ground).toBeNull();
-    const landed = Array.from({ length: 20 }, (_, seed) => {
+    run(far, { move: 'clinch' }, {}, 0.6);
+    expect(far.clinch).toBeNull();
+    const held = Array.from({ length: 20 }, (_, seed) => {
       const combat = close();
-      combat.blue.x = 0.3;
+      run(combat, { move: 'clinch' }, { x: 1 }, 1, seed + 1);
+      return combat;
+    }).filter(({ clinch }) => clinch);
+    expect(held.length).toBeGreaterThan(7);
+    for (const { clinch, red, blue } of held) {
+      expect(clinch?.holder).toBe('red');
+      expect(Math.hypot(red.x - blue.x, red.z - blue.z)).toBeCloseTo(0.48, 1);
+    }
+  });
+
+  it('quem segura leva o outro até a grade e manda no round', () => {
+    const combat = clinched();
+    combat.red.x = 2.5;
+    combat.blue.x = 3.2;
+    run(combat, { move: 'drive' }, {}, 1);
+    expect(combat.clinch?.isFence).toBe(true);
+    expect(Math.hypot(combat.blue.x, combat.blue.z)).toBeGreaterThan(Math.hypot(combat.red.x, combat.red.z));
+    expect(Math.hypot(combat.blue.x, combat.blue.z)).toBeLessThan(4.51);
+    expect(combat.red.stats.control).toBeGreaterThan(combat.blue.stats.control);
+  });
+
+  it('inverter na grade troca quem está de costas para ela', () => {
+    const results = Array.from({ length: 20 }, (_, seed) => {
+      const combat = clinched('blue');
+      combat.red.x = 4.4;
+      combat.blue.x = 3.9;
+      run(combat, {}, {}, 0.1);
+      expect(combat.clinch?.isFence).toBe(true);
+      run(combat, { move: 'turn' }, {}, 1.2, seed + 1);
+      return combat;
+    }).filter(({ clinch }) => clinch?.holder === 'red');
+    expect(results.length).toBeGreaterThan(3);
+    for (const { red, blue } of results) expect(Math.hypot(blue.x, blue.z)).toBeGreaterThan(Math.hypot(red.x, red.z) + 0.3);
+  });
+
+  it('o arremesso só sai do clinch e cai por cima, fora da guarda', () => {
+    const loose = close();
+    run(loose, { move: 'throw' }, {}, 0.8);
+    expect(loose.ground).toBeNull();
+    const landed = Array.from({ length: 20 }, (_, seed) => {
+      const combat = clinched();
       run(combat, { move: 'throw' }, {}, 0.6, seed + 1);
-      return combat.ground;
-    }).filter((ground) => ground !== null);
-    expect(landed.length).toBeGreaterThan(5);
-    for (const ground of landed) expect(ground).toMatchObject({ top: 'red', position: expect.stringMatching(/half|mount/) as string });
+      return combat;
+    }).filter(({ ground }) => ground !== null);
+    expect(landed.length).toBeGreaterThan(4);
+    for (const { ground, clinch } of landed) {
+      expect(ground).toMatchObject({ top: 'red', position: expect.stringMatching(/half|mount/) as string });
+      expect(clinch).toBeNull();
+    }
+  });
+
+  it('clinch parado é separado pelo árbitro, e quem segura solta quando quer', () => {
+    const idle = clinched();
+    run(idle, {}, {}, 6.5);
+    expect(idle.clinch).toBeNull();
+    expect(idle.blue.x - idle.red.x).toBeGreaterThan(0.9);
+    const free = clinched();
+    run(free, { move: 'breakOff' }, {}, 0.5);
+    expect(free.clinch).toBeNull();
   });
 
   it('por baixo dá para bater, e a pedalada só sai da guarda', () => {

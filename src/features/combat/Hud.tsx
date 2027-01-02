@@ -49,6 +49,8 @@ export function Hud({ fight, snapshot, callout, isFighting, onPause }: HudProps)
   const { preferences } = usePreferences();
   const { device } = useInput();
   const { stance, position, submission } = snapshot;
+  const isClinched = stance === 'holding' || stance === 'held';
+  const where = submission ? null : position ? positionNames[position] : isClinched ? (snapshot.isFence ? text.onFence : text.clinch) : null;
   const labels = device === 'gamepad' ? PAD_LABELS : KEY_LABELS;
   return (
     <div className={styles.hud}>
@@ -70,7 +72,7 @@ export function Hud({ fight, snapshot, callout, isFighting, onPause }: HudProps)
         <CornerPanel side="blue" fight={fight} status={snapshot.blue} />
       </div>
       <div className={styles.middle} role="status">
-        {position && !submission && <p className={styles.position}>{positionNames[position]}</p>}
+        {where && <p className={styles.position}>{where}</p>}
         {callout && (
           <p key={callout.id} className={`${styles.callout} ${callout.isBig ? styles.big : ''} ${callout.side ? styles[callout.side] : ''}`}>
             {callout.text}
@@ -78,7 +80,7 @@ export function Hud({ fight, snapshot, callout, isFighting, onPause }: HudProps)
         )}
       </div>
       {submission && isFighting && <SubmissionDuel submission={submission} />}
-      {isFighting && !submission && preferences.showPrompts && device !== 'pointer' && (snapshot.round === 1 || position) && (
+      {isFighting && !submission && preferences.showPrompts && device !== 'pointer' && (snapshot.round === 1 || where) && (
         <ul className={styles.prompts}>
           {SLOTS.map((slot) => {
             const move = moveFor(stance, slot, snapshot.isShifted);

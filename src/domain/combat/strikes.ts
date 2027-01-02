@@ -47,13 +47,15 @@ export function landStrike(combat: Combat, side: Side, id: MoveId, random: Rando
   const defender = combat[other(side)];
   const move = MOVES[id];
   const isGround = combat.ground !== null;
-  if (!isGround && (distance(combat) > move.reach + 0.12 || isEvaded(attacker, defender, move.part, random))) {
+  // Agarrados ou no chão não há distância para errar, nem espaço para a guarda fechar direito.
+  const isClose = isGround || combat.clinch !== null;
+  if (!isClose && (distance(combat) > move.reach + 0.12 || isEvaded(attacker, defender, move.part, random))) {
     if (isSpin(id)) attacker.stun = Math.max(attacker.stun, SPIN_MISS);
     events.push({ type: 'miss', by: side, move: id });
     return;
   }
-  const isBlocked = defender.isBlocking && defender.rocked <= 0 && random() < (isGround ? 0.72 : 0.92);
-  const guard = !isBlocked ? 1 : move.part === 'legs' ? 0.45 : isGround ? 0.3 : 0.2;
+  const isBlocked = defender.isBlocking && defender.rocked <= 0 && random() < (isClose ? 0.72 : 0.92);
+  const guard = !isBlocked ? 1 : move.part === 'legs' ? 0.45 : isClose ? 0.3 : 0.2;
   const power = 0.2 + attacker.skills.power * 0.3 + attacker.skills.striking * 0.22;
   const bonus = (attacker.counter > 0 ? 1.45 : 1) * (defender.rocked > 0 ? 1.3 : 1);
   const toughness = move.part === 'head' ? 0.82 + defender.skills.chin * 0.4 : 1;
@@ -74,11 +76,12 @@ export function landStrike(combat: Combat, side: Side, id: MoveId, random: Rando
     defender.speedZ += Math.cos(attacker.facing) * SHOVE;
   }
   if (combat.ground) combat.ground.idle = 0;
+  if (combat.clinch) combat.clinch.idle = 0;
   if (!isBlocked) {
     defender.unanswered += 1;
     defender.stun = Math.max(defender.stun, Math.min(0.42, 0.06 + damage * 0.036));
     // Golpe recebido interrompe o que o adversário estava armando.
-    if (defender.move && !defender.move.hasLanded && damage > 2.5 && !isGround) defender.move = null;
+    if (defender.move && !defender.move.hasLanded && damage > 2.5 && !isClose) defender.move = null;
   }
   react(combat, side, id, damage, random, events);
 }
@@ -114,10 +117,11 @@ export function landTakedown(combat: Combat, side: Side, id: 'takedown' | 'throw
   const attacker = combat[side];
   const defender = combat[other(side)];
   const isInRange = distance(combat) <= MOVES[id].reach;
+  if (combat.clinch) combat.clinch.idle = 0;
   const isThrow = id === 'throw';
   const gap = attacker.skills.wrestling - defender.skills.wrestling + ((attacker.edge ?? 1) - (defender.edge ?? 1)) * 0.25;
   const chance =
-    (isThrow ? 0.62 : 0.56) + gap * 0.75 - (defender.isBlocking ? 0.3 : 0) + (defender.rocked > 0 ? 0.35 : 0) +
+    (isThrow ? (combat.clinch?.isFence ? 0.6 : 0.52) : 0.56) + gap * 0.75 - (defender.isBlocking ? 0.3 : 0) + (defender.rocked > 0 ? 0.35 : 0) +
     (defender.move && isStrike(defender.move.id) ? 0.16 : 0) + (attacker.stamina - defender.stamina) * 0.002;
   if (!isInRange || random() > chance) {
     attacker.stun = Math.max(attacker.stun, 0.35);
@@ -140,6 +144,7 @@ export function landTakedown(combat: Combat, side: Side, id: 'takedown' | 'throw
 export function keepApart(combat: Combat): void {
   const { red, blue } = combat;
   const gap = distance(combat);
+  if (combat.clinch) return;
   if (gap < CLOSEST && !combat.ground) {
     const push = (CLOSEST - gap) / 2;
     const ux = gap > 0.001 ? (red.x - blue.x) / gap : 1;

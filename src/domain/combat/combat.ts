@@ -1,5 +1,6 @@
 import type { Side } from '../fight/ending.ts';
 import type { Random } from '../random/random.ts';
+import { isClinchMoveFor, landClinch, landClinchMove, stepClinch } from './clinch.ts';
 import { isGroundMoveFor, kickAway, landGrapple, stepGround, stepSubmission } from './ground.ts';
 import { decide, scoreRound } from './judges.ts';
 import { isStanding, isStrike, MOVES, type MoveId } from './moves.ts';
@@ -12,7 +13,7 @@ export const STEP = 1 / 60;
 const QUEUE_WINDOW = 0.28;
 
 const isAllowed = (combat: Combat, side: Side, id: MoveId) =>
-  combat.ground ? isGroundMoveFor(combat.ground, side, id) : isStanding(id);
+  combat.ground ? isGroundMoveFor(combat.ground, side, id) : combat.clinch ? isClinchMoveFor(combat.clinch, side, id) : isStanding(id);
 
 function start(combat: Combat, side: Side, id: MoveId): void {
   const fighter = combat[side];
@@ -50,6 +51,8 @@ function stepMove(combat: Combat, side: Side, intent: Intent, dt: number, random
       landStrike(combat, side, move.id, random, events);
       if (move.id === 'upKick') kickAway(combat, side, random, events);
     }
+    else if (move.id === 'clinch') landClinch(combat, side, distance(combat) <= MOVES.clinch.reach, random, events);
+    else if (combat.clinch && move.id !== 'throw') landClinchMove(combat, side, move.id, random, events);
     else if (move.id === 'takedown' || move.id === 'throw') landTakedown(combat, side, move.id, random, events);
     else if (move.id !== 'slip') landGrapple(combat, side, move.id, random, events);
   }
@@ -62,11 +65,13 @@ function walk(combat: Combat, side: Side, intent: Intent, dt: number): void {
   const rival = combat[other(side)];
   const size = Math.max(1, Math.hypot(intent.x, intent.z));
   const legs = 0.55 + 0.45 * (fighter.health.legs / 100);
-  const busy = fighter.move ? (fighter.move.id === 'takedown' ? 1.5 : 0.35) : 1;
+  // Quem vai agarrar avança junto com o bote.
+  const isLunge = fighter.move?.id === 'takedown' || fighter.move?.id === 'clinch';
+  const busy = fighter.move ? (isLunge ? 1.5 : 0.35) : 1;
   const pace = (1.5 + fighter.skills.speed * 0.9) * legs * busy * (fighter.isBlocking ? 0.55 : 1) * (fighter.rocked > 0 ? 0.35 : 1);
   let goalX = (intent.x / size) * pace;
   let goalZ = (intent.z / size) * pace;
-  if (fighter.move?.id === 'takedown' && distance(combat) > 0.8) {
+  if (isLunge && distance(combat) > 0.8) {
     goalX = Math.sin(fighter.facing) * pace;
     goalZ = Math.cos(fighter.facing) * pace;
   }
@@ -101,10 +106,13 @@ export function stepCombat(combat: Combat, intents: Partial<Record<Side, Intent>
     for (const side of order) {
       const fighter = combat[side];
       fighter.isBlocking = both[side].isBlocking && !fighter.move && fighter.rocked <= 1;
-      if (!combat.ground) walk(combat, side, both[side], dt);
+      if (!combat.ground && !combat.clinch) walk(combat, side, both[side], dt);
       stepMove(combat, side, both[side], dt, random, events);
       if (combat.finish) return events;
     }
+    // Queda ou knockdown desfaz a pegada.
+    if (combat.ground) combat.clinch = null;
+    stepClinch(combat, both, dt, events);
     stepGround(combat, dt, events);
   }
   for (const side of order) recover(combat[side], dt);
@@ -115,6 +123,7 @@ export function stepCombat(combat: Combat, intents: Partial<Record<Side, Intent>
     scoreRound(combat, random);
     combat.isResting = true;
     combat.ground = null;
+    combat.clinch = null;
     combat.submission = null;
     events.push({ type: 'roundEnd' });
     if (combat.round >= combat.rounds) {

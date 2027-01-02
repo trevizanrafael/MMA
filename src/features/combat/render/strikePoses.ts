@@ -1,5 +1,6 @@
 import { limbOf, MOVES, type MoveId } from '../../../domain/combat/moves';
 import { clamp, mirror, mix, mixVec, smooth, type Pose, type Vec } from './pose';
+import { CLINCHED, REACH } from './clinchPoses';
 import { groundKick, SPECIAL } from './specialPoses';
 import { arc, short, type Aim, type Shape } from './strikeShape';
 
@@ -46,6 +47,8 @@ const roundhouse = (part: 'head' | 'body' | 'legs'): Shape => (pose, aim, p) => 
 
 const SHAPES: Partial<Record<MoveId, Shape>> = {
   ...SPECIAL,
+  ...CLINCHED,
+  clinch: REACH,
   jab: straight('handL', -1.15, 'head'),
   bodyJab: straight('handL', -1.1, 'body'),
   cross: straight('handR', 0.85, 'head'),

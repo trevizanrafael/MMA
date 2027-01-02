@@ -47,6 +47,13 @@ Tudo é sintetizado em `src/services/audio/arenaAudio.ts`. Não há arquivo de �
 ## Golpes de risco e de espaço (v0.7.0)
 - Os giratórios são os mais fortes, mas demoram, gastam muito fôlego e, no erro, deixam o lutador aberto por 0,38 s.
 - O chute frontal machuca pouco e empurra para longe, mesmo na guarda.
-- A cotovelada e o arremesso só saem colados. O arremesso cai na meia-guarda ou na montada.
+- A cotovelada só sai colada.
 - Por baixo, a cotovelada sai de qualquer posição e a pedalada só da guarda. Bater por baixo não zera a conta de golpes sem resposta do árbitro.
 - Cada golpe de `moves.ts` precisa de um botão em `controls.ts`; um teste confere isso.
+
+## Clinch (v0.8.0)
+- Regras em `src/domain/combat/clinch.ts`. Um lado segura (`holder`) e o outro está preso; os dois andam como um corpo só.
+- Quem segura prensa na grade, dá joelhada na cabeça, arremessa (cai na meia-guarda ou na montada) e solta quando quer.
+- Quem está preso bate, tenta inverter ou sair. De costas na grade fica mais difícil e gasta mais fôlego.
+- Inverter na grade gira os dois, e quem estava preso passa a prensar.
+- Segurar conta como controle para os juízes, em dobro na grade. Seis segundos sem golpe, e o árbitro separa.

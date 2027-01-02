@@ -21,7 +21,7 @@ describe('moveFor', () => {
 });
 
 it('todo golpe do jogo tem um botão', () => {
-  const reachable = (['standing', 'top', 'bottom'] as const).flatMap((stance) =>
+  const reachable = (['standing', 'holding', 'held', 'top', 'bottom'] as const).flatMap((stance) =>
     SLOTS.flatMap((slot) => [moveFor(stance, slot, false), moveFor(stance, slot, true)]),
   );
   for (const move of Object.keys(MOVES)) expect(reachable, move).toContain(move);

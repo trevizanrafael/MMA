@@ -4,10 +4,11 @@ export type Limb = 'lead' | 'rear';
 export type StandingMove =
   | 'jab' | 'cross' | 'hook' | 'uppercut' | 'bodyJab' | 'bodyHook'
   | 'lowKick' | 'bodyKick' | 'highKick' | 'knee' | 'takedown' | 'slip'
-  | 'frontKick' | 'spinKick' | 'wheelKick' | 'backFist' | 'elbow' | 'throw';
+  | 'frontKick' | 'spinKick' | 'wheelKick' | 'backFist' | 'elbow' | 'clinch';
+export type ClinchMove = 'cPunch' | 'cElbow' | 'cKnee' | 'cHeadKnee' | 'drive' | 'throw' | 'turn' | 'breakOff';
 export type TopMove = 'gPunch' | 'gElbow' | 'gHammer' | 'gKnee' | 'pass' | 'topSub' | 'backOut';
 export type BottomMove = 'getUp' | 'sweep' | 'bottomSub' | 'bElbow' | 'upKick';
-export type MoveId = StandingMove | TopMove | BottomMove;
+export type MoveId = StandingMove | ClinchMove | TopMove | BottomMove;
 
 export interface Move {
   /** Segundos até o contato e até poder agir de novo. */
@@ -46,7 +47,15 @@ export const MOVES: Record<MoveId, Move> = {
   wheelKick: strike('kick', 'head', 0.54, 1.15, 1.48, 19, 13),
   backFist: strike('punch', 'head', 0.44, 0.92, 1.2, 10.5, 8),
   elbow: strike('punch', 'head', 0.22, 0.5, 0.86, 8.8, 5.5),
+  clinch: grapple(0.22, 0.68, 5, 1.08),
+  cPunch: strike('punch', 'head', 0.14, 0.38, 9, 2.6, 2.4),
+  cElbow: strike('punch', 'head', 0.22, 0.52, 9, 6, 4.6),
+  cKnee: strike('kick', 'body', 0.26, 0.6, 9, 6.6, 5),
+  cHeadKnee: strike('kick', 'head', 0.36, 0.84, 9, 11, 8.5),
+  drive: grapple(0.1, 1.1, 5),
   throw: grapple(0.45, 1.1, 12, 1),
+  turn: grapple(0.3, 0.7, 6),
+  breakOff: grapple(0.24, 0.55, 4),
   gPunch: strike('punch', 'head', 0.2, 0.46, 9, 3.2, 3),
   gElbow: strike('punch', 'head', 0.28, 0.6, 9, 5.2, 4.5),
   gHammer: strike('punch', 'head', 0.4, 0.84, 9, 7.6, 7),
@@ -63,7 +72,7 @@ export const MOVES: Record<MoveId, Move> = {
 
 const STANDING = new Set<MoveId>([
   'jab', 'cross', 'hook', 'uppercut', 'bodyJab', 'bodyHook', 'lowKick', 'bodyKick', 'highKick', 'knee', 'takedown', 'slip',
-  'frontKick', 'spinKick', 'wheelKick', 'backFist', 'elbow', 'throw',
+  'frontKick', 'spinKick', 'wheelKick', 'backFist', 'elbow', 'clinch',
 ]);
 const TOP = new Set<MoveId>(['gPunch', 'gElbow', 'gHammer', 'gKnee', 'pass', 'topSub', 'backOut']);
 /** Golpes que dão as costas ao adversário: fortes, lentos e perigosos de errar. */

@@ -9,6 +9,7 @@ export function PauseMenu({ onResume, onLeave }: { onResume: () => void; onLeave
       title={text.paused}
       onClose={onResume}
       isWide
+      startsOnAction
       actions={
         <>
           <Button variant="primary" onClick={onResume}>

@@ -62,6 +62,17 @@ export interface Ground {
   idle: number;
 }
 
+export interface Clinch {
+  /** Quem manda na pegada. */
+  holder: Side;
+  /** O outro está com as costas na grade. */
+  isFence: boolean;
+  /** Segundos sem golpe nem avanço; com muitos, o árbitro separa. */
+  idle: number;
+  /** Quanto falta girar depois de uma inversão na grade, em radianos. */
+  turn: number;
+}
+
 export type Direction = 'up' | 'right' | 'down' | 'left';
 export interface SubmissionFight {
   attacker: Side;
@@ -78,9 +89,9 @@ export interface SubmissionFight {
 export type CombatEvent =
   | { type: 'hit'; by: Side; move: MoveId; part: Part; damage: number; isBlocked: boolean; isHeavy: boolean }
   | { type: 'miss'; by: Side; move: MoveId }
-  | { type: 'rocked' | 'knockdown' | 'stuffed' | 'takedown' | 'thrown' | 'standUp' | 'reversal' | 'standUp' | 'passed' | 'escaped' | 'subStart'; by: Side }
+  | { type: 'rocked' | 'knockdown' | 'stuffed' | 'takedown' | 'thrown' | 'standUp' | 'reversal' | 'clinched' | 'shrugged' | 'fenced' | 'turned' | 'broke' | 'passed' | 'escaped' | 'subStart'; by: Side }
   | { type: 'prompt'; by: Side; isRight: boolean }
-  | { type: 'roundEnd' | 'refereeStand' }
+  | { type: 'roundEnd' | 'refereeStand' | 'refereeBreak' }
   | { type: 'finish'; by: Side };
 
 export interface Finish {
@@ -99,6 +110,7 @@ export interface Combat {
   red: Fighter;
   blue: Fighter;
   ground: Ground | null;
+  clinch: Clinch | null;
   submission: SubmissionFight | null;
   isResting: boolean;
   cards: [Scorecard, Scorecard, Scorecard];
@@ -180,6 +192,7 @@ export function createCombat(red: Corner, blue: Corner, rounds: 3 | 5, roundSeco
     red: fighterAt(red, 'red'),
     blue: fighterAt(blue, 'blue'),
     ground: null,
+    clinch: null,
     submission: null,
     isResting: false,
     cards: [[0, 0], [0, 0], [0, 0]],

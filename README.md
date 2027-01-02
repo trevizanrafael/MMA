@@ -3,7 +3,7 @@
 Jogo de carreira de atleta de MMA que roda inteiro no navegador, publicado no GitHub Pages:
 https://trevizanrafael.github.io/MMA/
 
-**Estado:** carreira completa e luta jogável em 3D (v0.7.0): criação do lutador, fundo de quintal, liga regional, contratos, troca de liga,
+**Estado:** carreira completa e luta jogável em 3D (v0.8.0): criação do lutador, fundo de quintal, liga regional, contratos, troca de liga,
 resultado detalhado e a opção de lutar você mesmo ([como funciona](docs/combat.md)).
 O plano completo está em [ROADMAP.md](ROADMAP.md) e as regras do projeto em [AGENTS.md](AGENTS.md).
 
@@ -52,10 +52,13 @@ Em **Settings → Pages**, a origem precisa ser **GitHub Actions**.
 | Chute baixo, no corpo, alto | U, I, O | A, B, R3 |
 | Joelhada | P | L3 |
 | Chute frontal, chute rodado, rodado alto | Shift + U, I, O | LB + A, B, R3 |
-| Cotovelada, soco giratório, arremesso | Shift + P, Q, E | LB + L3, LT, direcional para cima |
+| Cotovelada, soco giratório, agarrar | Shift + P, Q, E | LB + L3, LT, direcional para cima |
 | Defender | Espaço | RT |
 | Esquivar | Q | LT |
 | Derrubar, avançar posição, levantar | E | Direcional para cima |
+| No clinch: soco curto, cotovelada | J, K | X, Y |
+| No clinch: joelhada no corpo, na cabeça | P, O | L3, R3 |
+| No clinch: prensar na grade ou inverter, arremesso, soltar | I, E, Q | B, direcional para cima, LT |
 | Finalizar no chão | U | A |
 | Raspar por baixo | I | B |
 | Joelhada e voltar em pé, por cima | P, Q | L3, LT |

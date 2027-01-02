@@ -19,7 +19,7 @@ const COMBOS: readonly (readonly MoveId[])[] = [
   ['jab', 'frontKick'], ['jab', 'cross', 'lowKick'], ['bodyKick'], ['highKick'], ['bodyJab', 'hook'], ['jab', 'bodyHook', 'hook'], ['uppercut', 'hook'],
 ];
 
-const CLOSE: readonly (readonly MoveId[])[] = [['knee'], ['elbow'], ['elbow', 'knee'], ['knee', 'elbow'], ['throw']];
+const CLOSE: readonly (readonly MoveId[])[] = [['knee'], ['elbow'], ['elbow', 'knee'], ['knee', 'elbow'], ['clinch'], ['jab', 'clinch']];
 /** Só quem bate bem arrisca, e raramente. */
 const FLASHY: readonly (readonly MoveId[])[] = [['spinKick'], ['wheelKick'], ['backFist'], ['jab', 'backFist'], ['lowKick', 'spinKick']];
 
@@ -58,7 +58,7 @@ export function createBrain(side: Side, level: Level, random: Random): (combat: 
     if (wait <= 0 && queue.length === 0 && guard <= 0 && me.stamina > 18) {
       const grappling = me.skills.wrestling * 0.6 + me.skills.jiujitsu * 0.4 - me.skills.striking;
       if (random() < (me.skills.striking - 0.3) * 0.26 && me.stamina > 45) queue = [...(FLASHY[randomInt(random, 0, FLASHY.length - 1)] ?? [])];
-      else if (gap < 1.7 && random() < 0.07 + grappling * 0.5 + (isHurt ? 0.12 : 0)) queue = [gap < 1 ? 'throw' : 'takedown'];
+      else if (gap < 1.7 && random() < 0.07 + grappling * 0.5 + (isHurt ? 0.12 : 0)) queue = [random() < 0.4 ? 'clinch' : 'takedown'];
       else queue = [...(COMBOS[randomInt(random, 0, COMBOS.length - 1)] ?? ['jab'])];
       // Às vezes encurta de propósito, para trabalhar colado.
       if (random() < (gap < 0.9 ? 0.4 : 0.05)) queue = [...(CLOSE[randomInt(random, 0, CLOSE.length - 1)] ?? [])];
@@ -85,6 +85,28 @@ export function createBrain(side: Side, level: Level, random: Random): (combat: 
       move,
       press: null,
     };
+  }
+
+  /** Agarrado: quem segura prensa, bate e derruba; quem está preso bate para abrir, inverte ou sai. */
+  function tie({ clinch, ...combat }: Combat): Intent {
+    const me = combat[side];
+    const rival = combat[other(side)];
+    queue = [];
+    if (!clinch) return IDLE;
+    if (rival.move && rival.move !== seen && isStrike(rival.move.id)) {
+      seen = rival.move;
+      if (random() < tuning.read * 0.8) guard = 0.35;
+    }
+    if (me.move || wait > 0 || guard > 0) return { ...IDLE, isBlocking: guard > 0 };
+    wait = tuning.rest * (0.3 + random() * 0.8) + (me.stamina < 25 ? 0.7 : 0);
+    const roll = random();
+    const lean = me.skills.wrestling - me.skills.striking;
+    const strike: MoveId = roll * 7 % 1 < 0.4 ? 'cKnee' : roll * 7 % 1 < 0.75 ? 'cPunch' : 'cElbow';
+    if (clinch.holder !== side) return { ...IDLE, move: roll < 0.26 ? 'turn' : roll < 0.56 - lean * 0.3 ? 'breakOff' : strike };
+    if (!clinch.isFence && roll < 0.34) return { ...IDLE, move: 'drive' };
+    if (roll < 0.46 + lean * 0.5) return { ...IDLE, move: 'throw' };
+    if (roll > 0.95 + lean * 0.3) return { ...IDLE, move: 'breakOff' };
+    return { ...IDLE, move: random() < 0.2 ? 'cHeadKnee' : strike };
   }
 
   function grapple(combat: Combat): Intent {
@@ -123,7 +145,7 @@ export function createBrain(side: Side, level: Level, random: Random): (combat: 
     wait -= dt;
     think -= dt;
     guard -= dt;
-    plan = combat.ground ? grapple(combat) : stand(combat);
+    plan = combat.ground ? grapple(combat) : combat.clinch ? tie(combat) : stand(combat);
     return plan;
   };
 }

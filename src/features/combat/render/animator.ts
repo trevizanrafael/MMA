@@ -5,6 +5,7 @@ import type { Side, Submission } from '../../../domain/fight/ending';
 import type { FighterModel } from './fighterModel';
 import { Footwork } from './footwork';
 import { BEATEN, BLOCK, blend, BOTTOM, clamp, DAZED, GUARD, mirror, mixVec, OUT_COLD, REST, SALUTE, SLIP, STARE, TOP, VICTORY, type Pose, type Vec } from './pose';
+import { clinchPose } from './clinchPoses';
 import { strideAt, WALK } from './stride';
 import { applyPose } from './skeletonPose';
 import { groundStrike, strikePose } from './strikePoses';
@@ -13,7 +14,7 @@ import type { Aim } from './strikeShape';
 /** Duração e altura do voo de quem é arremessado. */
 const FLIGHT = { seconds: 0.32, height: 0.55 };
 /** Golpes que viram o rosto de quem leva, além de empurrar. */
-const TWISTING = new Set<MoveId>(['hook', 'highKick', 'wheelKick', 'backFist', 'elbow']);
+const TWISTING = new Set<MoveId>(['hook', 'highKick', 'wheelKick', 'backFist', 'elbow', 'cElbow', 'cPunch']);
 
 /** Mola que devolve o corpo ao lugar depois de um impacto. */
 class Spring {
@@ -70,8 +71,8 @@ export class FighterAnimator {
     if (event.type !== 'hit' || event.by === this.side) return;
     const force = event.damage * (event.isBlocked ? 0.5 : 1);
     if (event.part === 'head') {
-      this.nod.push(event.move === 'uppercut' ? -force * 1.5 : -force * 0.9);
-      this.twist.push(force * (TWISTING.has(event.move) ? 1.9 : 0.7) * (event.move === 'cross' || event.move === 'elbow' ? -1 : 1));
+      this.nod.push(event.move === 'uppercut' || event.move === 'cHeadKnee' ? -force * 1.5 : -force * 0.9);
+      this.twist.push(force * (TWISTING.has(event.move) ? 1.9 : 0.7) * (event.move === 'cross' || event.move === 'elbow' || event.move === 'cElbow' ? -1 : 1));
     } else if (event.part === 'body') this.fold.push(force * 1.1);
     else this.twist.push(force * 0.35);
   }
@@ -138,7 +139,14 @@ export class FighterAnimator {
       const bounce = mood === 'victory' ? Math.abs(Math.sin(this.time * 5)) * 0.05 : 0;
       return { ...still, hips: [still.hips[0], still.hips[1] + bounce, still.hips[2]], spine: [0, still.spine[1] + breath * 0.03, 0] };
     }
-    const { ground, submission } = combat;
+    const { ground, clinch, submission } = combat;
+    if (clinch) {
+      const pose = clinchPose(clinch, clinch.holder === this.side, aim);
+      // Ninguém fica quieto agarrado: os dois balançam brigando pela pegada.
+      const sway = Math.sin(this.time * 3.3) * 0.025;
+      const shown = { ...pose, hips: [pose.hips[0] + sway, pose.hips[1] + breath * 0.008, pose.hips[2]] as Vec };
+      return fighter.rocked > 0 ? { ...shown, head: DAZED.head } : shown;
+    }
     if (ground) {
       const isTop = ground.top === this.side;
       const base = (isTop ? TOP : BOTTOM)[ground.position];

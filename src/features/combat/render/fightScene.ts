@@ -134,6 +134,7 @@ export class FightScene {
       this.excitement = Math.max(this.excitement, 0.75);
       this.view.kick(0.03);
     }
+    if (event.type === 'fenced') this.view.kick(0.045);
     if (event.type !== 'hit') return;
     const attacker = this.fighters[event.by];
     const target = this.fighters[other(event.by)];

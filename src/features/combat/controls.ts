@@ -4,18 +4,20 @@ import type { Direction, Position } from '../../domain/combat/state';
 /** Botões do jogo. O golpe que cada um solta depende de onde a luta está. */
 export const SLOTS = ['one', 'two', 'three', 'low', 'middle', 'high', 'knee', 'slip', 'grapple'] as const;
 export type Slot = (typeof SLOTS)[number];
-export type Stance = 'standing' | 'top' | 'bottom';
+export type Stance = 'standing' | 'holding' | 'held' | 'top' | 'bottom';
 
 const MOVES_BY_SLOT: Record<Stance, Partial<Record<Slot, MoveId>>> = {
   standing: {
     one: 'jab', two: 'cross', three: 'hook', low: 'lowKick', middle: 'bodyKick', high: 'highKick', knee: 'knee', slip: 'slip', grapple: 'takedown',
   },
+  holding: { one: 'cPunch', two: 'cElbow', middle: 'drive', high: 'cHeadKnee', knee: 'cKnee', slip: 'breakOff', grapple: 'throw' },
+  held: { one: 'cPunch', two: 'cElbow', middle: 'turn', knee: 'cKnee', slip: 'breakOff' },
   top: { one: 'gPunch', two: 'gElbow', three: 'gHammer', low: 'topSub', knee: 'gKnee', slip: 'backOut', grapple: 'pass' },
   bottom: { one: 'bElbow', two: 'upKick', low: 'bottomSub', middle: 'sweep', grapple: 'getUp' },
 };
 /** Com o modificador, cada botão vira o parente menos comum do golpe. */
 const SHIFTED: Record<Slot, MoveId> = {
-  one: 'bodyJab', two: 'uppercut', three: 'bodyHook', low: 'frontKick', middle: 'spinKick', high: 'wheelKick', knee: 'elbow', slip: 'backFist', grapple: 'throw',
+  one: 'bodyJab', two: 'uppercut', three: 'bodyHook', low: 'frontKick', middle: 'spinKick', high: 'wheelKick', knee: 'elbow', slip: 'backFist', grapple: 'clinch',
 };
 
 export const moveFor = (stance: Stance, slot: Slot, isShifted: boolean): MoveId | null =>

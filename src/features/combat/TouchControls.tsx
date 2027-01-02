@@ -72,7 +72,7 @@ export function TouchControls({ controls, stance, position, submission }: TouchC
         <button type="button" className={styles.block} onPointerDown={() => block(true)} onPointerUp={() => block(false)} onPointerCancel={() => block(false)} onPointerLeave={() => block(false)}>
           {text.block}
         </button>
-        {stance === 'standing' && <Stick controls={controls} />}
+        {(stance === 'standing' || stance === 'holding') && <Stick controls={controls} />}
       </div>
       <div className={styles.buttons}>
         {stance === 'standing' && (
